@@ -15,6 +15,8 @@ description: >
 
 # Autonomous Quantitative Research Workflow
 
+Version: 1.0 (2026-11-29)
+
 ## Required Skills (Dependencies)
 Load and follow these companion skills alongside this workflow:
 
@@ -125,3 +127,7 @@ When finished (either converged or stopped at Iteration 5), deliver a clear, pla
 3. **What Happened Across Iterations:** Concise walkthrough of Iterations 1–N, key numbers (before and after costs), and whether it succeeded or hit a Business Failure.
 4. **GitHub Audit Trail:** Direct branch name, commit hashes, and paths to `plan.md`, `env.md`, `ledger.md`, `mistakes.md`, `evidence.md`, source files, and test files.
 5. **Next Step / Question (if stopped at 5 iterations or Business Failure):** Clear options for user input.
+
+
+## Change log
+- 1.0 (2026-11-29): Initial release.
