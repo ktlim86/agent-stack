@@ -1,17 +1,19 @@
 # agent-stack
 
-Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode and GitHub Copilot through Agent Package Manager (APM). v1.0.0 shipped five skills. v1.1.0 adds twelve engineering skills, sixteen role agents, and one orchestrator instruction file. v1.2.0 adds the git, hand-off, and hand-back skills. v1.2.2 adds the delegate-coding-cursor skill and updates hand-off to 1.2.
+Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode and GitHub Copilot through Agent Package Manager (APM). v1.0.0 shipped five skills. v1.1.0 adds twelve engineering skills, sixteen role agents, and one orchestrator instruction file. v1.2.0 adds the git, hand-off, and hand-back skills. v1.2.2 adds the delegate-coding-cursor skill and updates hand-off to 1.2. v1.2.3 adds the quant-autonomous-research and write-clean-codes skills.
 
 This repository is the version-controlled master copy. Edit here first, through a [pull request](CONTRIBUTING.md). After a release, sync the changed skills into the Grok Bot skill library from this repository. Do not edit a skill only in the Grok Bot library, or the two copies will drift.
 
-## Skills in v1.2.2
+## Skills in v1.2.3
 
-Skills live in `.apm/skills/<name>/`. v1.2.2 adds `delegate-coding-cursor` 1.0 and updates `hand-off` to 1.2. Skills from v1.0.0 and v1.1.0 are unchanged.
+Skills live in `.apm/skills/<name>/`. v1.2.3 adds `quant-autonomous-research` 1.0 and `write-clean-codes` 1.0. Skills from v1.0.0–v1.2.2 are unchanged.
 
 | Skill | Version | What it is for |
 |---|---|---|
 | [data-science-work-check](.apm/skills/data-science-work-check/SKILL.md) | 1.0 | Scrutinize a quant data science result before it is reported or approved. |
 | [quant-idea-pipeline](.apm/skills/quant-idea-pipeline/SKILL.md) | 1.0 | Move every quant trading idea through fixed gates, with a GitHub issue as the record. |
+| [quant-autonomous-research](.apm/skills/quant-autonomous-research/SKILL.md) | 1.0 | Autonomous cloud-sandbox quantitative trading research workflow with `PLAN_YYYY.md`, `TASK_XXXX.md`, Captain's Log `ledger.md`, and Survival & Robustness Gate. |
+| [write-clean-codes](.apm/skills/write-clean-codes/SKILL.md) | 1.0 | Enforce SOLID/DRY architecture, detailed comments, static linting, and isolated unit/E2E testing. |
 | [deep-review](.apm/skills/deep-review/SKILL.md) | 1.0 | Critique your own work or someone else's before it is handed off, approved or reported. |
 | [simple-english](.apm/skills/simple-english/SKILL.md) | 1.0 | Explain technical work in everyday language a non-technical reader can follow. |
 | [work-ledger](.apm/skills/work-ledger/SKILL.md) | 1.0 | Append every step of a task to one ledger file, tagged with a SHA-256 task ID. |
