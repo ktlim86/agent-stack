@@ -5,6 +5,11 @@ description: Evaluates existing tools, habits, and workarounds against scored op
 
 # Gap Checker
 
+Version: 1.0.0
+
+## Change log
+- 1.0.0: Initial release.
+
 Use this skill after `opportunity-scanner` (or on a candidate idea) to verify whether existing tools, built-in features, or everyday workarounds already solve enough of the job.
 
 ## When to Use

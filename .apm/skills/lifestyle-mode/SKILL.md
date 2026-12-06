@@ -5,6 +5,11 @@ description: Master skill with 10 domain playbooks that leverage reusable suppor
 
 # lifestyle-mode
 
+Version: 1.0.0
+
+## Change log
+- 1.0.0: Initial release.
+
 Single master skill containing **10 playbooks** and delegating steps to **supporting skills**.
 
 ## How to Run

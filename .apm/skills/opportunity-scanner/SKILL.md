@@ -5,6 +5,11 @@ description: Runs a 3-pass opportunity scan across notes, PDFs, recordings, Redd
 
 # Opportunity Scanner
 
+Version: 1.0.0
+
+## Change log
+- 1.0.0: Initial release.
+
 Use this skill to discover, structure, and score opportunities across documents, notes, forums, and social media before passing survivors to `gap-checker`.
 
 ## When to Use
