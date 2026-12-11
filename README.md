@@ -6,13 +6,16 @@ This repository is the version-controlled master copy. Edit here first, through 
 
 ## Skills in v1.2.3
 
-Skills live in `.apm/skills/<name>/`. v1.2.3 adds `quant-autonomous-research` 1.0 and `write-clean-codes` 1.0. Skills from v1.0.0–v1.2.2 are unchanged.
+Skills live in `.apm/skills/<name>/`. v1.2.3 adds `quant-autonomous-research` 1.0 and `write-clean-codes` 1.0. Skills from v1.0.0–v1.2.2 are unchanged. This branch merges `quant-idea-pipeline` and `quant-autonomous-research` into `quant-research-pipeline` 1.0, and adds `quant-scientific-validator` 1.0 and `momentum-strategy-architect` 1.0. Those will be included in the next repository release.
 
 | Skill | Version | What it is for |
 |---|---|---|
 | [data-science-work-check](.apm/skills/data-science-work-check/SKILL.md) | 1.0 | Scrutinize a quant data science result before it is reported or approved. |
-| [quant-idea-pipeline](.apm/skills/quant-idea-pipeline/SKILL.md) | 1.0 | Move every quant trading idea through fixed gates, with a GitHub issue as the record. |
-| [quant-autonomous-research](.apm/skills/quant-autonomous-research/SKILL.md) | 1.0 | Autonomous cloud-sandbox quantitative trading research workflow with `PLAN_YYYY.md`, `TASK_XXXX.md`, Captain's Log `ledger.md`, and Survival & Robustness Gate. |
+| [quant-research-pipeline](.apm/skills/quant-research-pipeline/SKILL.md) | 1.0 | One quant loop: hypothesis, code, review, baseline backtest, repair if that backtest fails, parameter tests, why the edge exists, and a verdict. |
+| [quant-scientific-validator](.apm/skills/quant-scientific-validator/SKILL.md) | 1.0 | Testing standard for that loop: falsifiable rules, pessimistic costs, sample size, lag, parameter plateau, and archetype checks. |
+| [momentum-strategy-architect](.apm/skills/momentum-strategy-architect/SKILL.md) | 1.0 | Design rules for a cross-sectional momentum or value-momentum idea. Load only for that family. |
+| [quant-idea-pipeline](.apm/skills/quant-idea-pipeline/SKILL.md) | 2.0 | Retired name. Follow quant-research-pipeline. |
+| [quant-autonomous-research](.apm/skills/quant-autonomous-research/SKILL.md) | 2.0 | Retired name. Follow quant-research-pipeline. |
 | [write-clean-codes](.apm/skills/write-clean-codes/SKILL.md) | 1.0 | Enforce SOLID/DRY architecture, detailed comments, static linting, and isolated unit/E2E testing. |
 | [deep-review](.apm/skills/deep-review/SKILL.md) | 1.0 | Critique your own work or someone else's before it is handed off, approved or reported. |
 | [simple-english](.apm/skills/simple-english/SKILL.md) | 1.0 | Explain technical work in everyday language a non-technical reader can follow. |
@@ -156,7 +159,11 @@ Say the skill name in the request. Example: "use deep-review on this".
 | Skill | What to ask it for |
 |---|---|
 | data-science-work-check | Scrutinize a quant data science result before it is reported or approved. |
-| quant-idea-pipeline | Move a quant trading idea through fixed gates, and keep a GitHub issue as the record. |
+| quant-research-pipeline | Run one quant idea from hypothesis through code, review, backtest, parameter tests, why the edge exists, and a verdict. |
+| quant-scientific-validator | Apply the testing standard: no discretion, pessimistic costs, sample size, lag, and a parameter plateau. |
+| momentum-strategy-architect | Design or audit a cross-sectional momentum or value-momentum idea. |
+| quant-idea-pipeline | Retired name. Use quant-research-pipeline. |
+| quant-autonomous-research | Retired name. Use quant-research-pipeline. |
 | deep-review | Critique your own work, or someone else's, before it is handed off, approved, or reported. |
 | simple-english | Explain technical work in everyday language a non-technical reader can follow. |
 | work-ledger | Append every step of a task to one ledger file, tagged with a SHA-256 task ID. |
