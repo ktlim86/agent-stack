@@ -7,7 +7,7 @@ description: >-
 ---
 # git
 
-Version: 1.0 (2026-11-21)
+Version: 1.1 (2026-12-11)
 
 ## What this skill does
 Start each feature on its own branch, save the work there, and finish by asking for a review. Do the git steps yourself when the user asks. Do not only describe them.
@@ -115,6 +115,8 @@ git log --oneline HEAD..origin/main
 ## 5. Merge only when the user says so
 Merging into main is a separate, explicit step. "Open the request", "finish the feature", and "check in" do not mean merge.
 
+When the task uses `auto-pr-merge`, that skill is the explicit merge instruction. Follow its gates. Do not merge a pull request that skill would refuse.
+
 When the user explicitly says to merge:
 - Confirm the request targets main, the required checks have passed, and the requested review is done.
 - Use the project's normal merge method. If it has no stated method, prefer a squash merge so main gets one clear commit.
@@ -132,4 +134,5 @@ Stop instead of guessing when:
 - The user asks to rewrite pushed history, force-push, or merge, and the request is ambiguous.
 
 ## Change log
+- 1.1 (2026-12-11): Point a requested merge at auto-pr-merge. That skill is the explicit instruction, and only when its gates pass.
 - 1.0 (2026-11-21): first version. Feature branches only, check-in on that branch, and a pull request or merge request instead of a direct check-in to main.
