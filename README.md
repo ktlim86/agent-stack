@@ -6,7 +6,7 @@ This repository is the version-controlled master copy. Edit here first, through 
 
 ## Skills in v1.2.3
 
-Skills live in `.apm/skills/<name>/`. v1.2.3 adds `quant-autonomous-research` 1.0 and `write-clean-codes` 1.0. Skills from v1.0.0–v1.2.2 are unchanged. This branch merges `quant-idea-pipeline` and `quant-autonomous-research` into `quant-research-pipeline` 1.0, and adds `quant-scientific-validator` 1.0 and `momentum-strategy-architect` 1.0. It also adds `code-refactor` 1.0. Those will be included in the next repository release.
+Skills live in `.apm/skills/<name>/`. v1.2.3 adds `quant-autonomous-research` 1.0 and `write-clean-codes` 1.0. Skills from v1.0.0–v1.2.2 are unchanged. This branch merges `quant-idea-pipeline` and `quant-autonomous-research` into `quant-research-pipeline` 1.0, and adds `quant-scientific-validator` 1.0 and `momentum-strategy-architect` 1.0. It also adds `code-refactor` 1.0 and `auto-pr-merge` 1.0, and updates `git` to 1.1. Those will be included in the next repository release.
 
 | Skill | Version | What it is for |
 |---|---|---|
@@ -21,7 +21,8 @@ Skills live in `.apm/skills/<name>/`. v1.2.3 adds `quant-autonomous-research` 1.
 | [deep-review](.apm/skills/deep-review/SKILL.md) | 1.0 | Critique your own work or someone else's before it is handed off, approved or reported. |
 | [simple-english](.apm/skills/simple-english/SKILL.md) | 1.0 | Explain technical work in everyday language a non-technical reader can follow. |
 | [work-ledger](.apm/skills/work-ledger/SKILL.md) | 1.0 | Append every step of a task to one ledger file, tagged with a SHA-256 task ID. |
-| [git](.apm/skills/git/SKILL.md) | 1.0 | Start each feature on its own branch, save the work there, and open a pull request or merge request instead of checking in to main. |
+| [git](.apm/skills/git/SKILL.md) | 1.1 | Start each feature on its own branch, save the work there, and open a pull request or merge request instead of checking in to main. |
+| [auto-pr-merge](.apm/skills/auto-pr-merge/SKILL.md) | 1.0 | Merge one pull request after its checks and reviews pass, or arm GitHub auto-merge while checks are still running. |
 | [hand-off](.apm/skills/hand-off/SKILL.md) | 1.2 | Give an existing task to another agent, keep the same task ID, and record it in the work ledger. |
 | [hand-back](.apm/skills/hand-back/SKILL.md) | 1.1 | Return a handed-off task to the agent that sent it, using the same task ID. |
 | [delegate-coding-cursor](.apm/skills/delegate-coding-cursor/SKILL.md) | 1.0 | Hand coding work to a Cursor coding agent (cloud or in a local Docker container; the user picks each job) under a set engineering standard, then review the pull request. |
@@ -170,6 +171,7 @@ Say the skill name in the request. Example: "use deep-review on this".
 | simple-english | Explain technical work in everyday language a non-technical reader can follow. |
 | work-ledger | Append every step of a task to one ledger file, tagged with a SHA-256 task ID. |
 | git | Start each feature on its own branch, save the work there, and open a pull request or merge request instead of checking in to main. |
+| auto-pr-merge | Merge one pull request after its checks and reviews pass, or arm GitHub auto-merge while checks are still running. |
 | hand-off | Give an existing task to another agent, keep the same task ID, and record it in the work ledger. |
 | hand-back | Return a handed-off task to the agent that sent it, using the same task ID. |
 | delegate-coding-cursor | Hand coding work to a Cursor coding agent (cloud or in a local Docker container; the user picks each job) under a set engineering standard, then review the pull request. |
