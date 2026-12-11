@@ -1,12 +1,12 @@
 # agent-stack
 
-Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode and GitHub Copilot through Agent Package Manager (APM). v1.0.0 shipped five skills. v1.1.0 adds twelve engineering skills, sixteen role agents, and one orchestrator instruction file. v1.2.0 adds the git, hand-off, and hand-back skills. v1.2.2 adds the delegate-coding-cursor skill and updates hand-off to 1.2. v1.2.3 adds the quant-autonomous-research and write-clean-codes skills.
+Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode and GitHub Copilot through Agent Package Manager (APM). v1.0.0 shipped five skills. v1.1.0 adds twelve engineering skills, sixteen role agents, and one orchestrator instruction file. v1.2.0 adds the git, hand-off, and hand-back skills. v1.2.2 adds the delegate-coding-cursor skill and updates hand-off to 1.2. v1.2.3 adds the quant-autonomous-research and write-clean-codes skills. v1.2.4 adds the quant research pipeline, code-refactor, auto-pr-merge, and the lifestyle-mode skills.
 
 This repository is the version-controlled master copy. Edit here first, through a [pull request](CONTRIBUTING.md). After a release, sync the changed skills into the Grok Bot skill library from this repository. Do not edit a skill only in the Grok Bot library, or the two copies will drift.
 
-## Skills in v1.2.3
+## Skills in v1.2.4
 
-Skills live in `.apm/skills/<name>/`. v1.2.3 adds `quant-autonomous-research` 1.0 and `write-clean-codes` 1.0. Skills from v1.0.0–v1.2.2 are unchanged. This branch merges `quant-idea-pipeline` and `quant-autonomous-research` into `quant-research-pipeline` 1.0, and adds `quant-scientific-validator` 1.0 and `momentum-strategy-architect` 1.0. It also adds `code-refactor` 1.0 and `auto-pr-merge` 1.0, and updates `git` to 1.1. Those will be included in the next repository release.
+Skills live in `.apm/skills/<name>/`. v1.2.4 adds `quant-research-pipeline` 1.0, `quant-scientific-validator` 1.0, `momentum-strategy-architect` 1.0, `code-refactor` 1.0, `auto-pr-merge` 1.0, and the lifestyle-mode playbook skills. `git` is 1.1. `quant-idea-pipeline` and `quant-autonomous-research` are 2.0 and point at `quant-research-pipeline`. `write-clean-codes` 1.0 arrived with tag v1.2.3.
 
 | Skill | Version | What it is for |
 |---|---|---|
@@ -113,10 +113,10 @@ Other official options (pip, WinGet, and Scoop) are on the [installation page](h
 
 ### 2. Install this stack at a fixed release
 
-From your project, install release v1.2.2. The `#v1.2.2` at the end selects that release, not a later one. v1.2.2 adds `delegate-coding-cursor` 1.0 and updates `hand-off` to 1.2.
+From your project, install release v1.2.4. The `#v1.2.4` at the end selects that release, not a later one. v1.2.4 adds the quant research pipeline, `code-refactor`, `auto-pr-merge`, and the lifestyle-mode skills.
 
 ```bash
-apm install ktlim86/agent-stack#v1.2.2 --target copilot,claude,cursor,opencode
+apm install ktlim86/agent-stack#v1.2.4 --target copilot,claude,cursor,opencode
 ```
 
 `--target` names the tools to write files for: GitHub Copilot (`copilot`), Claude Code (`claude`), Cursor (`cursor`), and OpenCode (`opencode`). APM can detect a tool that is already set up: a `.claude/` directory or `CLAUDE.md` for Claude Code, a `.cursor/` directory or `.cursorrules` for Cursor, a `.opencode/` directory for OpenCode, and Copilot files under `.github/` for GitHub Copilot. If it finds no tool, the install stops, so pass `--target` on a new project. The exact signals are in [apm install](https://microsoft.github.io/apm/reference/cli/install/) and the [targets matrix](https://microsoft.github.io/apm/reference/targets-matrix/).
