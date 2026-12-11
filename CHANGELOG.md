@@ -1,5 +1,33 @@
 # Change log
 
+## v1.2.4 (2026-12-11)
+
+- The package version in `apm.yml` is 1.2.4. Tag `v1.2.3` already exists, so this release is the next one.
+- Merge `quant-idea-pipeline` and `quant-autonomous-research` into `quant-research-pipeline` 1.0. The old names are 2.0 and point at the new pipeline.
+- Add `quant-scientific-validator` 1.0 and `momentum-strategy-architect` 1.0.
+- Add `code-refactor` 1.0. One extraction per branch, with callers updated and tests run before the commit.
+- Add `auto-pr-merge` 1.0. `git` is 1.1 and treats that skill as the instruction to merge when its gates pass.
+- Add `lifestyle-mode` 1.0.0 and its playbook skills at 1.0.0: `opportunity-scanner`, `gap-checker`, `feature-discoverer`, `value-recommender`, `review-authenticator`, `cost-normalizer`, `mvp-prd-writer`, `ui-prototyper`, `coding-handoff-packager`, `media-law-checker`, `ai-video-prompter`, `drama-storyboarder`.
+
+| Skill | Version |
+|---|---|
+| git | 1.1 |
+| auto-pr-merge | 1.0 |
+| code-refactor | 1.0 |
+| quant-research-pipeline | 1.0 |
+| quant-scientific-validator | 1.0 |
+| momentum-strategy-architect | 1.0 |
+| quant-idea-pipeline | 2.0 |
+| quant-autonomous-research | 2.0 |
+| write-clean-codes | 1.0 |
+| lifestyle-mode | 1.0.0 |
+
+Earlier skills keep the versions from v1.2.2. Agents are unchanged.
+
+## v1.2.3 (2026-11-29)
+
+- Tag `v1.2.3` adds `write-clean-codes` 1.0 and `quant-autonomous-research` 1.0. The `apm.yml` line on that tag stayed 1.2.2. Later commits moved `quant-autonomous-research` to 2.0.
+
 ## v1.2.2 (2026-11-23)
 
 - Add the delegate-coding-cursor skill at version 1.0. Update hand-off to version 1.2. The package version in `apm.yml` is 1.2.2.
