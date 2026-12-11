@@ -6,7 +6,7 @@ This repository is the version-controlled master copy. Edit here first, through 
 
 ## Skills in v1.2.3
 
-Skills live in `.apm/skills/<name>/`. v1.2.3 adds `quant-autonomous-research` 1.0 and `write-clean-codes` 1.0. Skills from v1.0.0–v1.2.2 are unchanged. This branch merges `quant-idea-pipeline` and `quant-autonomous-research` into `quant-research-pipeline` 1.0, and adds `quant-scientific-validator` 1.0 and `momentum-strategy-architect` 1.0. Those will be included in the next repository release.
+Skills live in `.apm/skills/<name>/`. v1.2.3 adds `quant-autonomous-research` 1.0 and `write-clean-codes` 1.0. Skills from v1.0.0–v1.2.2 are unchanged. This branch merges `quant-idea-pipeline` and `quant-autonomous-research` into `quant-research-pipeline` 1.0, and adds `quant-scientific-validator` 1.0 and `momentum-strategy-architect` 1.0. It also adds `code-refactor` 1.0. Those will be included in the next repository release.
 
 | Skill | Version | What it is for |
 |---|---|---|
@@ -17,6 +17,7 @@ Skills live in `.apm/skills/<name>/`. v1.2.3 adds `quant-autonomous-research` 1.
 | [quant-idea-pipeline](.apm/skills/quant-idea-pipeline/SKILL.md) | 2.0 | Retired name. Follow quant-research-pipeline. |
 | [quant-autonomous-research](.apm/skills/quant-autonomous-research/SKILL.md) | 2.0 | Retired name. Follow quant-research-pipeline. |
 | [write-clean-codes](.apm/skills/write-clean-codes/SKILL.md) | 1.0 | Enforce SOLID/DRY architecture, detailed comments, static linting, and isolated unit/E2E testing. |
+| [code-refactor](.apm/skills/code-refactor/SKILL.md) | 1.0 | Move duplicated code into a common package, one extraction per branch, update every caller, and test before committing. |
 | [deep-review](.apm/skills/deep-review/SKILL.md) | 1.0 | Critique your own work or someone else's before it is handed off, approved or reported. |
 | [simple-english](.apm/skills/simple-english/SKILL.md) | 1.0 | Explain technical work in everyday language a non-technical reader can follow. |
 | [work-ledger](.apm/skills/work-ledger/SKILL.md) | 1.0 | Append every step of a task to one ledger file, tagged with a SHA-256 task ID. |
@@ -164,6 +165,7 @@ Say the skill name in the request. Example: "use deep-review on this".
 | momentum-strategy-architect | Design or audit a cross-sectional momentum or value-momentum idea. |
 | quant-idea-pipeline | Retired name. Use quant-research-pipeline. |
 | quant-autonomous-research | Retired name. Use quant-research-pipeline. |
+| code-refactor | Reorganize duplicated code into a common package, one extraction per branch, and test the callers before committing. |
 | deep-review | Critique your own work, or someone else's, before it is handed off, approved, or reported. |
 | simple-english | Explain technical work in everyday language a non-technical reader can follow. |
 | work-ledger | Append every step of a task to one ledger file, tagged with a SHA-256 task ID. |
