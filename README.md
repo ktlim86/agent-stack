@@ -39,7 +39,7 @@ Skills live in `.apm/skills/<name>/`. v1.2.4 adds `quant-research-pipeline` 1.0,
 | [vue-frontend](.apm/skills/vue-frontend/SKILL.md) | 1.0 | Vue 3 patterns for the frontend agent. |
 | [vanilla-frontend](.apm/skills/vanilla-frontend/SKILL.md) | 1.0 | HTML, CSS, and plain JavaScript patterns for the frontend agent. |
 | [ios-development](.apm/skills/ios-development/SKILL.md) | 1.0 | Swift and SwiftUI feature work, with UIKit only where SwiftUI cannot do the job. |
-| [ios-testing](.apm/skills/ios-testing/SKILL.md) | 1.0 | Unit tests for iOS decision logic, stubbed dependencies, and a short list of UI tests. |
+| [ios-testing](.apm/skills/ios-testing/SKILL.md) | 1.0 | Unit tests for iOS decision logic, and Appium flows from a config file for critical screens, including a step a person can finish. |
 
 SHA-256 is a fixed-length fingerprint made from text, used here so every task has a stable ID. OWASP is a published list of common web security failures.
 
@@ -190,7 +190,7 @@ Say the skill name in the request. Example: "use deep-review on this".
 | vue-frontend | Follow Vue 3 patterns for a frontend story. |
 | vanilla-frontend | Follow HTML, CSS, and plain JavaScript patterns for a frontend story. |
 | ios-development | Build or change an iOS screen or feature with Swift and SwiftUI. |
-| ios-testing | Add and run iOS unit tests, and UI tests for a critical flow. |
+| ios-testing | Unit-test iOS decision logic, and drive a critical screen with Appium from a config file. |
 | git-agent | Run git for one branch and worktree. Do not merge; a human merges. |
 | github-project-sync | Sync product notes to a GitHub Project. |
 | story-card-creator | Split a requirements document into story cards. |

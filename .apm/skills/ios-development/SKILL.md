@@ -11,7 +11,7 @@ Use the language, deployment target, and folder layout the repository already ha
 
 ## Layout
 
-- One app target and one unit-test target. Add a UI-test target only for the few flows named in `ios-testing`.
+- One app target and one unit-test target. Critical screens are driven with Appium, as `ios-testing` describes, not with a second XCUITest target.
 - Group by feature (`Features/Profile/`), not by type (`Views/`, `Models/` dumped at the root).
 - Shared types that two features use live in one shared module or folder. Do not copy them into each feature. A second copy is a `code-refactor` extraction, on its own branch.
 - The view draws state. A model owns the state and the calls to services. A service talks to the network, the database, or the keychain. Views do not call `URLSession` directly.
