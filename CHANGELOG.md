@@ -1,5 +1,18 @@
 # Change log
 
+## v1.2.5 (2026-12-12)
+
+- The package version in `apm.yml` is 1.2.5.
+- Add `ios-development` 1.0 and `ios-testing` 1.0. Swift and SwiftUI for features. Unit tests for decision logic. Appium drives critical screens from a capabilities file, and a person can finish a step on the open session.
+- Known limits in this tag: the Robot variable-file example does not load the JSON capabilities sample; the human step does not pause the Robot flow; `ios-development` does not require `accessibilityIdentifier`; the sample config is a simulator `.app` only.
+
+| Skill | Version |
+|---|---|
+| ios-development | 1.0 |
+| ios-testing | 1.0 |
+
+Earlier skills keep the versions from v1.2.4. Agents are unchanged.
+
 ## v1.2.4 (2026-12-11)
 
 - The package version in `apm.yml` is 1.2.4. Tag `v1.2.3` already exists, so this release is the next one.
