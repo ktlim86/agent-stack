@@ -6,7 +6,7 @@ This repository is the version-controlled master copy. Edit here first, through 
 
 ## Skills in v1.2.4
 
-Skills live in `.apm/skills/<name>/`. v1.2.4 adds `quant-research-pipeline` 1.0, `quant-scientific-validator` 1.0, `momentum-strategy-architect` 1.0, `code-refactor` 1.0, `auto-pr-merge` 1.0, and the lifestyle-mode playbook skills. `git` is 1.1. `quant-idea-pipeline` and `quant-autonomous-research` are 2.0 and point at `quant-research-pipeline`. `write-clean-codes` 1.0 arrived with tag v1.2.3.
+Skills live in `.apm/skills/<name>/`. v1.2.4 adds `quant-research-pipeline` 1.0, `quant-scientific-validator` 1.0, `momentum-strategy-architect` 1.0, `code-refactor` 1.0, `auto-pr-merge` 1.0, and the lifestyle-mode playbook skills. `git` is 1.1. `quant-idea-pipeline` and `quant-autonomous-research` are 2.0 and point at `quant-research-pipeline`. `write-clean-codes` 1.0 arrived with tag v1.2.3. This branch adds `ios-development` 1.0 and `ios-testing` 1.0. Those will be included in the next repository release.
 
 | Skill | Version | What it is for |
 |---|---|---|
@@ -38,6 +38,8 @@ Skills live in `.apm/skills/<name>/`. v1.2.4 adds `quant-research-pipeline` 1.0,
 | [nextjs-frontend](.apm/skills/nextjs-frontend/SKILL.md) | 1.0 | Next.js App Router patterns for the frontend agent. |
 | [vue-frontend](.apm/skills/vue-frontend/SKILL.md) | 1.0 | Vue 3 patterns for the frontend agent. |
 | [vanilla-frontend](.apm/skills/vanilla-frontend/SKILL.md) | 1.0 | HTML, CSS, and plain JavaScript patterns for the frontend agent. |
+| [ios-development](.apm/skills/ios-development/SKILL.md) | 1.0 | Swift and SwiftUI feature work, with UIKit only where SwiftUI cannot do the job. |
+| [ios-testing](.apm/skills/ios-testing/SKILL.md) | 1.0 | Unit tests for iOS decision logic, and Appium flows from a config file for critical screens, including a step a person can finish. |
 
 SHA-256 is a fixed-length fingerprint made from text, used here so every task has a stable ID. OWASP is a published list of common web security failures.
 
@@ -187,6 +189,8 @@ Say the skill name in the request. Example: "use deep-review on this".
 | nextjs-frontend | Follow Next.js App Router patterns for a frontend story. |
 | vue-frontend | Follow Vue 3 patterns for a frontend story. |
 | vanilla-frontend | Follow HTML, CSS, and plain JavaScript patterns for a frontend story. |
+| ios-development | Build or change an iOS screen or feature with Swift and SwiftUI. |
+| ios-testing | Unit-test iOS decision logic, and drive a critical screen with Appium from a config file. |
 | git-agent | Run git for one branch and worktree. Do not merge; a human merges. |
 | github-project-sync | Sync product notes to a GitHub Project. |
 | story-card-creator | Split a requirements document into story cards. |
