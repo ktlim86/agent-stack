@@ -2,8 +2,11 @@
 
 Replay the rule on a few real charts. Mark each buy and sell. See the rough return. No full backtest code.
 
+## Before you start
+Do not start this playbook until `init` has run for this workspace: `env.md` and `README.md` exist, and the root has `spec/`, `research/`, `src/`, `tests/` and `backtests/`. If any is missing, stop, say so in one line, and run `playbooks/init.md` first. Then read `env.md` and `README.md` and continue.
+
 ## When to use
-- **Before a backtest.** The owner and the agent want to see whether the idea behaves the way the hypothesis says, before anything is built.
+- **A manual look, when asked.** The owner wants to see whether the idea behaves the way the hypothesis says. It is optional and is not required before `quick-test`, which follows `paper-to-idea` directly.
 - **After a backtest.** Something went wrong, or a result looks odd. Replay the trades behind it. `what-went-wrong` starts here.
 
 ## Inputs
@@ -19,7 +22,7 @@ Replay the rule on a few real charts. Mark each buy and sell. See the rough retu
   - Write the selection rule down before you look at any chart. Do not drop a chart because it looks bad.
 - **Returns are rough.** They come from a handful of trades with a simple cost, stated in the report. They are a sanity check only. They are **never** a pass mark for the idea and never go into a validation table.
 - **Signals use only what was known at the time.** Decide on the close, fill on the next open (or the fill timing the rule states). Say which.
-- **No full backtest code.** A short throwaway script that applies the rule to the chosen charts is fine. If the script grows, or will be reused, send it through `delegate-coding-cursor` with unit tests.
+- **No full backtest code.** A short throwaway script that applies the rule to the chosen charts is fine. If the script grows, or will be reused, send it through `delegate-coding-cursor` with unit tests. Any script that is kept or reused follows `references/core-standards.md` (Code standard), and its results count only after its tests pass.
 
 ## Steps
 1. **Write the selection rule and the seed.** Record them in the ledger first.
@@ -34,12 +37,13 @@ Replay the rule on a few real charts. Mark each buy and sell. See the rough retu
    - Is a large share of the return from one trade or one event?
    - Does the rule behave oddly around splits, halts or delistings?
 7. **Write what you saw** in plain words: what matches the hypothesis, what does not, and what surprised you.
-8. **Decide the next step:** go to quick test, fix the rule and replay again, or drop the idea. When triaging, name the suspected cause and pass it to `what-went-wrong`.
+8. **Decide the next step:** continue with the idea (usually `quick-test`), fix the rule and replay again, or drop the idea. When triaging, name the suspected cause and pass it to `what-went-wrong`.
 
 ## Skills used
 - `quant-mode` references: `core-standards.md`
 - `work-ledger`
 - `delegate-coding-cursor` (only if the script grows or is reused)
+- `write-clean-codes` (only if the script grows or is reused)
 - `deep-review` for step 6 when the result looks odd
 - `simple-english` for the owner's summary
 
@@ -49,6 +53,7 @@ Replay the rule on a few real charts. Mark each buy and sell. See the rough retu
 - Two or more trades were recomputed by hand from the raw prices and match.
 - Every return is labelled rough and the cost assumption is stated.
 - No sentence calls the result a pass, a win or proof.
+- Code met the Code standard (tests passed before the run).
 
 ## Output
 - A folder `replay/<date>-<slug>/` with one chart image per chart (`.png`), the trade table (`trades.csv` and in the report), and the throwaway script.

@@ -2,6 +2,9 @@
 
 Find the root cause. Do not patch symptoms.
 
+## Before you start
+Do not start this playbook until `init` has run for this workspace: `env.md` and `README.md` exist, and the root has `spec/`, `research/`, `src/`, `tests/` and `backtests/`. If any is missing, stop, say so in one line, and run `playbooks/init.md` first. Then read `env.md` and `README.md` and continue.
+
 ## When to use
 - A backtest disagrees with its specification.
 - A result looks too good, or too bad, to believe.
@@ -17,12 +20,12 @@ Find the root cause. Do not patch symptoms.
 4. **Test each cause with the smallest check that could rule it out.** One check per cause. Write what you expect before each run. Log passes and fails.
 5. **Find the root cause.** Ask "why" until the answer is something you can fix once. A symptom ("the Sharpe ratio is high") is not a cause. A cause is something like "the signal uses the same day's close and fills at that close".
 6. **Fix at the root, through the right route:**
-   - Code wrong: hand-off to the Quant Developer with the failing case.
-   - Specification wrong or unclear: a new specification version through `spec-handoff`.
+   - Code wrong: send the failing case back to the coding agent through `delegate-coding-cursor`.
+   - Specification wrong or unclear: a new specification version through `spec`.
    - Data wrong: `data-check` again.
    - Idea wrong: back to `iterate` and the post-mortem.
    Do not retune parameters to hide the problem. Do not patch the one trade that looks bad.
-7. **Add a guard.** A unit test or check that would have caught it, so it cannot return.
+7. **Add a guard.** A unit test or check that would have caught it, so it cannot return. Any fix or guard code follows `references/core-standards.md` (Code standard).
 8. **Check the whole result again.** One cause often hides another. Rerun after the fix and replay a fresh set of charts.
 9. **Write down what you learned**, including what would have caught this earlier.
 
@@ -34,12 +37,14 @@ Find the root cause. Do not patch symptoms.
 - `data-science-work-check`
 - `hand-off` and `hand-back`
 - `delegate-coding-cursor` for the guard
+- `write-clean-codes` for the fix or guard code
 
 ## Verification gate
 - The root cause is one sentence that names a fixable thing, with evidence.
 - Every other listed cause was tested and ruled out, or is marked untested with a reason.
 - A guard exists and was shown to fail on the old behaviour.
 - After the fix, the symptom is gone and no new gap appeared.
+- Code met the Code standard (tests passed before the run).
 
 ## Output
 A root-cause report: symptom, charts seen, causes tested and results, root cause, fix route and owner, the guard, what changed in the numbers, what was learned, one next step, and the legend.
