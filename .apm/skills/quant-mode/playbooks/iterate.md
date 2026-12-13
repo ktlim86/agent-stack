@@ -8,6 +8,11 @@ Do not start this playbook until `init` has run for this workspace: `env.md` and
 ## When to use
 Right after any version has been tested, pass or fail.
 
+## Technical failure or business failure
+Before writing the post-mortem, decide which kind of failure this is:
+- **Technical failure.** A bug, bad data, look-ahead, or a cost the code dropped. Fix it with a regression test that fails before the fix and passes after, re-run the code review, and repeat the same version. This repair does not spend a business attempt, so it is not a new version and does not add to the version count. The version does not count as a pass until its tests are green.
+- **Business failure.** The rules ran cleanly and missed the locked level, had too few trades, or died when costs were included. Go on to the post-mortem and the steps below. Log the cause and the one change.
+
 ## Inputs
 - The last version's results, code and the locked pass levels.
 - The ledger with every earlier version.
@@ -27,7 +32,7 @@ Right after any version has been tested, pass or fail.
 
 ## Limits
 - **No fixed version cap.** Keep going until the post-mortem says to drop the idea, or a version passes its locked pass levels and moves to `validate`. Report how many versions it took: a long run of versions is itself a warning that luck, not the idea, may be doing the work.
-- **Count every version** when you correct for multiple testing. Log each one, including dropped ones.
+- **Count every version** when you correct for multiple testing. Log each one, including dropped ones. A technical fix that repeats the same version is not a new version (see Technical failure or business failure).
 - Locked pass levels do not change. A change is a new lock, logged with the reason, and it counts as a new idea.
 
 ## Skills used
@@ -42,7 +47,8 @@ Right after any version has been tested, pass or fail.
 - Every version has a post-mortem written before the next version's code.
 - Each post-mortem has all four parts: what, why with evidence, idea or test, decision.
 - Each change has an expected effect written before it ran.
-- The version count in the report equals the number of versions in the ledger.
+- The version count in the report equals the number of versions in the ledger, not counting technical fixes that repeated the same version.
+- Every technical failure was fixed with a regression test and logged as a technical fix, not as a new version.
 - Code met the Code standard (tests passed before the run).
 
 ## Output

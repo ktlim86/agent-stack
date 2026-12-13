@@ -5,11 +5,11 @@ description: Design and audit cross-sectional momentum and value-momentum factor
 
 # Momentum Strategy Architect
 
-Version: 1.0 (2026-12-11)
+Version: 1.1 (2026-12-13)
 
 Design and audit systematic momentum and value-momentum trading strategies grounded in empirical finance principles (such as Wesley Gray's quantitative momentum framework).
 
-The quant research pipeline loads this skill only when the idea is cross-sectional momentum or value combined with momentum. It does not apply to other families.
+The `quant-mode` skill loads this skill only when the idea is cross-sectional momentum or value combined with momentum. It does not apply to other families.
 
 ## When to Use
 
@@ -29,7 +29,7 @@ The quant research pipeline loads this skill only when the idea is cross-section
 ### 2. Verify the Economic Pain (Risk Premia)
 
 - Before trusting a backtest, articulate *why* the edge persists and what discomfort prevents large institutions from arbitraging it away (for example career risk, painful multi-year tracking error, or sharp crash reversals).
-- If you cannot identify the underlying risk or behavioral friction ("no pain, no gain"), treat the backtest edge as suspect. In the quant research pipeline this check is locked as a claim in the hypothesis, then answered again after parameter tests. A missing answer kills the idea.
+- If you cannot identify the underlying risk or behavioral friction ("no pain, no gain"), treat the backtest edge as suspect. In `quant-mode` this check is locked as a claim in the hypothesis, then answered again after parameter tests. A missing answer kills the idea.
 
 ### 3. Calibrate Concentration and Turnover to Capital Size
 
@@ -63,3 +63,4 @@ The quant research pipeline loads this skill only when the idea is cross-section
 ## Change log
 
 - 1.0 (2026-12-11): First version. Family skill for the quant research pipeline.
+- 1.1 (2026-12-13): Point the two mentions of the removed quant research pipeline at `quant-mode`.

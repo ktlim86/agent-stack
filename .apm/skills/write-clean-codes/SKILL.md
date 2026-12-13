@@ -4,12 +4,12 @@ description: >-
   Enforce clean, modular, SOLID/DRY engineering and mandatory unit/E2E testing
   whenever writing, refactoring, or reviewing application or research code.
   Use when implementing features, building modules, fixing bugs, or when
-  delegated by workflow skills such as quant-autonomous-research. Do NOT trigger
+  delegated by workflow skills such as quant-mode. Do NOT trigger
   for pure Q&A, documentation-only edits, or non-code tasks.
 ---
 # write-clean-codes
 
-Version: 1.0 (2026-11-29)
+Version: 1.1 (2026-12-13)
 
 ## 1. Reusability & Architecture (SOLID / DRY)
 - **Search Before Writing:** Inspect the repository for existing loaders, utilities, helpers, and base abstractions. Reuse or extend them instead of reimplementing.
@@ -38,3 +38,4 @@ Before finishing or handing off code:
 
 ## Change log
 - 1.0 (2026-11-29): Initial release extracted as a reusable engineering & testing standard.
+- 1.1 (2026-12-13): Point the description at `quant-mode` instead of the removed `quant-autonomous-research`.

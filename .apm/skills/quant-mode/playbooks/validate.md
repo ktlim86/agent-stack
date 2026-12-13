@@ -32,6 +32,8 @@ Pass levels for every test below come from the locked plan. This playbook sets n
    - Fill stops at the worse price.
    - Run inside the crisis windows named in the plan.
    - Split by regime: rising, falling, quiet and stressed markets.
+   - **Drawdown and tail risk.** A high Sharpe ratio (return compared with how much it swings) can hide crash risk, especially in mean-reversion or short-volatility ideas. Report the maximum drawdown, the tail losses (the worst trades and the worst periods) and the recovery time after each large drawdown, and judge them against the levels in the locked plan.
+   - **No manual overrides.** Run the model signals exactly as the rules give them. Do not add, drop or change a trade by hand during a backtest or in live trading. Any manual override makes the statistical validation invalid.
 7. **Archetype check.** The numbers should fit the idea's type. A trend rule should show a lower win rate and a few large winners. A mean-reversion rule should show a higher win rate and rare sharp losses. A mismatch means the rules are not doing what you think.
 8. **Final out-of-sample gate. Once only.**
    - Before running: confirm code and parameters are frozen, and write the commit and fingerprint in the ledger.
@@ -44,7 +46,7 @@ Any new test code, including the code that draws the charts, follows `references
 ## Skills used
 - `quant-mode` references: `core-standards.md`
 - `work-ledger`
-- `quant-scientific-validator` (testing standard)
+- `quant-mode` `references/core-standards.md` (the testing standard for this playbook) and the steps in `playbooks/validate.md`
 - `delegate-coding-cursor` for any new test code, with unit tests
 - `write-clean-codes` for any new test code
 - `momentum-strategy-architect`, only for cross-sectional momentum or value-momentum ideas
@@ -52,6 +54,8 @@ Any new test code, including the code that draws the charts, follows `references
 
 ## Verification gate
 - Every test in steps 1 to 8 ran, or the report says which did not and why.
+- Drawdown, tail losses and recovery time are reported, whatever the Sharpe ratio.
+- No trade was added, dropped or changed by hand.
 - Every result is judged against a level that was locked before it.
 - The out-of-sample run happened exactly once, after the freeze, and the ledger shows it.
 - The version count used in the luck tests equals the ledger's.

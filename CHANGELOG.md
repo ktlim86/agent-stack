@@ -1,5 +1,25 @@
 # Change log
 
+## v1.3.1 (2026-12-13)
+
+- The package version in `apm.yml` is 1.3.1. `.cursor-plugin/plugin.json` is 1.3.1 as well.
+- Remove four retired quant skills: `quant-idea-pipeline`, `quant-autonomous-research`, `quant-scientific-validator` and `quant-research-pipeline`. Use `quant-mode` for quant research.
+- `quant-mode` 1.2: `iterate` splits a technical failure from a business failure; `validate` adds a drawdown and tail-risk check and a no-manual-overrides rule; `quick-test` and `validate` point to `references/core-standards.md` and the `validate` steps instead of `quant-scientific-validator`.
+- `write-clean-codes` 1.1: the description points to `quant-mode` instead of `quant-autonomous-research`.
+- `momentum-strategy-architect` 1.1: the two mentions of the quant research pipeline point to `quant-mode`.
+
+| Skill | Version |
+|---|---|
+| quant-mode | 1.2 |
+| write-clean-codes | 1.1 |
+| momentum-strategy-architect | 1.1 |
+| quant-idea-pipeline | removed |
+| quant-autonomous-research | removed |
+| quant-scientific-validator | removed |
+| quant-research-pipeline | removed |
+
+Earlier skills keep the versions from v1.3.0. Agents are unchanged.
+
 ## v1.3.0 (2026-12-13)
 
 - The package version in `apm.yml` is 1.3.0. `.cursor-plugin/plugin.json` is 1.3.0 as well.

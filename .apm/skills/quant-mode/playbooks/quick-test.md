@@ -28,7 +28,7 @@ A hypothesis exists (from `paper-to-idea` or the owner). It follows `paper-to-id
 - `work-ledger`
 - `delegate-coding-cursor`
 - `write-clean-codes` for all code
-- `quant-scientific-validator` (testing standard)
+- `quant-mode` `references/core-standards.md` (the testing standard for this playbook) and the steps in `playbooks/validate.md`
 - `momentum-strategy-architect`, only for cross-sectional momentum or value-momentum ideas
 - `deep-review` on the code before the first run
 - `simple-english` for the summary
