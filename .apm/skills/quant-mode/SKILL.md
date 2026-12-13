@@ -10,7 +10,7 @@ description: >-
 
 # quant-mode
 
-Version: 1.1 (2026-12-13)
+Version: 1.2 (2026-12-13)
 
 One skill, eleven playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -66,3 +66,4 @@ When the owner says `/research` or "run it end to end", use `playbooks/auto-end-
 
 - 1.0 (2026-12-13): first version. Ten playbooks and two reference files.
 - 1.1 (2026-12-13): added the toolkit and rigour standard to core-standards, the `auto-end-to-end` playbook (eleven playbooks), and a Code standard in core-standards that every playbook writing code points to, a coin-flip test in validate, and validation charts (luck histograms, Monte Carlo fan and drawdown histogram, sensitivity heatmap). Uncommitted draft, not released.
+- 1.2 (2026-12-13): `iterate` now splits a technical failure (a bug, bad data, look-ahead or a dropped cost, fixed with a regression test, not counted as a new version) from a business failure (a clean run that misses the locked level). `validate` adds a drawdown and tail-risk check, because a high Sharpe ratio can hide crash risk, and a no-manual-overrides rule. `quick-test` and `validate` no longer list the removed `quant-scientific-validator`; the testing standard is `references/core-standards.md` and the `validate` steps. No fixed pass numbers.

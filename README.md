@@ -1,23 +1,19 @@
 # agent-stack
 
-Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode and GitHub Copilot through Agent Package Manager (APM). v1.0.0 shipped five skills. v1.1.0 adds twelve engineering skills, sixteen role agents, and one orchestrator instruction file. v1.2.0 adds the git, hand-off, and hand-back skills. v1.2.2 adds the delegate-coding-cursor skill and updates hand-off to 1.2. v1.2.3 adds the quant-autonomous-research and write-clean-codes skills. v1.2.4 adds the quant research pipeline, code-refactor, auto-pr-merge, and the lifestyle-mode skills. v1.2.5 adds `ios-development` and `ios-testing`. v1.3.0 adds `quant-mode`.
+Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode and GitHub Copilot through Agent Package Manager (APM). v1.0.0 shipped five skills. v1.1.0 adds twelve engineering skills, sixteen role agents, and one orchestrator instruction file. v1.2.0 adds the git, hand-off, and hand-back skills. v1.2.2 adds the delegate-coding-cursor skill and updates hand-off to 1.2. v1.2.3 adds the quant-autonomous-research and write-clean-codes skills. v1.2.4 adds the quant research pipeline, code-refactor, auto-pr-merge, and the lifestyle-mode skills. v1.2.5 adds `ios-development` and `ios-testing`. v1.3.0 adds `quant-mode`. v1.3.1 removes the four retired quant skills and updates `quant-mode` to 1.2.
 
 This repository is the version-controlled master copy. Edit here first, through a [pull request](CONTRIBUTING.md). After a release, sync the changed skills into the Grok Bot skill library from this repository. Do not edit a skill only in the Grok Bot library, or the two copies will drift.
 
-## Skills in v1.3.0
+## Skills in v1.3.1
 
-Skills live in `.apm/skills/<name>/`. v1.3.0 adds `quant-mode` 1.1, a router with eleven playbooks for quant research. The v1.2.5 skills are unchanged.
+Skills live in `.apm/skills/<name>/`. v1.3.1 removes the retired `quant-idea-pipeline`, `quant-autonomous-research`, `quant-scientific-validator` and `quant-research-pipeline` skills, and updates `quant-mode` to 1.2. Use `quant-mode` for quant research.
 
 | Skill | Version | What it is for |
 |---|---|---|
 | [data-science-work-check](.apm/skills/data-science-work-check/SKILL.md) | 1.0 | Scrutinize a quant data science result before it is reported or approved. |
-| [quant-research-pipeline](.apm/skills/quant-research-pipeline/SKILL.md) | 1.0 | One quant loop: hypothesis, code, review, baseline backtest, repair if that backtest fails, parameter tests, why the edge exists, and a verdict. |
-| [quant-scientific-validator](.apm/skills/quant-scientific-validator/SKILL.md) | 1.0 | Testing standard for that loop: falsifiable rules, pessimistic costs, sample size, lag, parameter plateau, and archetype checks. |
-| [momentum-strategy-architect](.apm/skills/momentum-strategy-architect/SKILL.md) | 1.0 | Design rules for a cross-sectional momentum or value-momentum idea. Load only for that family. |
-| [quant-mode](.apm/skills/quant-mode/SKILL.md) | 1.1 | Pick one of eleven quant research playbooks from the request (for example `/chart-replay` or `/research`) and run it to its verification gate. |
-| [quant-idea-pipeline](.apm/skills/quant-idea-pipeline/SKILL.md) | 2.0 | Retired name. Follow quant-research-pipeline. |
-| [quant-autonomous-research](.apm/skills/quant-autonomous-research/SKILL.md) | 2.0 | Retired name. Follow quant-research-pipeline. |
-| [write-clean-codes](.apm/skills/write-clean-codes/SKILL.md) | 1.0 | Enforce SOLID/DRY architecture, detailed comments, static linting, and isolated unit/E2E testing. |
+| [momentum-strategy-architect](.apm/skills/momentum-strategy-architect/SKILL.md) | 1.1 | Design rules for a cross-sectional momentum or value-momentum idea. Load only for that family. |
+| [quant-mode](.apm/skills/quant-mode/SKILL.md) | 1.2 | Pick one of eleven quant research playbooks from the request (for example `/chart-replay` or `/research`) and run it to its verification gate. |
+| [write-clean-codes](.apm/skills/write-clean-codes/SKILL.md) | 1.1 | Enforce SOLID/DRY architecture, detailed comments, static linting, and isolated unit/E2E testing. |
 | [code-refactor](.apm/skills/code-refactor/SKILL.md) | 1.0 | Move duplicated code into a common package, one extraction per branch, update every caller, and test before committing. |
 | [deep-review](.apm/skills/deep-review/SKILL.md) | 1.0 | Critique your own work or someone else's before it is handed off, approved or reported. |
 | [simple-english](.apm/skills/simple-english/SKILL.md) | 1.0 | Explain technical work in everyday language a non-technical reader can follow. |
@@ -116,17 +112,17 @@ Other official options (pip, WinGet, and Scoop) are on the [installation page](h
 
 ### 2. Install this stack at a fixed release
 
-From your project, install release v1.3.0. The `#v1.3.0` at the end selects that release, not a later one. v1.3.0 adds `quant-mode`.
+From your project, install release v1.3.1. The `#v1.3.1` at the end selects that release, not a later one. v1.3.1 removes the four retired quant skills.
 
 ```bash
-apm install ktlim86/agent-stack#v1.3.0 --target copilot,claude,cursor,opencode
+apm install ktlim86/agent-stack#v1.3.1 --target copilot,claude,cursor,opencode
 ```
 
 `--target` names the tools to write files for: GitHub Copilot (`copilot`), Claude Code (`claude`), Cursor (`cursor`), and OpenCode (`opencode`). APM can detect a tool that is already set up: a `.claude/` directory or `CLAUDE.md` for Claude Code, a `.cursor/` directory or `.cursorrules` for Cursor, a `.opencode/` directory for OpenCode, and Copilot files under `.github/` for GitHub Copilot. If it finds no tool, the install stops, so pass `--target` on a new project. The exact signals are in [apm install](https://microsoft.github.io/apm/reference/cli/install/) and the [targets matrix](https://microsoft.github.io/apm/reference/targets-matrix/).
 
 Each skill also has its own `Version:` line inside its `SKILL.md`. Skills are not tagged one by one. You install the repository release.
 
-To take a newer release, run the same command with the new tag, for example `apm install ktlim86/agent-stack#v1.3.0`. `apm outdated` reports when a newer tag exists. `apm update` refreshes packages to the latest matching release and asks before it changes anything. See [Update and refresh](https://microsoft.github.io/apm/consumer/update-and-refresh/).
+To take a newer release, run the same command with the new tag, for example `apm install ktlim86/agent-stack#v1.3.1`. `apm outdated` reports when a newer tag exists. `apm update` refreshes packages to the latest matching release and asks before it changes anything. See [Update and refresh](https://microsoft.github.io/apm/consumer/update-and-refresh/).
 
 ### Cursor / Grok Bot plugin
 
@@ -165,11 +161,7 @@ Say the skill name in the request. Example: "use deep-review on this".
 |---|---|
 | data-science-work-check | Scrutinize a quant data science result before it is reported or approved. |
 | quant-mode | Pick a quant research playbook from the request, such as chart replay, quick test, validate, or run it end to end, and follow it. |
-| quant-research-pipeline | Run one quant idea from hypothesis through code, review, backtest, parameter tests, why the edge exists, and a verdict. |
-| quant-scientific-validator | Apply the testing standard: no discretion, pessimistic costs, sample size, lag, and a parameter plateau. |
 | momentum-strategy-architect | Design or audit a cross-sectional momentum or value-momentum idea. |
-| quant-idea-pipeline | Retired name. Use quant-research-pipeline. |
-| quant-autonomous-research | Retired name. Use quant-research-pipeline. |
 | code-refactor | Reorganize duplicated code into a common package, one extraction per branch, and test the callers before committing. |
 | deep-review | Critique your own work, or someone else's, before it is handed off, approved, or reported. |
 | simple-english | Explain technical work in everyday language a non-technical reader can follow. |
