@@ -1,5 +1,16 @@
 # Change log
 
+## v1.3.0 (2026-12-13)
+
+- The package version in `apm.yml` is 1.3.0. `.cursor-plugin/plugin.json` is 1.3.0 as well.
+- Add `quant-mode` 1.1. One skill with eleven playbooks: `init`, `paper-to-idea`, `chart-replay`, `quick-test`, `iterate`, `validate`, `self-review`, `spec`, `data-check`, `what-went-wrong`, and `auto-end-to-end`. A router in `SKILL.md` picks the playbook the request names. `references/core-standards.md` holds the shared rules, the Toolkit, the Rigour standard and the Code standard.
+
+| Skill | Version |
+|---|---|
+| quant-mode | 1.1 |
+
+Earlier skills keep the versions from v1.2.5. Agents are unchanged.
+
 ## v1.2.5 (2026-12-12)
 
 - The package version in `apm.yml` is 1.2.5. `.cursor-plugin/plugin.json` is 1.2.5 as well.
