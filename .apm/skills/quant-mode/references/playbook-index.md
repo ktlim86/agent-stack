@@ -16,3 +16,54 @@
 | 11 | `playbooks/reflect-and-improve.md` | At the end of each task, or when the owner asks the Quant Data Scientist to turn corrections into instruction changes. | A list of owner corrections, a drafted rule and file for each, a replay check, and a pull request on `agent-stack` for the owner to review. Never merged by the Quant Data Scientist. |
 
 Playbook 0 runs once per workspace. Recommended order for a new idea: 1 → 3 → 4 → 5 → 6 → 7. Playbook 2 (chart-replay) is optional: a manual look for the owner, and a triage tool with playbook 9. Playbook 8 comes first when the data is new. Playbook 9 runs whenever a strategy test failed or something looks wrong. Playbook 11 runs at the end of each task.
+
+## Skill map
+
+This map shows which playbooks depend on which earlier playbooks, and which skills each playbook uses.
+
+```mermaid
+flowchart TD
+    init[0 init]
+    p2i[1 paper-to-idea]
+    qt[3 quick-test]
+    it[4 iterate]
+    val[5 validate]
+    sr[6 self-review]
+    spec[7 spec]
+    dc[8 data-check]
+    cr[2 chart-replay]
+    www[9 what-went-wrong]
+    e2e[10 auto-end-to-end]
+    ref[11 reflect-and-improve]
+
+    init --> p2i --> qt --> it
+    it -->|change| it
+    it -->|passes| val --> sr --> spec
+    qt -->|fail| it
+    it -->|failure| www
+    www --> cr
+    val --> sr
+    spec --> sr
+    p2i -.->|new data| dc
+    init -.->|new data| dc
+    e2e --> init
+    e2e --> ref
+```
+
+| Playbook | Depends on these playbooks | Uses these skills |
+|---|---|---|
+| 0 `init` | None. It runs first. | `work-ledger`, and `delegate-coding-cursor` and `write-clean-codes` only if setup needs code |
+| 1 `paper-to-idea` | `init`, and `data-check` if the data is new | `work-ledger`, `simple-english`, and `delegate-coding-cursor` and `write-clean-codes` if code is written |
+| 2 `chart-replay` | `init` | `work-ledger`, `deep-review`, `simple-english`, and `delegate-coding-cursor` and `write-clean-codes` if the script grows |
+| 3 `quick-test` | `init` and `paper-to-idea` | `work-ledger`, `delegate-coding-cursor`, `write-clean-codes`, `deep-review`, `simple-english`, and `momentum-strategy-architect` for momentum ideas |
+| 4 `iterate` | `quick-test` | `work-ledger`, `delegate-coding-cursor`, `write-clean-codes`, `deep-review`, `simple-english` |
+| 5 `validate` | `iterate` | `work-ledger`, `self-review`, `delegate-coding-cursor`, `write-clean-codes`, and `momentum-strategy-architect` for momentum ideas |
+| 6 `self-review` | `init` | `work-ledger`, `deep-review`, `data-science-work-check`, `delegate-coding-cursor`, `write-clean-codes`, `simple-english` |
+| 7 `spec` | `validate` and `self-review` | `work-ledger`, `self-review`, `deep-review`, `delegate-coding-cursor`, `write-clean-codes`, `simple-english` |
+| 8 `data-check` | `init` | `work-ledger`, `delegate-coding-cursor`, `write-clean-codes`, `deep-review`, `simple-english` |
+| 9 `what-went-wrong` | `chart-replay` | `work-ledger`, `deep-review`, `data-science-work-check`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes` |
+| 10 `auto-end-to-end` | Every other playbook | The skills those playbooks use |
+| 11 `reflect-and-improve` | Runs after the task's report | `work-ledger`, `git`, `deep-review`, `simple-english` |
+
+Every playbook also follows `references/core-standards.md`.
+
