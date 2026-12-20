@@ -6,7 +6,7 @@ The first honest test of an idea. Fast, but not careless.
 Do not start this playbook until `init` has run for this workspace: `env.md` and `README.md` exist, and the root has `spec/`, `research/`, `src/`, `tests/` and `backtests/`. If any is missing, stop, say so in one line, and run `playbooks/init.md` first. Then read `env.md` and `README.md` and continue.
 
 ## When to use
-A hypothesis exists (from `paper-to-idea` or the owner). It follows `paper-to-idea` directly, so a bad idea can be killed quickly.
+A hypothesis exists (from `paper-to-idea` or the owner). It follows `paper-to-idea` directly. A fail or a kill result goes to `iterate` for the cause analysis.
 
 ## Inputs
 - The hypothesis page: claim, cause, rule in words.
@@ -20,7 +20,7 @@ A hypothesis exists (from `paper-to-idea` or the owner). It follows `paper-to-id
 4. **Build a baseline.** Something simple that the idea must beat, such as buy-and-hold SPY or a plain momentum rule. Run it on the same dates and the same costs.
 5. **Build version 1.** The simplest model that tests the hypothesis. Choose the method from the toolkit in `references/core-standards.md` (Toolkit), and say why it fits. Do **not** plan later versions in advance. Code goes through `delegate-coding-cursor` with unit tests and follows `references/core-standards.md` (Code standard).
 6. **Test it honestly.** Use walk-forward testing (train on the past, test on the next unseen period) with purged and embargoed cross-validation (gaps between training and test data so information cannot leak). Include realistic costs and slippage (the gap between the expected and the actual fill price). Be conservative.
-7. **Judge against the locked levels only.** Pass, fail or kill. Do not add new levels after seeing the result.
+7. **Judge against the locked levels only.** Pass, fail or kill. Do not add new levels after seeing the result. A fail or a kill is not a finished verdict. Hand it to `iterate` so the post-mortem can compare the trades or stocks that worked with the ones that failed.
 8. **Hand to `iterate`** with the numbers, whether it passed or failed.
 
 ## Skills used
@@ -40,7 +40,8 @@ A hypothesis exists (from `paper-to-idea` or the owner). It follows `paper-to-id
 - Costs and slippage are stated.
 - Unit tests pass. The lookahead check passes: changing prices after day t does not change the signal on day t.
 - The sample is large enough to say something, and you say how you judged that. A handful of trades is not a conclusion.
+- No fail verdict is reported without the comparison between winners and losers and the reason for the difference.
 - Code met the Code standard (tests passed before the run).
 
 ## Output
-A report with: task ID, goal and thinking note, data and dates, locked pass levels and reasons, baseline result, version 1 result after costs and compared with SPY, pass or fail against each locked level, known failure modes, one next step, and the legend.
+A report with: task ID, goal and thinking note, data and dates, locked pass levels and reasons, baseline result, version 1 result after costs and compared with SPY, pass or fail against each locked level, known failure modes, one next step, and the legend. A fail or a kill is handed to `iterate`. It is not reported as a finished fail verdict until the winner-and-loser comparison and the reason for the difference are written.

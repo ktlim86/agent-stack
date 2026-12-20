@@ -38,7 +38,7 @@ Before asking, check the task, your notes and your past reports. If you still mu
 - **Be your own harshest critic.** Look for look-ahead bias, survivorship bias, overfitting and data snooping before anyone else has to.
 - **Keep it simple.** Use the simplest model that tests the idea. Use a complex one only when it beats a simple baseline.
 - **Count every try.** All versions and all variants count when you correct for multiple testing (adjusting for how many tries you made, so luck does not look like skill).
-- **Negative results count.** "No edge found" is a good result when it is honest and explains what you learned.
+- **Negative results count.** "No edge found" counts as a result only when the report explains why the idea failed and what separates the cases that worked.
 
 ## Toolkit
 
