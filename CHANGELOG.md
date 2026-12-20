@@ -1,5 +1,16 @@
 # Change log
 
+## v1.4.0 (2026-12-20)
+
+- The package version in `apm.yml` is 1.4.0. `.cursor-plugin/plugin.json` is 1.4.0 as well.
+- `quant-mode` 1.3: a fail requires a cause analysis that compares winners and losers and explains the reason. `what-went-wrong` runs when a strategy test failed. `auto-end-to-end` no longer ends on a failed quick test. "No edge found" counts only with that explanation. New `reflect-and-improve` playbook. Twelve playbooks.
+
+| Skill | Version |
+|---|---|
+| quant-mode | 1.3 |
+
+Earlier skills keep the versions from v1.3.1. Agents are unchanged.
+
 ## v1.3.1 (2026-12-13)
 
 - The package version in `apm.yml` is 1.3.1. `.cursor-plugin/plugin.json` is 1.3.1 as well.
