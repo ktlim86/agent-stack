@@ -13,9 +13,8 @@
 | 8 | `playbooks/data-check.md` | A new dataset or provider is about to be used. | A data report: usable, usable with limits, or not usable. |
 | 9 | `playbooks/what-went-wrong.md` | A strategy test failed, a backtest disagrees with its spec, or a result looks too good. | A root-cause report, including the comparison between winners and losers, and a fix at the root. |
 | 10 | `playbooks/auto-end-to-end.md` | The owner wants one idea run through the whole loop without stopping (`/research`, "run it end to end"). | One report to the owner: idea dropped only after the cause analysis, passed and ready for the owner (optionally with a spec draft marked not approved), or a hard blocker. A failed quick test goes to `iterate`. |
-| 11 | `playbooks/reflect-and-improve.md` | At the end of each task, or when the owner asks the Quant Data Scientist to turn corrections into instruction changes. | A list of owner corrections, a drafted rule and file for each, a replay check, and a pull request on `agent-stack` for the owner to review. Never merged by the Quant Data Scientist. |
 
-Playbook 0 runs once per workspace. Recommended order for a new idea: 1 → 3 → 4 → 5 → 6 → 7. Playbook 2 (chart-replay) is optional: a manual look for the owner, and a triage tool with playbook 9. Playbook 8 comes first when the data is new. Playbook 9 runs whenever a strategy test failed or something looks wrong. Playbook 11 runs at the end of each task.
+Playbook 0 runs once per workspace. Recommended order for a new idea: 1 → 3 → 4 → 5 → 6 → 7. Playbook 2 (chart-replay) is optional: a manual look for the owner, and a triage tool with playbook 9. Playbook 8 comes first when the data is new. Playbook 9 runs whenever a strategy test failed or something looks wrong. The `reflect-and-improve` skill runs at the end of each task.
 
 ## Skill map
 
@@ -34,7 +33,7 @@ flowchart TD
     cr[2 chart-replay]
     www[9 what-went-wrong]
     e2e[10 auto-end-to-end]
-    ref[11 reflect-and-improve]
+    reflect[reflect-and-improve skill]
 
     init --> p2i --> qt --> it
     it -->|change| it
@@ -47,7 +46,7 @@ flowchart TD
     p2i -.->|new data| dc
     init -.->|new data| dc
     e2e --> init
-    e2e --> ref
+    e2e --> reflect
 ```
 
 | Playbook | Depends on these playbooks | Uses these skills |
@@ -63,7 +62,8 @@ flowchart TD
 | 8 `data-check` | `init` | `work-ledger`, `delegate-coding-cursor`, `write-clean-codes`, `deep-review`, `simple-english` |
 | 9 `what-went-wrong` | `chart-replay` | `work-ledger`, `deep-review`, `data-science-work-check`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes` |
 | 10 `auto-end-to-end` | Every other playbook | The skills those playbooks use |
-| 11 `reflect-and-improve` | Runs after the task's report | `work-ledger`, `git`, `deep-review`, `simple-english` |
+
+At the end of each task, every playbook is followed by the `reflect-and-improve` skill.
 
 Every playbook also follows `references/core-standards.md`.
 

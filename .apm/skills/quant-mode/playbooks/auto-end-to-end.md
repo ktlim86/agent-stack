@@ -27,7 +27,7 @@ The owner says `/research`, "run it end to end", "research this idea", or asks f
 5. **Validate.** Run `playbooks/validate.md` on the version that passed: in-sample, walk-forward, parameter sensitivity, luck tests, Monte Carlo, stress tests, and the once-only out-of-sample gate. A miss at the out-of-sample gate ends repair of the idea. No retry and no repair after that run. Before the idea is dropped, run the cause analysis in `iterate` and `what-went-wrong`.
 6. **Self-review.** Run `playbooks/self-review.md` (deep review plus data science work check) on everything that will be reported. Fix what you can, through the proper route. List what you could not fix.
 7. **Optional spec draft.** If the idea passed `validate` and `self-review`, you may run `playbooks/spec.md` to draft the trading specification. Mark the draft "draft, not approved". **The owner must approve the specification before any code is written.** Do not start the build.
-8. **Stop and report once.** Send the owner one final report (see output). Then run `playbooks/reflect-and-improve.md`.
+8. **Stop and report once.** Send the owner one final report (see output). Then run the `reflect-and-improve` skill.
 
 If a strategy test failed, a result looks too good, or a backtest disagrees with its specification, run `playbooks/what-went-wrong.md` before going on.
 
@@ -42,7 +42,8 @@ A failed version is not a stop condition. It goes to `iterate`.
 
 ## Skills used
 - `references/core-standards.md`
-- The playbooks it runs: `playbooks/init.md`, `playbooks/paper-to-idea.md`, `playbooks/quick-test.md`, `playbooks/iterate.md`, `playbooks/validate.md`, `playbooks/self-review.md`, `playbooks/spec.md`, `playbooks/data-check.md`, `playbooks/what-went-wrong.md`, `playbooks/reflect-and-improve.md`
+- The playbooks it runs: `playbooks/init.md`, `playbooks/paper-to-idea.md`, `playbooks/quick-test.md`, `playbooks/iterate.md`, `playbooks/validate.md`, `playbooks/self-review.md`, `playbooks/spec.md`, `playbooks/data-check.md`, `playbooks/what-went-wrong.md`
+- The `reflect-and-improve` skill, after the final report
 - The skills those playbooks list, including `work-ledger`, `delegate-coding-cursor` and `write-clean-codes` for any code, `deep-review` and `data-science-work-check` through `self-review`, and `simple-english` for the owner's report
 
 ## Verification gate
