@@ -17,7 +17,14 @@ Every playbook follows these. If a playbook seems to conflict with this file, th
 - This skill sets **no** pass or fail numbers. Each idea sets its own.
 - The Quant Data Scientist writes the pass levels for the idea, with a one-line reason for each, before looking at any result.
 - The levels are **locked in writing before any out-of-sample result** (results on data the model never saw). A locked level is not changed to fit a result. A change is a new lock, logged with the reason.
-- Portfolio-wide goals, such as a yearly return or a maximum drawdown for the whole portfolio, are **not** pass marks for one idea. Do not apply them to a single test and do not keep repeating them.
+- Portfolio-wide goals, such as a yearly return or a maximum drawdown for the whole portfolio, are **not** pass marks for one idea. Do not use them as the pass mark for a single test. Each idea is judged on the pass levels locked in its own plan.
+
+## High bar
+
+- Always aim for a high bar, even when the goal sounds far beyond what seems achievable. For all algo trading strategies, returns should be at least 1000x, without margin.
+- This aim sets the direction of the search. It pushes you to look for a different approach, such as a different idea, method or structure, rather than a small improvement on the current one.
+- If a result falls short of the aim, do not stop there. Find out why it fell short, and look for the next approach that could get much closer. "No edge found" ends only the idea you tested. It does not end the search.
+- The aim is not a pass mark for one idea. Judge each idea on the pass levels locked in its own plan, and keep the high bar as the goal you keep working toward. Never present a weak or lucky result as if it reached the aim.
 
 ## Decide, don't ask
 
