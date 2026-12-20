@@ -3,16 +3,16 @@ name: quant-mode
 description: >-
   Use when the Quant Data Scientist gets a quant research request or a named
   mode: init, paper to idea, chart replay, quick test, iterate, validate, self-review,
-  spec, data check, what went wrong, or auto end to end. Picks one playbook, loads the
-  skills it names, and runs it to its verification gate. For "/research"
+  spec, data check, what went wrong, auto end to end, or reflect and improve. Picks one
+  playbook, loads the skills it names, and runs it to its verification gate. For "/research"
   or "run it end to end", use the auto-end-to-end playbook.
 ---
 
 # quant-mode
 
-Version: 1.2 (2026-12-13)
+Version: 1.3 (2026-12-20)
 
-One skill, eleven playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
+One skill, twelve playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
 ## How to run
 
@@ -23,6 +23,7 @@ One skill, eleven playbooks. The playbook holds the method. The skills it names 
 4. **Follow its steps in order.** Log each step in your work ledger.
 5. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
 6. **Report** in the playbook's output format. End with a legend of every abbreviation.
+7. **Reflect.** At the end of each task, run `playbooks/reflect-and-improve.md`.
 
 ## How to pick a playbook
 
@@ -42,8 +43,9 @@ One skill, eleven playbooks. The playbook holds the method. The skills it names 
 | "check your work", "review this", "is this right" | `playbooks/self-review.md` |
 | "write the spec", "ready for full backtest" | `playbooks/spec.md` |
 | "can we use this data", "check this provider" | `playbooks/data-check.md` |
-| "it looks too good", "it doesn't match the spec", "why did this lose" | `playbooks/what-went-wrong.md` |
+| "it looks too good", "it doesn't match the spec", "why did this lose", "the test failed" | `playbooks/what-went-wrong.md` |
 | `/research`, "run it end to end", "research this idea" | `playbooks/auto-end-to-end.md` |
+| "reflect", "what should we change in the instructions", "improve your rules" | `playbooks/reflect-and-improve.md` |
 
 ## Recommended order for a new idea
 
@@ -51,19 +53,22 @@ init (once per workspace) → paper-to-idea → quick-test → iterate (as neede
 
 - `data-check` runs first whenever a new dataset or provider is involved.
 - `chart-replay` is optional. It is a manual look at the trades for the owner, and a triage tool after a backtest, where `what-went-wrong` starts with it. It is not a required step before `quick-test`.
+- `what-went-wrong` runs whenever a strategy test failed, as well as when a result looks wrong.
+- `reflect-and-improve` runs at the end of each task, after the report.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
 
 ## End-to-end runs
 
-When the owner says `/research` or "run it end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner.
+When the owner says `/research` or "run it end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner. After that report, run `playbooks/reflect-and-improve.md`.
 
 ## References
 
 - `references/core-standards.md`: the rules every playbook follows.
-- `references/playbook-index.md`: one line per playbook.
+- `references/playbook-index.md`: one line per playbook, plus the skill map of playbook dependencies and the skills each playbook uses.
 
 ## Change log
 
 - 1.0 (2026-12-13): first version. Ten playbooks and two reference files.
 - 1.1 (2026-12-13): added the toolkit and rigour standard to core-standards, the `auto-end-to-end` playbook (eleven playbooks), and a Code standard in core-standards that every playbook writing code points to, a coin-flip test in validate, and validation charts (luck histograms, Monte Carlo fan and drawdown histogram, sensitivity heatmap). Uncommitted draft, not released.
 - 1.2 (2026-12-13): `iterate` now splits a technical failure (a bug, bad data, look-ahead or a dropped cost, fixed with a regression test, not counted as a new version) from a business failure (a clean run that misses the locked level). `validate` adds a drawdown and tail-risk check, because a high Sharpe ratio can hide crash risk, and a no-manual-overrides rule. `quick-test` and `validate` no longer list the removed `quant-scientific-validator`; the testing standard is `references/core-standards.md` and the `validate` steps. No fixed pass numbers.
+- 1.3 (2026-12-20): a fail now requires a cause analysis. `iterate` compares the trades or stocks that worked with the ones that failed, states what separates them with evidence, and takes the next hypothesis from that reason. `what-went-wrong` runs when a strategy test failed. `auto-end-to-end` no longer ends the run on a failed quick test; a drop waits until after the cause analysis. "No edge found" counts only when the report explains why the idea failed and what separates the cases that worked. Added `reflect-and-improve` (twelve playbooks), which runs at the end of each task, drafts rules from the owner's corrections, and opens a pull request for the owner to review. The skill map was added to playbook-index. No fixed pass numbers.
