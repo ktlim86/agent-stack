@@ -5,7 +5,7 @@ Set up or confirm a data engineering workspace, then prove it can read the real 
 Data init has two sequential gates. Both must pass before any Day 1 development starts. If Gate 1 (pre-environment check) or Gate 2 (pre-flight data profiling check) fails, stop and fix the blocker. Do not start Day 1 pipeline development, and do not start parallel worktrees, until both gates pass.
 
 ## Before you start
-Read `references/core-standards.md`, `references/engineering-guardrails.md`, and `references/stacks/data.md`. Work in the cloud sandbox unless the owner explicitly asked to use their local computer. Do not commit or push during data init unless the owner asked for a setup pull request. Do not invent a platform, tool, version, command, row count, or freshness figure. If a tool is missing, mark it missing.
+Read `references/core-standards.md`, `references/engineering-guardrails.md`, `references/env-template.md`, and `references/stacks/data.md`. Work in the cloud sandbox unless the owner explicitly asked to use their local computer. Do not commit or push during data init unless the owner asked for a setup pull request. Do not invent a platform, tool, version, command, row count, or freshness figure. If a tool is missing, mark it missing.
 
 ## When to use
 - The owner says "data init", "set up a data workspace", or "data engineering workspace".
@@ -23,16 +23,20 @@ Read `references/core-standards.md`, `references/engineering-guardrails.md`, and
 
 ### Gate 1 — Pre-environment check
 2. **Check the workspace gate.** Confirm the repository or folder exists. Do not rename, move, overwrite, or delete anything that already exists. Report what was already there. If `playbooks/software-engineering/init.md` has not recorded the baseline workspace settings, record those settings here as well.
-3. **Write `env.md` if there isn't one.** If it exists, read it and only fill gaps. Record the baseline workspace settings:
+3. **Write `env.md` from `references/env-template.md`.** Copy that template when creating `env.md`, including the Data Engineering and Governance Stack section. If `env.md` exists, read it and only fill gaps. Fill every template field from the repository, a real command, or the owner. Mark an unknown field `missing` and a field that does not apply `none`. Do not guess. Record the baseline workspace settings:
+   - **Workspace metadata:** repository path or URL, created date, and last verified date.
    - **Language and exact runtime versions**, taken from the repository's settings files or by running the interpreter. Do not guess them.
-   - **Pinned lockfiles**, such as a lockfile path and the command that installs from it.
+   - **Environment manager and package or build backend:** the environment manager with its exact activation command, the package or build tool, the lockfile path, and the exact install and build commands.
+   - **Testing frameworks, recorded separately:** unit test framework and command; integration test framework and command; end-to-end (E2E) test framework and command for the pipeline or service; and the user interface test runner or `none`.
    - **Strict linter, formatter, and static-analysis rules.** Enable the stricter rule set the project's tools support, including cyclomatic complexity caps, maximum function and file length, strict typing, dead-code and duplicate-code detection, and dependency vulnerability checks. Record which config file holds those rules. Do not disable or suppress a linter rule as a shortcut.
    - **Mechanical engineering guardrails.** Follow `references/engineering-guardrails.md`. Install `scripts/check_engineering_guardrails.py`, or the matching TypeScript, JavaScript, or Go hook. Wire the command into pre-commit and continuous integration. Record the command in `env.md`. Pipeline modules and callable scripts inherit the same test-structure rules: mirrored unit tests, direct imports of the unit under test, and no numbered or generic test files.
-   - **Lint, type-check, and test commands**, taken from the repository. If a command is missing, say so. Do not invent one.
+   - **Lint and type-check commands**, taken from the repository. If a command is missing, say so. Do not invent one.
+   - **Target / runtime platform:** the exact deployment or compute platform.
+   - **Installed agentic tools and integrations:** coding agents, Model Context Protocol (MCP) servers, command-line interface agents, or skills and plugins available in the workspace, or `none`.
    - **Continuous integration (CI) workflow status:** whether a workflow file exists, and which checks it runs. If none exists, say so.
    - **Secrets hygiene:** `.gitignore` plus environment variable names only. Never write a secret value.
    - **External configuration file path and template**, for example a YAML (a human-readable settings format) or JavaScript Object Notation (JSON) file the Day 1, Day 2, and Governance scripts read.
-4. **Record the department stack in `env.md`.** Record the exact tools this department uses. Support mixed stacks, for example Databricks plus dbt (data build tool, a Structured Query Language (SQL)-based transformation and data testing framework), Snowflake, Microsoft Fabric, vanilla Apache Spark, or a Hadoop-based platform. Record:
+4. **Record the department stack in the Data Engineering and Governance Stack section of `env.md`.** Follow `references/env-template.md`. Record the exact tools this department uses. Support mixed stacks, for example Databricks plus dbt (data build tool, a Structured Query Language (SQL)-based transformation and data testing framework), Snowflake, Microsoft Fabric, vanilla Apache Spark, or a Hadoop-based platform. Record:
    - **Data pipeline processing platform:** the exact platform and execution tool, compute target, and job invocation command.
    - **Data profiling tool:** the exact tool and command used to profile real datasets and distributions.
    - **Data quality and data testing tools:** the exact tools, versions, and commands.
@@ -62,7 +66,7 @@ Read `references/core-standards.md`, `references/engineering-guardrails.md`, and
 If setup needs code, it follows `references/core-standards.md` (Code standard).
 
 ## Skills used
-- `delusion-engineer` references: `core-standards.md`, `engineering-guardrails.md`, and `references/stacks/data.md`
+- `delusion-engineer` references: `core-standards.md`, `engineering-guardrails.md`, `env-template.md`, and `references/stacks/data.md`
 - `work-ledger`
 - `step-by-step`
 - `git`, if a setup branch is required
@@ -70,7 +74,7 @@ If setup needs code, it follows `references/core-standards.md` (Code standard).
 - `write-clean-codes`, only if setup needs code
 
 ## Verification gate
-- Gate 1 passed: `env.md` records the baseline workspace settings (language, exact runtime versions, pinned lockfiles, strict linter, formatter and static-analysis rules, the mechanical engineering guardrail command, lint, type-check and test commands, CI workflow status, secrets hygiene with environment variable names only, and the external configuration file path and template) and the department stack (pipeline platform, profiling tool, quality and testing tools, contract format and validator, governance catalog, dead-letter queue path pattern and alert destination, and the policy runner command or the explicit mark `not yet built — run data-governance.md Bootstrap mode`).
+- Gate 1 passed: `env.md` follows `references/env-template.md`, including the Data Engineering and Governance Stack section. It records the baseline workspace settings (workspace metadata, language, exact runtime versions, environment manager and activation command, package or build tool, lockfile, install and build commands, unit, integration, and end-to-end test frameworks with their commands, strict linter, formatter and static-analysis rules, the mechanical engineering guardrail command, lint and type-check commands, target platform, installed agentic tools or `none`, CI workflow status, secrets hygiene with environment variable names only, and the external configuration file path and template) and the department stack (pipeline platform, profiling tool, quality and testing tools, contract format and validator, governance catalog, dead-letter queue path pattern and alert destination, and the policy runner command or the explicit mark `not yet built — run data-governance.md Bootstrap mode`). Unknown fields are marked `missing`. Nothing was guessed.
 - Gate 1 wired `references/engineering-guardrails.md` into pre-commit and CI. Strict complexity, length, and typing rules are recorded.
 - Gate 1 recorded the Execution Adapter: host capability level, coding path, parallel build path, and run and test path. The recorded capability matches what the host can actually do.
 - Gate 1 smoke checks ran, and the report shows the real output proving the tools are installed, configured, and reachable. Any missing tool or adapter path is marked clearly. No tool was invented.
@@ -88,6 +92,8 @@ A data setup note: Gate 1 results, Gate 2 results, the workspace path, baseline 
 - **API:** application programming interface, the interface used to trigger jobs programmatically.
 - **CI:** continuous integration, automated checks that run when code changes.
 - **CLI:** command-line interface, a command a human or an agent can run with explicit arguments.
+- **E2E:** end-to-end, a check of a full pipeline or caller path on the real artifact.
+- **MCP:** Model Context Protocol, a standard way for an agent to call external tools.
 - **dbt:** data build tool, a Structured Query Language-based transformation and data testing framework.
 - **DLQ:** dead-letter queue, a holding place for records that failed a pipeline check.
 - **JSON:** JavaScript Object Notation, a machine-readable text format for structured results.

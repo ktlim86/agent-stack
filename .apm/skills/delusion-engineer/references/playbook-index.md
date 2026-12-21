@@ -80,7 +80,7 @@ flowchart TD
 
 | Playbook | Depends on these playbooks | Uses these skills |
 |---|---|---|
-| 0 `init` | None. It runs first. | `work-ledger`, `git`, and `delegate-coding-cursor` and `write-clean-codes` only if setup needs code |
+| 0 `init` | None. It runs first. | `work-ledger`, `git`, `references/env-template.md`, and `delegate-coding-cursor` and `write-clean-codes` only if setup needs code |
 | 1 `spec` | `init` | `work-ledger`, `step-by-step`, `mvp-prd-writer`, `ui-prototyper`, `coding-handoff-packager`, `simple-english`, `deep-review`, and `references/agile-templates.md` when the build has more than one part |
 | 2 `build` | `init` and `spec` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `git`, `references/agile-templates.md` when the build has more than one part, and the matching stack skills |
 | 3 `verify` | `build` | `work-ledger`, `step-by-step`, `write-clean-codes`, `owasp`, `cloud-security`, `deep-review`, and the matching stack skills |
@@ -91,7 +91,7 @@ flowchart TD
 | 8 `data-day1` | `data-init`, then `data-governance` before certification | `work-ledger`, `step-by-step`, `mvp-prd-writer` when it helps write the Data PRD, `hand-off`, `hand-back`, `git` and `delegate-coding-cursor` when the Execution Adapter names them, `write-clean-codes`, `owasp`, `cloud-security`, `deep-review` |
 | 9 `data-day2` | `data-init`; calls `data-governance` on a schedule and `optimize` on performance or cost drift | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor` when the Execution Adapter names it, `write-clean-codes`, `owasp`, `cloud-security`, `deep-review` |
 | 10 `data-governance` | `data-init`. Called by `data-day1` and `data-day2`, and runnable on its own. Bootstrap mode also uses `spec` and `build` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor` when the Execution Adapter names it, `write-clean-codes`, `deep-review`, and `references/data-policy-templates.md` |
-| 11 `data-init` | None for a data workspace. It runs before Day 1, Day 2, and Governance. | `work-ledger`, `step-by-step`, `git`, and `delegate-coding-cursor` and `write-clean-codes` only if setup needs code |
+| 11 `data-init` | None for a data workspace. It runs before Day 1, Day 2, and Governance. | `work-ledger`, `step-by-step`, `git`, `references/env-template.md`, and `delegate-coding-cursor` and `write-clean-codes` only if setup needs code |
 | 12 `refactor` | `init` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `git`, and the matching stack skills |
 | 13 `ui-test` | `init`, and `build` when a slice exists | `work-ledger`, `step-by-step`, `write-clean-codes`, `ios-testing` when the work is iOS, and the matching stack skills |
 
