@@ -16,8 +16,8 @@ The owner says `/build`, "build end to end", "run it end to end", or asks for an
 1. **Write the `step-by-step` plan before executing.** Show the big picture first: goal, definition of done, main parts, and limits. Then list the small numbered steps, each with one action, one observable check, and what it depends on. Use a task-based list by default. Show a feature map only when the user asks for one. Record the plan in the work ledger. The main parts are the playbooks this run will execute.
 2. **Init gate check.** Confirm the workspace gate from `playbooks/software-engineering/init.md`. If any part is missing, run `playbooks/software-engineering/init.md` first. If init cannot finish without the owner, stop as a hard blocker.
 3. **Spec.** Run `playbooks/software-engineering/spec.md`. Lock the architecture and design before code.
-4. **Build.** Run `playbooks/software-engineering/build.md` for one pull-request-sized vertical slice. If more slices remain inside the locked minimal viable product (MVP) scope, repeat `build` one slice at a time.
-5. **Verify.** Run `playbooks/software-engineering/verify.md` on the real artifact. If a check fails or behaviour is unexpected, run `playbooks/software-engineering/debug.md`, then `build` or `verify` again.
+4. **Build.** Run `playbooks/software-engineering/build.md` for one pull-request-sized vertical slice. If more slices remain inside the locked minimal viable product (MVP) scope, repeat `build` one slice at a time. If a slice needs structural cleanup, run `playbooks/shared/refactor.md` as a separate pull request. Never mix that refactor with the feature slice.
+5. **Verify.** Run `playbooks/software-engineering/verify.md` on the real artifact. When the repository has a user interface, `verify` runs `playbooks/software-engineering/ui-test.md`. If a check fails or behaviour is unexpected, run `playbooks/software-engineering/debug.md`, then `build` or `verify` again.
 6. **Optimize.** When performance targets or bottlenecks exist, run `playbooks/software-engineering/optimize.md`. Then run `verify` again. Skip optimize only when no target or bottleneck exists, and say so.
 7. **Ship.** Run `playbooks/software-engineering/ship.md`. Stop when the pull request is ready for owner review. Do not merge. Do not deploy to production.
 8. **Stop and report once.** Send the owner one final report (see output). Then run the `reflect-and-improve` skill. Carry out the numbered steps in order. Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing.
@@ -43,7 +43,7 @@ A failed check is not a stop condition. It goes to `debug`.
 
 ## Skills used
 - `references/core-standards.md`
-- The playbooks it runs: `playbooks/software-engineering/init.md`, `playbooks/software-engineering/spec.md`, `playbooks/software-engineering/build.md`, `playbooks/software-engineering/verify.md`, `playbooks/software-engineering/optimize.md`, `playbooks/software-engineering/debug.md`, `playbooks/software-engineering/ship.md`
+- The playbooks it runs: `playbooks/software-engineering/init.md`, `playbooks/software-engineering/spec.md`, `playbooks/software-engineering/build.md`, `playbooks/software-engineering/verify.md`, `playbooks/software-engineering/optimize.md`, `playbooks/software-engineering/debug.md`, `playbooks/software-engineering/ship.md`, plus `playbooks/shared/refactor.md` when structural cleanup is required and `playbooks/software-engineering/ui-test.md` when the repository has a user interface
 - The `reflect-and-improve` skill, after the final report
 - `step-by-step`
 - The skills those playbooks list, including `work-ledger`, `delegate-coding-cursor` and `write-clean-codes` for any code, `deep-review`, `git`, and the matching stack skills
@@ -65,7 +65,7 @@ One report to the owner:
 1. Task ID, the goal in one line, the workspace and commit used, and the stop condition reached.
 2. The locked specification in short: problem, MVP scope, and targets.
 3. Each slice built, with branch and pull request link.
-4. Verify results, including planted-bug and security checks.
+4. Verify results, including planted-bug and security checks, and user interface test results when the repository has a user interface.
 5. Optimize results, if optimize ran, with measured before-and-after figures.
 6. Debug notes, if debug ran.
 7. Ship status: pull request ready for review, rollback plan, and the owner approval gate.

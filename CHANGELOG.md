@@ -1,5 +1,16 @@
 # Change log
 
+## v1.6.6 (2026-12-21)
+
+- The package version in `apm.yml` is 1.6.6. Plugin manifests use 1.6.6 as well.
+- `delusion-engineer` 1.6: add `playbooks/shared/refactor.md` and `playbooks/software-engineering/ui-test.md`. Fourteen playbooks. A refactoring pull request preserves external behavior, locks characterization tests first, and must show lower-or-equal cyclomatic complexity, duplication, and function and file length. User interface tests ban arbitrary waits, require three consecutive passes, fail on unexpected runtime or network errors, check desktop and mobile viewports, and run an automated accessibility gate. `references/engineering-guardrails.md` adds mechanical checks for those rules. Add `references/env-template.md` as the canonical `env.md` template for `init` and `data-init`. `refactor.md` is shared by software engineering and data engineering, with shadow-run output parity and Data Contract preservation for pipeline refactors.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.6 |
+
+Earlier skills keep the versions from v1.6.5. Agents are unchanged.
+
 ## v1.6.5 (2026-12-21)
 
 - The package version in `apm.yml` is 1.6.5. Plugin manifests use 1.6.5 as well.

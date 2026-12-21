@@ -14,7 +14,7 @@ The owner says "verify it", "run the full checks", "is it done", or `build` has 
 - The matching stack reference.
 
 ## Steps
-1. **Run the full check set on the real artifact.** Strict linter, formatter and static-analysis checks, the mechanical engineering guardrail script from `references/engineering-guardrails.md`, unit tests, integration tests, and end-to-end checks of the user or caller path. Enforce the strict rules enabled in `init`. Never disable or suppress a linter rule as a shortcut. Record each command, its date, and its real output.
+1. **Run the full check set on the real artifact.** Strict linter, formatter and static-analysis checks, the mechanical engineering guardrail script from `references/engineering-guardrails.md`, unit tests, integration tests, and end-to-end checks of the user or caller path. When the change touches a user interface, or the repository has a user interface and this is a full proof, run `playbooks/software-engineering/ui-test.md`. Enforce the strict rules enabled in `init`. Never disable or suppress a linter rule as a shortcut. Record each command, its date, and its real output.
 2. **Guardrail and comment check.** Confirm the guardrail script passes with zero unwaived suppressions, zero orphaned or generic test files, and a verified import of each unit under test. Confirm comments are limited to a brief note on a function's purpose and contract. Fail the check if the change adds extra inline comments, `TODO`s, hack explanations, or change-history notes.
 3. **Planted-bug check.** For critical logic or invariants (money, authentication, state transitions, data integrity), introduce a deliberate bug, confirm the covering test fails, then restore the code and confirm the test passes again. Re-run this check whenever covered code changes.
 4. **Failure-mode and resilience testing.** Exercise crashes, retries, bad input, and concurrency. Record what happened. A check that was not run is listed as not run, with the reason.
@@ -25,6 +25,7 @@ The owner says "verify it", "run the full checks", "is it done", or `build` has 
 
 ## Skills used
 - `delusion-engineer` references: `core-standards.md`, `engineering-guardrails.md`, and the matching stack file
+- `playbooks/software-engineering/ui-test.md`, when the change touches a user interface or the repository has a user interface
 - `work-ledger`
 - `step-by-step`
 - `write-clean-codes`
@@ -37,7 +38,7 @@ The owner says "verify it", "run the full checks", "is it done", or `build` has 
 - Strict linter, formatter and static-analysis checks passed. No linter rule was disabled or suppressed.
 - The mechanical linter and test-structure guardrail script passed with zero unwaived suppressions, zero orphaned or generic test files, and verified imports of the units under test.
 - Comments are limited to a brief note on each function's purpose and contract. No extra inline comments, `TODO`s, hack notes, or change-history comments remain.
-- Unit, integration and end-to-end checks passed on the real artifact, with commands and output recorded.
+- Unit, integration and end-to-end checks passed on the real artifact, with commands and output recorded. A user interface change, or a full proof of a repository that has a user interface, also passed `playbooks/software-engineering/ui-test.md`.
 - Each critical invariant has a planted-bug check that failed when the bug was present and passed after restore.
 - Failure-mode checks for crashes, retries, bad input and concurrency were run, or listed as not run with a reason.
 - `owasp` ran. `cloud-security` ran when cloud or deploy was in scope.
