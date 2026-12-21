@@ -2,8 +2,8 @@
 name: delusion-engineer
 description: >-
   Use when a software engineer gets a build request or a named mode: init,
-  spec, build, verify, optimize, debug, ship, auto end to end. Covers web,
-  mobile, backend, data engineering, and infrastructure. Picks one
+  spec, build, verify, optimize, debug, ship, data day 1, auto end to end.
+  Covers web, mobile, backend, data engineering, and infrastructure. Picks one
   playbook, loads the skills it names, and runs it to its verification gate.
   For "/build" or "build end to end", use the auto-end-to-end playbook.
 ---
@@ -12,7 +12,7 @@ description: >-
 
 Version: 1.0 (2026-12-21)
 
-One skill, eight playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
+One skill, nine playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
 ## How to run
 
@@ -42,6 +42,7 @@ One skill, eight playbooks. The playbook holds the method. The skills it names h
 | "make it faster", "hit the performance target", "1000x" | `playbooks/optimize.md` |
 | "it failed", "debug this", "it behaves unexpectedly" | `playbooks/debug.md` |
 | "ship it", "open the pull request", "ready for release" | `playbooks/ship.md` |
+| "day 1 data", "build a data pipeline", "data contract", "ingest dataset" | `playbooks/data-day1.md` |
 | `/build`, "build end to end", "run it end to end" | `playbooks/auto-end-to-end.md` |
 | "reflect", "what should we change in the instructions", "improve your rules" | the `reflect-and-improve` skill |
 
@@ -51,6 +52,7 @@ init (once per workspace) → spec → build → verify → optimize → ship
 
 - `debug` runs whenever something fails or behaves unexpectedly, at any point in the order.
 - `optimize` runs when performance targets or bottlenecks exist. Skip it only when the owner says so, and say that it was skipped.
+- `data-day1` runs for a first trusted load of a dataset, a data contract, or a new data pipeline. Load `references/stacks/data.md` with it.
 - The `reflect-and-improve` skill runs at the end of each task, after the report.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
 
@@ -80,7 +82,7 @@ When the owner says `/build` or "build end to end", use `playbooks/auto-end-to-e
 
 ## Change log
 
-- 1.0 (2026-12-21): first version. Eight playbooks, two reference files and five stack references for engineering work from init through ship, including data engineering. Core standards require strict linter rules and minimal function-contract comments only. Multi-step tasks use `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`.
+- 1.0 (2026-12-21): first version. Nine playbooks, two reference files and five stack references for engineering work from init through ship, including data engineering and the Day 1 data closed loop. Core standards require strict linter rules, minimal function-contract comments only, and no shortcuts. Multi-step tasks use `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`.
 
 ## Legend
 

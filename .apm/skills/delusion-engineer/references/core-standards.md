@@ -9,6 +9,7 @@ Every playbook follows these. If a playbook seems to conflict with this file, th
 - **Use the cloud sandbox by default.** Run builds, scripts, downloads, and tests in the cloud sandbox as much as possible. Use the owner's local computer only when the owner explicitly asks for it.
 - **Never push to `main` and never deploy to production without the owner's explicit approval.** Work on feature branches and open pull requests.
 - **Use role names**, not people's names: Software Engineer, Coding Agent, Reviewer, Owner.
+- **No shortcuts.** Never skip profiling, tests, contracts, verification, or security gates, unless the owner explicitly requests a one-off shortcut. Even then, record the shortcut, the reason, the accepted risk, and the required future improvement in `work-ledger`.
 
 ## High bar
 

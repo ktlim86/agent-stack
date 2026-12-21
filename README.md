@@ -13,7 +13,7 @@ Skills live in `.apm/skills/<name>/`. v1.3.1 removed the retired `quant-idea-pip
 | [data-science-work-check](.apm/skills/data-science-work-check/SKILL.md) | 1.0 | Scrutinize a quant data science result before it is reported or approved. |
 | [momentum-strategy-architect](.apm/skills/momentum-strategy-architect/SKILL.md) | 1.1 | Design rules for a cross-sectional momentum or value-momentum idea. Load only for that family. |
 | [quant-mode](.apm/skills/quant-mode/SKILL.md) | 1.6 | Pick one of eleven quant research playbooks from the request (for example `/chart-replay` or `/research`) and run it to its verification gate. |
-| [delusion-engineer](.apm/skills/delusion-engineer/SKILL.md) | 1.0 | Pick one of eight engineering playbooks from the request (for example `/debug` or `/build`) and run it to its verification gate. Covers web, mobile, backend, data engineering, and infrastructure. |
+| [delusion-engineer](.apm/skills/delusion-engineer/SKILL.md) | 1.0 | Pick one of nine engineering playbooks from the request (for example `/debug`, `/build`, or Day 1 data) and run it to its verification gate. Covers web, mobile, backend, data engineering, and infrastructure. |
 | [write-clean-codes](.apm/skills/write-clean-codes/SKILL.md) | 1.1 | Enforce SOLID/DRY architecture, detailed comments, static linting, and isolated unit/E2E testing. |
 | [code-refactor](.apm/skills/code-refactor/SKILL.md) | 1.0 | Move duplicated code into a common package, one extraction per branch, update every caller, and test before committing. |
 | [deep-review](.apm/skills/deep-review/SKILL.md) | 1.0 | Critique your own work or someone else's before it is handed off, approved or reported. |
@@ -164,7 +164,7 @@ Say the skill name in the request. Example: "use deep-review on this".
 |---|---|
 | data-science-work-check | Scrutinize a quant data science result before it is reported or approved. |
 | quant-mode | Pick a quant research playbook from the request, such as chart replay, quick test, validate, or run it end to end, and follow it. |
-| delusion-engineer | Pick an engineering playbook from the request, such as spec, build, verify, optimize, debug, ship, or build end to end, and follow it. Covers web, mobile, backend, data engineering, and infrastructure. |
+| delusion-engineer | Pick an engineering playbook from the request, such as spec, build, verify, optimize, debug, ship, Day 1 data, or build end to end, and follow it. Covers web, mobile, backend, data engineering, and infrastructure. |
 | momentum-strategy-architect | Design or audit a cross-sectional momentum or value-momentum idea. |
 | code-refactor | Reorganize duplicated code into a common package, one extraction per branch, and test the callers before committing. |
 | deep-review | Critique your own work, or someone else's, before it is handed off, approved, or reported. |

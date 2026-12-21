@@ -10,6 +10,7 @@
 | 5 | `playbooks/debug.md` | Something failed or behaved unexpectedly. | A reproduced failure, a root cause with evidence, a failing regression test, a fix, and a blast-radius check. |
 | 6 | `playbooks/ship.md` | The verified work is ready for a pull request, staging check, or release. | A release-readiness checklist, staging or preview verification, observability, a tested rollback plan, pull-request hygiene, and an owner approval gate before any production deploy. |
 | 7 | `playbooks/auto-end-to-end.md` | The owner wants one build run through the whole loop (`/build`, "build end to end"). | One report to the owner: the pull request is ready for review, or a hard blocker. Production is not deployed. |
+| 8 | `playbooks/data-day1.md` | The owner wants a Day 1 data build: "day 1 data", "build a data pipeline", "data contract", or "ingest dataset". | A profiled dataset, a machine-readable data contract, a tested pipeline scaled 1% → 10% → 100%, reconciliation and quality metrics, and a `certified` / `production-ready` tag only after every gate passes. |
 
 | Stack reference | Use it when | It wires in |
 |---|---|---|
@@ -19,7 +20,7 @@
 | `references/stacks/data.md` | The work is a data pipeline, warehouse, lake, extract-transform-load job, or analytical query path. | `write-clean-codes`, `owasp`, `cloud-security` |
 | `references/stacks/infra.md` | The work is containers, clusters, cloud accounts, pipelines or deploy. | `docker`, `kubernetes`, `github-actions`, `aws-cloud`, `gcp-cloud`, `azure-cloud`, `cloud-security` |
 
-Playbook 0 runs once per workspace. Recommended order for a new build: 0 → 1 → 2 → 3 → 4 → 6. Playbook 5 (`debug`) runs whenever something fails or behaves unexpectedly. Playbook 4 (`optimize`) runs when performance targets or bottlenecks exist. The `reflect-and-improve` skill runs at the end of each task.
+Playbook 0 runs once per workspace. Recommended order for a new build: 0 → 1 → 2 → 3 → 4 → 6. Playbook 5 (`debug`) runs whenever something fails or behaves unexpectedly. Playbook 4 (`optimize`) runs when performance targets or bottlenecks exist. Playbook 8 (`data-day1`) runs for a Day 1 data build. The `reflect-and-improve` skill runs at the end of each task.
 
 ## Skill map
 
@@ -35,6 +36,7 @@ flowchart TD
     debug[5 debug]
     ship[6 ship]
     e2e[7 auto-end-to-end]
+    data[8 data-day1]
     reflect[reflect-and-improve skill]
 
     init --> spec --> build --> verify
@@ -45,6 +47,8 @@ flowchart TD
     verify --> ship
     e2e --> init
     e2e --> reflect
+    init --> data
+    data -->|fails| data
 ```
 
 | Playbook | Depends on these playbooks | Uses these skills |
@@ -57,6 +61,7 @@ flowchart TD
 | 5 `debug` | `init` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `deep-review` |
 | 6 `ship` | `verify` | `work-ledger`, `step-by-step`, `git`, `auto-pr-merge`, `deep-review`, `github-actions`, `cloud-security` |
 | 7 `auto-end-to-end` | Every other playbook | The skills those playbooks use, including `step-by-step` |
+| 8 `data-day1` | `init` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `owasp`, `cloud-security`, `deep-review` |
 
 At the end of each task, every playbook is followed by the `reflect-and-improve` skill.
 
