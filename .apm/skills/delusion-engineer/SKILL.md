@@ -2,8 +2,8 @@
 name: delusion-engineer
 description: >-
   Use when a software engineer gets a build request or a named mode: init,
-  spec, build, verify, optimize, debug, ship, data init, data day 1, data day 2,
-  data governance, auto end to end.
+  spec, build, verify, optimize, debug, ship, refactor, ui-test, data init,
+  data day 1, data day 2, data governance, auto end to end.
   Covers web, mobile, backend, data engineering, and infrastructure. Picks one
   playbook, loads the skills it names, and runs it to its verification gate.
   For "/build" or "build end to end", use the auto-end-to-end playbook.
@@ -11,9 +11,9 @@ description: >-
 
 # delusion-engineer
 
-Version: 1.5 (2026-12-21)
+Version: 1.6 (2026-12-21)
 
-One skill, twelve playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
+One skill, fourteen playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
 Playbooks live in three folders: `playbooks/software-engineering/` for general software work, `playbooks/data-engineering/` for data init, Day 1, and Day 2, and `playbooks/data-governance/` for the Maker-Checker gate.
 
@@ -46,6 +46,8 @@ Playbooks live in three folders: `playbooks/software-engineering/` for general s
 | "make it faster", "hit the performance target", "1000x" | `playbooks/software-engineering/optimize.md` |
 | "it failed", "debug this", "it behaves unexpectedly" | `playbooks/software-engineering/debug.md` |
 | "ship it", "open the pull request", "ready for release" | `playbooks/software-engineering/ship.md` |
+| "refactor this", "clean up the structure", "extract the duplicate", "split this module" | `playbooks/software-engineering/refactor.md` |
+| "test the UI", "run the browser tests", "check the screens", "UI tests" | `playbooks/software-engineering/ui-test.md` |
 | "day 1 data", "build a data pipeline", "data contract", "ingest dataset" | `playbooks/data-engineering/data-day1.md` |
 | "day 2 data", "operate data pipeline", "dead letter queue", "schema drift", "contract evolution" | `playbooks/data-engineering/data-day2.md` |
 | "data governance", "maker checker", "audit data tags", "governance dashboard" | `playbooks/data-governance/data-governance.md` |
@@ -58,6 +60,8 @@ init (once per workspace) → spec → build → verify → optimize → ship
 
 - `debug` runs whenever something fails or behaves unexpectedly, at any point in the order.
 - `optimize` runs when performance targets or bottlenecks exist. Skip it only when the owner says so, and say that it was skipped.
+- `refactor` runs when the owner asks to restructure code, or when `build` finds structural cleanup. It is its own playbook and its own pull request. Never mix a refactor with a feature or behavior change.
+- `ui-test` runs during `verify` when the repository has a user interface, and on its own when the owner asks to test screens.
 - `data-init` runs once per data engineering workspace, before Day 1, Day 2, or Governance. Keep `init` for general software engineering. Load `references/stacks/data.md` with `data-init`.
 - `data-day1` runs for a first trusted load of a dataset, a data contract, or a new data pipeline. Run `playbooks/data-engineering/data-init.md` first. Load `references/stacks/data.md` with it. Before the asset is tagged `certified` / `production-ready`, run `playbooks/data-governance/data-governance.md` as the Maker-Checker gate: the Maker creates or updates the work, and a different Checker verifies it.
 - `data-day2` runs to operate, heal, harden, or evolve a live data pipeline. Run `playbooks/data-engineering/data-init.md` first. Load `references/stacks/data.md` with it. It calls `playbooks/data-governance/data-governance.md` for the scheduled compliance audit, and `playbooks/software-engineering/optimize.md` when performance or cost drift appears.
@@ -86,7 +90,9 @@ When the owner says `/build` or "build end to end", use `playbooks/software-engi
 ## References
 
 - `references/core-standards.md`: the rules every playbook follows.
-- `references/engineering-guardrails.md`: mechanical linter, static-analysis, suppression, and test-structure gates, the copy-pasteable continuous integration guardrail script, and starter templates for fast pre-commit, shared editor settings, and GitHub Continuous Integration with branch protection and `CODEOWNERS`.
+- `references/engineering-guardrails.md`: mechanical linter, static-analysis, suppression, test-structure, user interface anti-flakiness, and refactoring gates, the copy-pasteable continuous integration guardrail script, and starter templates for fast pre-commit, shared editor settings, and GitHub Continuous Integration with branch protection and `CODEOWNERS`.
+- `playbooks/software-engineering/refactor.md`: behavior-preserving structural change, with characterization tests first and before-and-after code-health gates.
+- `playbooks/software-engineering/ui-test.md`: real-artifact user interface testing for web, mobile, and desktop, with anti-flakiness, runtime-error, viewport, and accessibility gates.
 - `references/playbook-index.md`: one line per playbook and stack reference, plus the skill map of playbook dependencies and the skills each playbook uses.
 - `references/agile-templates.md`: Product Requirements Document, story card, and Feature Map templates for any `delusion-engineer` project, using `prd_XXXX.md` and `story_YYYY.md` running numbers. Data projects fill the optional data fields.
 - `references/data-policy-templates.md`: blank templates and example data for Policy as Code rules, time-bound waivers, and the policy runner JavaScript Object Notation (JSON) output contract.
@@ -94,6 +100,7 @@ When the owner says `/build` or "build end to end", use `playbooks/software-engi
 
 ## Change log
 
+- 1.6 (2026-12-21): add `playbooks/software-engineering/refactor.md` and `playbooks/software-engineering/ui-test.md`. Fourteen playbooks. A refactoring pull request preserves 100% of external behavior and public contracts, locks characterization tests before production code changes, and must show lower-or-equal cyclomatic complexity, duplication, and function and file length. User interface tests use user-facing selectors only, ban arbitrary waits, require three consecutive passes, fail on uncaught runtime errors, check desktop and mobile viewports, and run an automated accessibility gate. `references/engineering-guardrails.md` adds mechanical checks for those rules. `init` sets up the user interface test runner when the repository has a user interface. `build` routes structural cleanup to `refactor` as a separate pull request. `verify` runs `ui-test` for user interface changes.
 - 1.5 (2026-12-21): add three starter templates to `references/engineering-guardrails.md`. Starter 1 is a fast `.pre-commit-config.yaml` that stays a local seatbelt. Starter 2 is shared Cursor and Visual Studio Code settings so linting, type checking, and format-on-save work on open, with a short note on Cursor Hooks. Starter 3 is the authoritative GitHub Actions Continuous Integration workflow, branch protection, and `CODEOWNERS` rules so a coding agent cannot weaken its own checks or auto-merge a high-risk path.
 - 1.4 (2026-12-21): add `references/engineering-guardrails.md`. Init and data-init now record the host-agnostic Execution Adapter and wire strict linter rules, complexity and length caps, and the mechanical guardrail script into pre-commit and continuous integration. Build uses that adapter, defaults to `delegate-coding-cursor` in Cursor or Grok Bot, and requires Test-Driven Development in the mirrored test file. Verify fails on unwaived suppressions, orphaned or generic test files, or a unit test that does not import its production module. Data pipelines and callable scripts inherit the same gates.
 - 1.3 (2026-12-21): add Policy as Code to data governance. Rules and time-bound waivers live in Git. Bootstrap mode builds the policy runner when `env.md` has none. Operate mode runs that same runner at continuous integration, the Day 1 Maker-Checker gate, and the Day 2 catalog audit. A thin user interface authors rules into Git. Templates live in `references/data-policy-templates.md`. `data-init` Gate 1 records the policy runner command, or marks it not yet built.
