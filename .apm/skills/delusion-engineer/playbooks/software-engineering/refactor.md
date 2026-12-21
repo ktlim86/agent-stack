@@ -1,14 +1,16 @@
 # Playbook: refactor
 
-Restructure existing code while keeping every external behavior and public contract the same. One refactoring pull request changes structure only. Feature work and behavior changes belong on a different pull request.
+Restructure existing code while keeping every external behavior and public contract the same. One refactoring pull request changes structure only. Feature work and behavior changes belong on a different pull request. This single playbook is shared by software engineering and data engineering. Do not copy it into a second data playbook.
 
 This playbook follows `code-refactor` for extraction size, `write-clean-codes` for Single Responsibility, Open-Closed, Liskov Substitution, Interface Segregation, Dependency Inversion (SOLID) and Don't Repeat Yourself (DRY), and `references/engineering-guardrails.md` for the mechanical gates.
 
 ## Before you start
-Do not start this playbook until `init` has run for this workspace. If `env.md` or `README.md` is missing, run `playbooks/software-engineering/init.md` first. Read `references/core-standards.md` and `references/engineering-guardrails.md`. Use the Execution Adapter recorded in `env.md`: the host-specific coding, parallel-build, and run paths. Work on a feature branch. Never push to `main`. Log every phase in `work-ledger`.
+Do not start this playbook until the matching init has run for this workspace. For general software engineering, that is `playbooks/software-engineering/init.md`. For data engineering, that is `playbooks/data-engineering/data-init.md`. If `env.md` or `README.md` is missing, run the matching init first. Read `references/core-standards.md` and `references/engineering-guardrails.md`. Load `references/stacks/data.md` when the work is a data pipeline, transformation script, or callable script. Use the Execution Adapter recorded in `env.md`: the host-specific coding, parallel-build, and run paths. Work on a feature branch. Never push to `main`. Log every phase in `work-ledger`.
 
 ## When to use
-The owner says "refactor this", "clean up the structure", "extract the duplicate", "split this module", or `build` finds structural cleanup that would mix with a feature slice. Structural cleanup always runs here, on its own pull request.
+This single playbook is shared by both software engineering and data engineering. It covers application code, data pipelines, transformation scripts, and callable scripts.
+
+The owner says "refactor this", "clean up the structure", "extract the duplicate", "split this module", or `build`, `data-day1`, or `data-day2` finds structural cleanup that would mix with a feature, contract, or business-logic change. Structural cleanup always runs here, on its own pull request.
 
 ## Inputs
 - The modules, classes, or duplication to restructure, and the public contracts they expose.
@@ -16,7 +18,14 @@ The owner says "refactor this", "clean up the structure", "extract the duplicate
 - The current repository, branch, and existing tests.
 
 ## Hard behavior-preservation rule
-Never mix feature or behavior changes and structural refactoring in the same pull request. A refactoring pull request preserves 100% of external behavior and public contracts: inputs, outputs, errors, side effects, and published application programming interface (API) shapes stay the same. If a behavior change is required, stop, finish or park the refactor, and open a separate feature pull request through `playbooks/software-engineering/build.md`.
+Never mix feature or behavior changes and structural refactoring in the same pull request. A refactoring pull request preserves 100% of external behavior and public contracts: inputs, outputs, errors, side effects, and published application programming interface (API) shapes stay the same. If a behavior change is required, stop, finish or park the refactor, and open a separate feature pull request through `playbooks/software-engineering/build.md`, or through the matching data playbook when the change is a Data Contract or pipeline business-logic change.
+
+## When refactoring a data pipeline
+Apply every normal code-refactoring rule above, then these three data-specific parity checks. Use the real snapshot, contract, and commands recorded in `env.md`. Do not invent a row count, schema, or aggregate.
+
+1. **Shadow-run output parity.** Run the old and refactored pipelines on the same real snapshot. Verify exact row-count, schema, aggregate, and key-level output parity before cutover. Record the command, the date, and the real output.
+2. **Data Contract and `certified` tag preservation.** Confirm the refactored pipeline still passes the exact same machine-readable Data Contract, including each rule's `hard-fail` or `quarantine` action, source-to-target reconciliation, and an idempotency rerun. Downstream consumers keep working. Governance metadata stays attached, including the `certified` tag when the asset already holds it.
+3. **Never mix code refactoring with Data Contract or business-logic changes** in the same pull request. A contract version bump, a fail-point change, or a transform meaning change belongs on a separate data pull request.
 
 ## Steps
 1. **Write the `step-by-step` plan before executing.** Show the big picture first: goal, definition of done, main parts, and limits. Then list the small numbered steps, each with one action, one observable check, and what it depends on. Name the one structural change this pull request will make. Record the plan in the work ledger.
@@ -57,12 +66,15 @@ Carry out the numbered steps in order. Mark a step done only when its check pass
 - Cyclomatic complexity, duplication, and function and file length are lower or equal after the refactor, with commands, dates, and figures recorded.
 - Strict linter, type-checker, and the test-mirroring / Abstract Syntax Tree import guardrail passed.
 - A hot-path change has a before-and-after benchmark with no unintended regression, or the report says the change did not touch a hot path.
+- A data pipeline, transformation script, or callable script refactor ran the old and new pipelines on the same real snapshot and showed exact row-count, schema, aggregate, and key-level output parity before cutover.
+- That data refactor still passed the same machine-readable Data Contract, including `hard-fail` versus `quarantine` actions, source-to-target reconciliation, and an idempotency rerun. Downstream consumers were not broken. Governance metadata, including an existing `certified` tag, was preserved.
+- The data refactoring pull request contains no Data Contract change and no business-logic change.
 - Every phase is logged in `work-ledger`.
 - The work is on a feature branch. Nothing was pushed to `main`. No production deploy happened.
 - No secret appears in the diff, logs, or ledger.
 
 ## Output
-A short refactor note: the structural change, the branch, the pull request link if one exists, the characterization-test lock and its passing run, before-and-after code-health figures, the guardrail result, any hot-path benchmark, and the next playbook (`verify`, or `debug` if a gate failed).
+A short refactor note: the structural change, the branch, the pull request link if one exists, the characterization-test lock and its passing run, before-and-after code-health figures, the guardrail result, any hot-path benchmark, the data shadow-run parity and Data Contract results when the change is a pipeline, and the next playbook (`verify`, or `debug` if a gate failed).
 
 ## Legend
 
