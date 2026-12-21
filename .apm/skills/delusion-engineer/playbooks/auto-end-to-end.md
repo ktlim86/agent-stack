@@ -13,13 +13,14 @@ The owner says `/build`, "build end to end", "run it end to end", or asks for an
 - `env.md` and `README.md` after the init gate.
 
 ## Steps
-1. **Init gate check.** Confirm the workspace gate from `playbooks/init.md`. If any part is missing, run `playbooks/init.md` first. If init cannot finish without the owner, stop as a hard blocker.
-2. **Spec.** Run `playbooks/spec.md`. Lock the architecture and design before code.
-3. **Build.** Run `playbooks/build.md` for one pull-request-sized vertical slice. If more slices remain inside the locked minimal viable product (MVP) scope, repeat `build` one slice at a time.
-4. **Verify.** Run `playbooks/verify.md` on the real artifact. If a check fails or behaviour is unexpected, run `playbooks/debug.md`, then `build` or `verify` again.
-5. **Optimize.** When performance targets or bottlenecks exist, run `playbooks/optimize.md`. Then run `verify` again. Skip optimize only when no target or bottleneck exists, and say so.
-6. **Ship.** Run `playbooks/ship.md`. Stop when the pull request is ready for owner review. Do not merge. Do not deploy to production.
-7. **Stop and report once.** Send the owner one final report (see output). Then run the `reflect-and-improve` skill.
+1. **Write the `step-by-step` plan before executing.** Show the big picture first: goal, definition of done, main parts, and limits. Then list the small numbered steps, each with one action, one observable check, and what it depends on. Use a task-based list by default. Show a feature map only when the user asks for one. Record the plan in the work ledger. The main parts are the playbooks this run will execute.
+2. **Init gate check.** Confirm the workspace gate from `playbooks/init.md`. If any part is missing, run `playbooks/init.md` first. If init cannot finish without the owner, stop as a hard blocker.
+3. **Spec.** Run `playbooks/spec.md`. Lock the architecture and design before code.
+4. **Build.** Run `playbooks/build.md` for one pull-request-sized vertical slice. If more slices remain inside the locked minimal viable product (MVP) scope, repeat `build` one slice at a time.
+5. **Verify.** Run `playbooks/verify.md` on the real artifact. If a check fails or behaviour is unexpected, run `playbooks/debug.md`, then `build` or `verify` again.
+6. **Optimize.** When performance targets or bottlenecks exist, run `playbooks/optimize.md`. Then run `verify` again. Skip optimize only when no target or bottleneck exists, and say so.
+7. **Ship.** Run `playbooks/ship.md`. Stop when the pull request is ready for owner review. Do not merge. Do not deploy to production.
+8. **Stop and report once.** Send the owner one final report (see output). Then run the `reflect-and-improve` skill. Carry out the numbered steps in order. Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing.
 
 If something fails or behaves unexpectedly at any step, run `playbooks/debug.md` before going on.
 
@@ -29,6 +30,7 @@ If something fails or behaves unexpectedly at any step, run `playbooks/debug.md`
 - Do not stop to ask the owner between playbooks, except at the production approval gate or a hard blocker.
 - Do not copy playbook content here. If a playbook and this one disagree, that playbook and `references/core-standards.md` win.
 - Log every playbook start, result and stop in the work ledger, with one task ID for the whole run.
+- Use `step-by-step` before execution: big picture first, then numbered steps with one action, one observable check, and what each step depends on.
 - Any code written during the run follows `references/core-standards.md` (Code standard).
 
 ## Stop conditions
@@ -43,9 +45,11 @@ A failed check is not a stop condition. It goes to `debug`.
 - `references/core-standards.md`
 - The playbooks it runs: `playbooks/init.md`, `playbooks/spec.md`, `playbooks/build.md`, `playbooks/verify.md`, `playbooks/optimize.md`, `playbooks/debug.md`, `playbooks/ship.md`
 - The `reflect-and-improve` skill, after the final report
+- `step-by-step`
 - The skills those playbooks list, including `work-ledger`, `delegate-coding-cursor` and `write-clean-codes` for any code, `deep-review`, `git`, and the matching stack skills
 
 ## Verification gate
+- The `step-by-step` big picture and numbered checkable step list were written before execution, and each step's check was recorded.
 - The init gate was met before the first playbook ran.
 - Every playbook that ran passed its own verification gate, or the report says which failed and why.
 - `debug` ran whenever a check failed or behaviour was unexpected.

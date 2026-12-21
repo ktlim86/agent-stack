@@ -25,6 +25,7 @@ Something failed or behaved unexpectedly: a test failed, a build broke, a check 
 ## Skills used
 - `delusion-engineer` references: `core-standards.md`
 - `work-ledger`
+- `step-by-step`
 - `hand-off` and `hand-back`
 - `delegate-coding-cursor`
 - `write-clean-codes`

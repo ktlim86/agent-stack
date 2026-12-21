@@ -29,6 +29,7 @@ The owner says "write the spec", "lock the design", "architecture first", or a b
 ## Skills used
 - `delusion-engineer` references: `core-standards.md` and the matching stack file
 - `work-ledger`
+- `step-by-step`
 - `mvp-prd-writer`, when a requirements document is still needed
 - `ui-prototyper`, when a clickable prototype is needed
 - `coding-handoff-packager`, when a coding handoff bundle is needed

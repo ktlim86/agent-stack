@@ -26,6 +26,7 @@ The owner says "verify it", "run the full checks", "is it done", or `build` has 
 ## Skills used
 - `delusion-engineer` references: `core-standards.md` and the matching stack file
 - `work-ledger`
+- `step-by-step`
 - `write-clean-codes`
 - `owasp`
 - `cloud-security`, when cloud or deploy is in scope

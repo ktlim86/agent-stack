@@ -24,6 +24,7 @@ The owner says "ship it", "open the pull request", "ready for release", or `veri
 ## Skills used
 - `delusion-engineer` references: `core-standards.md`
 - `work-ledger`
+- `step-by-step`
 - `git`
 - `auto-pr-merge`, only when the owner explicitly asked to merge and its gates pass
 - `deep-review`

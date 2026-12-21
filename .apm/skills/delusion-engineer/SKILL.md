@@ -20,10 +20,11 @@ One skill, eight playbooks. The playbook holds the method. The skills it names h
 1. **Read the standards.** Open `references/core-standards.md` first. Every playbook follows it.
 2. **Pick one playbook** (see below). Say which one you chose, in one line, at the top of your reply.
 3. **Open the playbook** in `playbooks/`. Load every skill it lists under "Skills used". Load the matching stack reference from `references/stacks/` when the work is web, mobile, backend, data engineering or infrastructure.
-4. **Follow its steps in order.** Log each step in your work ledger.
-5. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
-6. **Report** in the playbook's output format. End with a legend of every abbreviation.
-7. **Reflect.** At the end of each task, run the `reflect-and-improve` skill.
+4. **Plan multi-step work before executing.** A multi-step engineering task uses `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`. Show the big picture first (goal, definition of done, main parts, limits), then list small numbered steps (one action, one observable check, and what it depends on).
+5. **Follow its steps in order.** Log each step in your work ledger.
+6. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
+7. **Report** in the playbook's output format. End with a legend of every abbreviation.
+8. **Reflect.** At the end of each task, run the `reflect-and-improve` skill.
 
 ## How to pick a playbook
 
@@ -79,7 +80,7 @@ When the owner says `/build` or "build end to end", use `playbooks/auto-end-to-e
 
 ## Change log
 
-- 1.0 (2026-12-21): first version. Eight playbooks, two reference files and five stack references for engineering work from init through ship, including data engineering. Core standards require strict linter rules and minimal function-contract comments only.
+- 1.0 (2026-12-21): first version. Eight playbooks, two reference files and five stack references for engineering work from init through ship, including data engineering. Core standards require strict linter rules and minimal function-contract comments only. Multi-step tasks use `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`.
 
 ## Legend
 

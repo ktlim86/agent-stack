@@ -14,16 +14,18 @@ The owner says "build this", "implement the slice", "write the code", or `spec` 
 - The current repository and branch.
 
 ## Steps
-1. **Name the slice.** One user-visible or caller-visible path, small enough for one pull request. Write what "done" means for this slice, taken from the specification.
-2. **Hand the code to a Cursor coding agent.** Follow `delegate-coding-cursor`, `hand-off` and `hand-back`, with the same task ID. The brief includes the specification slice, the Code standard, the matching stack reference, the strict linter rules, the minimal-comment rule, and the tests that must pass. Do not write the production code yourself in chat.
-3. **Hold the code to `write-clean-codes` and the Code standard.** Clean modular SOLID (single responsibility, open for extension, substitutable parts, small interfaces, depend on abstractions) and DRY (don't repeat yourself) architecture, static linting, unit tests and end-to-end tests. Use `code-refactor` if the slice would copy existing logic. Comments stay minimal: a brief note on a function's purpose and contract only. No extra inline comments, `TODO`s, hack explanations, or change-history notes. If `write-clean-codes` asks for extra comments, `references/core-standards.md` wins.
-4. **Follow the stack reference.** Load `references/stacks/web.md`, `mobile.md`, `backend.md`, `data.md` or `infra.md` as the work requires. Do not copy those skills' content into the brief; name them.
-5. **Run the checks.** Lint, formatter, static analysis, type-check, unit tests, integration tests, and an end-to-end check of the slice on the real artifact. Enforce the strict linter rules from `init`. Never disable or suppress a linter rule as a shortcut. If a check fails, run `playbooks/debug.md`.
-6. **Open or update the pull request** through `git`. Do not merge. Do not deploy to production.
+1. **Write the `step-by-step` plan before executing.** Show the big picture first: goal, definition of done, main parts, and limits. Then list the small numbered steps, each with one action, one observable check, and what it depends on. Use a task-based list by default. Show a feature map only when the user asks for one. Record the plan in the work ledger.
+2. **Name the slice.** One user-visible or caller-visible path, small enough for one pull request. Write what "done" means for this slice, taken from the specification.
+3. **Hand the code to a Cursor coding agent.** Follow `delegate-coding-cursor`, `hand-off` and `hand-back`, with the same task ID. The brief includes the specification slice, the Code standard, the matching stack reference, the strict linter rules, the minimal-comment rule, the `step-by-step` plan, and the tests that must pass. Do not write the production code yourself in chat.
+4. **Hold the code to `write-clean-codes` and the Code standard.** Clean modular SOLID (single responsibility, open for extension, substitutable parts, small interfaces, depend on abstractions) and DRY (don't repeat yourself) architecture, static linting, unit tests and end-to-end tests. Use `code-refactor` if the slice would copy existing logic. Comments stay minimal: a brief note on a function's purpose and contract only. No extra inline comments, `TODO`s, hack explanations, or change-history notes. If `write-clean-codes` asks for extra comments, `references/core-standards.md` wins.
+5. **Follow the stack reference.** Load `references/stacks/web.md`, `mobile.md`, `backend.md`, `data.md` or `infra.md` as the work requires. Do not copy those skills' content into the brief; name them.
+6. **Run the checks.** Lint, formatter, static analysis, type-check, unit tests, integration tests, and an end-to-end check of the slice on the real artifact. Enforce the strict linter rules from `init`. Never disable or suppress a linter rule as a shortcut. If a check fails, run `playbooks/debug.md`. Carry out the numbered steps in order. Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing.
+7. **Open or update the pull request** through `git`. Do not merge. Do not deploy to production.
 
 ## Skills used
 - `delusion-engineer` references: `core-standards.md` and the matching stack file
 - `work-ledger`
+- `step-by-step`
 - `hand-off` and `hand-back`
 - `delegate-coding-cursor`
 - `write-clean-codes`
@@ -32,6 +34,7 @@ The owner says "build this", "implement the slice", "write the code", or `spec` 
 - The stack skills named in the matching stack reference
 
 ## Verification gate
+- The `step-by-step` big picture and numbered checkable step list were written before execution, and each step's check was recorded.
 - The slice matches the locked specification. Any difference is a new specification version or a listed gap.
 - Code was written through `delegate-coding-cursor` and reviewed against `write-clean-codes` and the Code standard.
 - Strict linter, formatter and static-analysis rules passed. No linter rule was disabled or suppressed.
@@ -46,4 +49,4 @@ A short build note: the slice, the branch, the pull request link if one exists, 
 ## Legend
 
 - **DRY:** don't repeat yourself; each piece of logic lives in one place.
-- **SOLID:** five design rules named in step 3.
+- **SOLID:** five design rules named in step 4.

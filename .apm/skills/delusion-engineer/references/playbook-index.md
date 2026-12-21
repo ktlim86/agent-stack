@@ -50,13 +50,13 @@ flowchart TD
 | Playbook | Depends on these playbooks | Uses these skills |
 |---|---|---|
 | 0 `init` | None. It runs first. | `work-ledger`, `git`, and `delegate-coding-cursor` and `write-clean-codes` only if setup needs code |
-| 1 `spec` | `init` | `work-ledger`, `mvp-prd-writer`, `ui-prototyper`, `coding-handoff-packager`, `simple-english`, `deep-review` |
-| 2 `build` | `init` and `spec` | `work-ledger`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `git`, and the matching stack skills |
-| 3 `verify` | `build` | `work-ledger`, `write-clean-codes`, `owasp`, `cloud-security`, `deep-review`, and the matching stack skills |
-| 4 `optimize` | `verify` | `work-ledger`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `deep-review` |
-| 5 `debug` | `init` | `work-ledger`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `deep-review` |
-| 6 `ship` | `verify` | `work-ledger`, `git`, `auto-pr-merge`, `deep-review`, `github-actions`, `cloud-security` |
-| 7 `auto-end-to-end` | Every other playbook | The skills those playbooks use |
+| 1 `spec` | `init` | `work-ledger`, `step-by-step`, `mvp-prd-writer`, `ui-prototyper`, `coding-handoff-packager`, `simple-english`, `deep-review` |
+| 2 `build` | `init` and `spec` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `git`, and the matching stack skills |
+| 3 `verify` | `build` | `work-ledger`, `step-by-step`, `write-clean-codes`, `owasp`, `cloud-security`, `deep-review`, and the matching stack skills |
+| 4 `optimize` | `verify` | `work-ledger`, `step-by-step`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `deep-review` |
+| 5 `debug` | `init` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `deep-review` |
+| 6 `ship` | `verify` | `work-ledger`, `step-by-step`, `git`, `auto-pr-merge`, `deep-review`, `github-actions`, `cloud-security` |
+| 7 `auto-end-to-end` | Every other playbook | The skills those playbooks use, including `step-by-step` |
 
 At the end of each task, every playbook is followed by the `reflect-and-improve` skill.
 

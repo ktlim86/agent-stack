@@ -39,6 +39,7 @@ Every piece of code written during a build follows this, in every playbook.
 ## Process
 
 - **Work ledger on every task.** Follow `work-ledger`: one SHA-256 task ID (a fixed-length fingerprint made from text), an entry at every step, failures logged as fully as wins.
+- **`step-by-step` on every multi-step task.** Follow `step-by-step`. Show the big picture first: goal, definition of done, main parts, and limits. Then list the small numbered steps, each with one action, one observable check, and what it depends on. Write that plan before executing, and keep it current while executing. Use a task-based list by default. Show a feature map only when the user asks for one.
 - **Hand-offs use `hand-off` and `hand-back`**, with the same task ID.
 - **Code standard.** All code follows the Code standard section above.
 - **Stack reference.** Load the matching file under `references/stacks/` and follow it. Do not duplicate the skills it names.
