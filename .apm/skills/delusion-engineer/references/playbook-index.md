@@ -16,6 +16,7 @@
 | `references/stacks/web.md` | The work is a browser user interface. | `nextjs-frontend`, `react-frontend`, `vue-frontend`, `vanilla-frontend`, `ui-prototyper` |
 | `references/stacks/mobile.md` | The work is a mobile app. | `ios-development`, `ios-testing`, and the project's cross-platform or Android equivalents when it uses them |
 | `references/stacks/backend.md` | The work is a service, API, database or worker. | `owasp`, `write-clean-codes` |
+| `references/stacks/data.md` | The work is a data pipeline, warehouse, lake, extract-transform-load job, or analytical query path. | `write-clean-codes`, `owasp`, `cloud-security` |
 | `references/stacks/infra.md` | The work is containers, clusters, cloud accounts, pipelines or deploy. | `docker`, `kubernetes`, `github-actions`, `aws-cloud`, `gcp-cloud`, `azure-cloud`, `cloud-security` |
 
 Playbook 0 runs once per workspace. Recommended order for a new build: 0 → 1 → 2 → 3 → 4 → 6. Playbook 5 (`debug`) runs whenever something fails or behaves unexpectedly. Playbook 4 (`optimize`) runs when performance targets or bottlenecks exist. The `reflect-and-improve` skill runs at the end of each task.

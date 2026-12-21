@@ -19,7 +19,7 @@ The owner says "verify it", "run the full checks", "is it done", or `build` has 
 3. **Planted-bug check.** For critical logic or invariants (money, authentication, state transitions, data integrity), introduce a deliberate bug, confirm the covering test fails, then restore the code and confirm the test passes again. Re-run this check whenever covered code changes.
 4. **Failure-mode and resilience testing.** Exercise crashes, retries, bad input, and concurrency. Record what happened. A check that was not run is listed as not run, with the reason.
 5. **Security check.** Run `owasp` on the code path. Run `cloud-security` when cloud accounts, networks, secrets or deploy are in scope.
-6. **Stack checks.** Follow the matching stack reference for browser flows, device flows, API contracts, or infrastructure plans.
+6. **Stack checks.** Follow the matching stack reference for browser flows, device flows, API contracts, data pipelines, or infrastructure plans.
 7. **Run `deep-review`** on the evidence. Fix what you can through `debug` or `build`. List what you could not fix.
 8. **Do not report done** if any required check failed or was skipped without the owner's say-so.
 

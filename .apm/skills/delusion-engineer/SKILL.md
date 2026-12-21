@@ -2,7 +2,8 @@
 name: delusion-engineer
 description: >-
   Use when a software engineer gets a build request or a named mode: init,
-  spec, build, verify, optimize, debug, ship, auto end to end. Picks one
+  spec, build, verify, optimize, debug, ship, auto end to end. Covers web,
+  mobile, backend, data engineering, and infrastructure. Picks one
   playbook, loads the skills it names, and runs it to its verification gate.
   For "/build" or "build end to end", use the auto-end-to-end playbook.
 ---
@@ -18,7 +19,7 @@ One skill, eight playbooks. The playbook holds the method. The skills it names h
 0. **Init comes first, always.** No playbook starts until `init` has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, a continuous integration (CI) workflow is checked, and secrets hygiene is in place. If any of that is missing, stop and run `playbooks/init.md` first, even when the owner named another playbook. Otherwise read `env.md` for the language, versions and commands, and `README.md` for the owner's goal. Do not ask for them again.
 1. **Read the standards.** Open `references/core-standards.md` first. Every playbook follows it.
 2. **Pick one playbook** (see below). Say which one you chose, in one line, at the top of your reply.
-3. **Open the playbook** in `playbooks/`. Load every skill it lists under "Skills used". Load the matching stack reference from `references/stacks/` when the work is web, mobile, backend or infrastructure.
+3. **Open the playbook** in `playbooks/`. Load every skill it lists under "Skills used". Load the matching stack reference from `references/stacks/` when the work is web, mobile, backend, data engineering or infrastructure.
 4. **Follow its steps in order.** Log each step in your work ledger.
 5. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
 6. **Report** in the playbook's output format. End with a legend of every abbreviation.
@@ -61,6 +62,7 @@ Pick the stack from `env.md` and the request. Load the matching file. Do not cop
 | A browser user interface, including Next.js, React, Vue or plain HTML | `references/stacks/web.md` |
 | An iOS, Android or cross-platform mobile app | `references/stacks/mobile.md` |
 | An application programming interface (API), database, worker or service | `references/stacks/backend.md` |
+| A data pipeline, warehouse, lake, extract-transform-load job, or analytical query path | `references/stacks/data.md` |
 | Containers, clusters, cloud accounts, pipelines or deploy | `references/stacks/infra.md` |
 
 If more than one stack applies, load every matching file and say which ones you used.
@@ -73,11 +75,11 @@ When the owner says `/build` or "build end to end", use `playbooks/auto-end-to-e
 
 - `references/core-standards.md`: the rules every playbook follows.
 - `references/playbook-index.md`: one line per playbook and stack reference, plus the skill map of playbook dependencies and the skills each playbook uses.
-- `references/stacks/web.md`, `references/stacks/mobile.md`, `references/stacks/backend.md`, `references/stacks/infra.md`: domain adapters that wire in existing skills.
+- `references/stacks/web.md`, `references/stacks/mobile.md`, `references/stacks/backend.md`, `references/stacks/data.md`, `references/stacks/infra.md`: domain adapters that wire in existing skills.
 
 ## Change log
 
-- 1.0 (2026-12-21): first version. Eight playbooks, two reference files and four stack references for engineering work from init through ship. Core standards require strict linter rules and minimal function-contract comments only.
+- 1.0 (2026-12-21): first version. Eight playbooks, two reference files and five stack references for engineering work from init through ship, including data engineering. Core standards require strict linter rules and minimal function-contract comments only.
 
 ## Legend
 
