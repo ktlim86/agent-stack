@@ -3,7 +3,7 @@
 Prepare a verified change for review and release. Stop at a pull request ready for the owner. Do not deploy to production without the owner's explicit approval.
 
 ## Before you start
-Do not start this playbook until `verify` has passed on the artifact being shipped. If verification is missing or failed, run `playbooks/verify.md` or `playbooks/debug.md` first. Read `references/core-standards.md`. Work on a feature branch. Never push to `main`.
+Do not start this playbook until `verify` has passed on the artifact being shipped. If verification is missing or failed, run `playbooks/software-engineering/verify.md` or `playbooks/software-engineering/debug.md` first. Read `references/core-standards.md`. Work on a feature branch. Never push to `main`.
 
 ## When to use
 The owner says "ship it", "open the pull request", "ready for release", or `verify` (and `optimize`, when it ran) has passed and the change needs a reviewable release.

@@ -11,16 +11,18 @@ description: >-
 
 # delusion-engineer
 
-Version: 1.1 (2026-12-21)
+Version: 1.2 (2026-12-21)
 
 One skill, twelve playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
+Playbooks live in three folders: `playbooks/software-engineering/` for general software work, `playbooks/data-engineering/` for data init, Day 1, and Day 2, and `playbooks/data-governance/` for the Maker-Checker gate.
+
 ## How to run
 
-0. **Init comes first, always.** No playbook starts until init has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, a continuous integration (CI) workflow is checked, and secrets hygiene is in place. For general software engineering, use `playbooks/init.md`. For data engineering, use `playbooks/data-init.md`. Gate 1 records the data pipeline platform, profiling tool, quality and testing tools, contract format, governance catalog, and dead-letter queue settings, then runs smoke checks. Gate 2 profiles the real source dataset. Day 1 development does not start until both gates pass. If any of that is missing, stop and run the matching init playbook first, even when the owner named another playbook. Otherwise read `env.md` for the language, versions and commands, and `README.md` for the owner's goal. Do not ask for them again.
+0. **Init comes first, always.** No playbook starts until init has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, a continuous integration (CI) workflow is checked, and secrets hygiene is in place. For general software engineering, use `playbooks/software-engineering/init.md`. For data engineering, use `playbooks/data-engineering/data-init.md`. Gate 1 records the data pipeline platform, profiling tool, quality and testing tools, contract format, governance catalog, and dead-letter queue settings, then runs smoke checks. Gate 2 profiles the real source dataset. Day 1 development does not start until both gates pass. If any of that is missing, stop and run the matching init playbook first, even when the owner named another playbook. Otherwise read `env.md` for the language, versions and commands, and `README.md` for the owner's goal. Do not ask for them again.
 1. **Read the standards.** Open `references/core-standards.md` first. Every playbook follows it.
 2. **Pick one playbook** (see below). Say which one you chose, in one line, at the top of your reply.
-3. **Open the playbook** in `playbooks/`. Load every skill it lists under "Skills used". Load the matching stack reference from `references/stacks/` when the work is web, mobile, backend, data engineering or infrastructure.
+3. **Open the playbook** in `playbooks/software-engineering/`, `playbooks/data-engineering/`, or `playbooks/data-governance/`. Load every skill it lists under "Skills used". Load the matching stack reference from `references/stacks/` when the work is web, mobile, backend, data engineering or infrastructure. When a multi-part build needs a Product Requirements Document, story cards, and a Feature Map, follow `references/agile-templates.md`.
 4. **Plan multi-step work before executing.** A multi-step engineering task uses `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`. Show the big picture first (goal, definition of done, main parts, limits), then list small numbered steps (one action, one observable check, and what it depends on).
 5. **Follow its steps in order.** Log each step in your work ledger.
 6. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
@@ -36,18 +38,18 @@ One skill, twelve playbooks. The playbook holds the method. The skills it names 
 
 | The owner says something like | Playbook |
 |---|---|
-| "init", "set up a workspace", "new project folder" | `playbooks/init.md` |
-| "data init", "set up a data workspace", "data engineering workspace" | `playbooks/data-init.md` |
-| "write the spec", "lock the design", "architecture first" | `playbooks/spec.md` |
-| "build this", "implement the slice", "write the code" | `playbooks/build.md` |
-| "verify it", "run the full checks", "is it done" | `playbooks/verify.md` |
-| "make it faster", "hit the performance target", "1000x" | `playbooks/optimize.md` |
-| "it failed", "debug this", "it behaves unexpectedly" | `playbooks/debug.md` |
-| "ship it", "open the pull request", "ready for release" | `playbooks/ship.md` |
-| "day 1 data", "build a data pipeline", "data contract", "ingest dataset" | `playbooks/data-day1.md` |
-| "day 2 data", "operate data pipeline", "dead letter queue", "schema drift", "contract evolution" | `playbooks/data-day2.md` |
-| "data governance", "maker checker", "audit data tags", "governance dashboard" | `playbooks/data-governance.md` |
-| `/build`, "build end to end", "run it end to end" | `playbooks/auto-end-to-end.md` |
+| "init", "set up a workspace", "new project folder" | `playbooks/software-engineering/init.md` |
+| "data init", "set up a data workspace", "data engineering workspace" | `playbooks/data-engineering/data-init.md` |
+| "write the spec", "lock the design", "architecture first" | `playbooks/software-engineering/spec.md` |
+| "build this", "implement the slice", "write the code" | `playbooks/software-engineering/build.md` |
+| "verify it", "run the full checks", "is it done" | `playbooks/software-engineering/verify.md` |
+| "make it faster", "hit the performance target", "1000x" | `playbooks/software-engineering/optimize.md` |
+| "it failed", "debug this", "it behaves unexpectedly" | `playbooks/software-engineering/debug.md` |
+| "ship it", "open the pull request", "ready for release" | `playbooks/software-engineering/ship.md` |
+| "day 1 data", "build a data pipeline", "data contract", "ingest dataset" | `playbooks/data-engineering/data-day1.md` |
+| "day 2 data", "operate data pipeline", "dead letter queue", "schema drift", "contract evolution" | `playbooks/data-engineering/data-day2.md` |
+| "data governance", "maker checker", "audit data tags", "governance dashboard" | `playbooks/data-governance/data-governance.md` |
+| `/build`, "build end to end", "run it end to end" | `playbooks/software-engineering/auto-end-to-end.md` |
 | "reflect", "what should we change in the instructions", "improve your rules" | the `reflect-and-improve` skill |
 
 ## Recommended order for a new build
@@ -57,9 +59,9 @@ init (once per workspace) → spec → build → verify → optimize → ship
 - `debug` runs whenever something fails or behaves unexpectedly, at any point in the order.
 - `optimize` runs when performance targets or bottlenecks exist. Skip it only when the owner says so, and say that it was skipped.
 - `data-init` runs once per data engineering workspace, before Day 1, Day 2, or Governance. Keep `init` for general software engineering. Load `references/stacks/data.md` with `data-init`.
-- `data-day1` runs for a first trusted load of a dataset, a data contract, or a new data pipeline. Run `playbooks/data-init.md` first. Load `references/stacks/data.md` with it. Before the asset is tagged `certified` / `production-ready`, run `playbooks/data-governance.md` as the Maker-Checker gate: the Maker creates or updates the work, and a different Checker verifies it.
-- `data-day2` runs to operate, heal, harden, or evolve a live data pipeline. Run `playbooks/data-init.md` first. Load `references/stacks/data.md` with it. It calls `playbooks/data-governance.md` for the scheduled compliance audit, and `playbooks/optimize.md` when performance or cost drift appears.
-- `data-governance` runs as the Maker-Checker gate, as the scheduled compliance audit, or on its own when the owner asks to audit tags, contracts, or the governance dashboard. Run `playbooks/data-init.md` first. Load `references/stacks/data.md` with it.
+- `data-day1` runs for a first trusted load of a dataset, a data contract, or a new data pipeline. Run `playbooks/data-engineering/data-init.md` first. Load `references/stacks/data.md` with it. Before the asset is tagged `certified` / `production-ready`, run `playbooks/data-governance/data-governance.md` as the Maker-Checker gate: the Maker creates or updates the work, and a different Checker verifies it.
+- `data-day2` runs to operate, heal, harden, or evolve a live data pipeline. Run `playbooks/data-engineering/data-init.md` first. Load `references/stacks/data.md` with it. It calls `playbooks/data-governance/data-governance.md` for the scheduled compliance audit, and `playbooks/software-engineering/optimize.md` when performance or cost drift appears.
+- `data-governance` runs as the Maker-Checker gate, as the scheduled compliance audit, or on its own when the owner asks to audit tags, contracts, or the governance dashboard. Run `playbooks/data-engineering/data-init.md` first. Load `references/stacks/data.md` with it.
 - The `reflect-and-improve` skill runs at the end of each task, after the report.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
 
@@ -79,18 +81,19 @@ If more than one stack applies, load every matching file and say which ones you 
 
 ## End-to-end runs
 
-When the owner says `/build` or "build end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner when the pull request is ready for review. After that report, run the `reflect-and-improve` skill.
+When the owner says `/build` or "build end to end", use `playbooks/software-engineering/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner when the pull request is ready for review. After that report, run the `reflect-and-improve` skill.
 
 ## References
 
 - `references/core-standards.md`: the rules every playbook follows.
 - `references/playbook-index.md`: one line per playbook and stack reference, plus the skill map of playbook dependencies and the skills each playbook uses.
-- `references/data-agile-templates.md`: Data Product Requirements Document (Data PRD), story card, and Feature Map templates, using `prd_XXXX.md` and `story_YYYY.md` running numbers.
+- `references/agile-templates.md`: Product Requirements Document, story card, and Feature Map templates for any `delusion-engineer` project, using `prd_XXXX.md` and `story_YYYY.md` running numbers. Data projects fill the optional data fields.
 - `references/stacks/web.md`, `references/stacks/mobile.md`, `references/stacks/backend.md`, `references/stacks/data.md`, `references/stacks/infra.md`: domain adapters that wire in existing skills.
 
 ## Change log
 
-- 1.1 (2026-12-21): add `data-init`, `data-day2`, and `data-governance`. Twelve playbooks. Keep `init` for general software engineering. `data-init` has two gates: Gate 1 records and smoke-checks the department stack, and Gate 2 profiles the real source dataset. Day 1 development starts only after both gates pass. Day 1 certification now waits for the Maker-Checker gate. Day 2 operates live pipelines with Service Level Agreement monitoring, dead-letter queue replay, schema-drift repair, contract evolution, performance and cost drift, and a scheduled governance audit. Day 1, Day 2, and Governance work must end in a deterministic, configurable callable script or command-line interface that a human or a Large Language Model agent can rerun. Day 1 writes a Data Product Requirements Document as `prd_XXXX.md`, story cards as `story_YYYY.md`, and a Feature Map and Dependency Graph before parallel builds, then records measured completion durations. Templates live in `references/data-agile-templates.md`. `data-init` records an Execution Adapter so Day 1, Day 2, and Governance read the host coding, parallel, and run paths from `env.md`. Broader data products compose those data playbooks with spec, build, verify, and ship.
+- 1.2 (2026-12-21): generalize the Agile templates as `references/agile-templates.md` so any web, mobile, backend, infrastructure, or data project can write `prd_XXXX.md`, `story_YYYY.md`, and `feature-map.yaml`. Data-only fields stay in an optional block. Spec and build use those templates when they decompose a multi-part build for parallel execution and duration tracking. Playbooks now live in `playbooks/software-engineering/`, `playbooks/data-engineering/`, and `playbooks/data-governance/`.
+- 1.1 (2026-12-21): add `data-init`, `data-day2`, and `data-governance`. Twelve playbooks. Keep `init` for general software engineering. `data-init` has two gates: Gate 1 records and smoke-checks the department stack, and Gate 2 profiles the real source dataset. Day 1 development starts only after both gates pass. Day 1 certification now waits for the Maker-Checker gate. Day 2 operates live pipelines with Service Level Agreement monitoring, dead-letter queue replay, schema-drift repair, contract evolution, performance and cost drift, and a scheduled governance audit. Day 1, Day 2, and Governance work must end in a deterministic, configurable callable script or command-line interface that a human or a Large Language Model agent can rerun. Day 1 writes a Data Product Requirements Document as `prd_XXXX.md`, story cards as `story_YYYY.md`, and a Feature Map and Dependency Graph before parallel builds, then records measured completion durations. Templates live in `references/agile-templates.md`. `data-init` records an Execution Adapter so Day 1, Day 2, and Governance read the host coding, parallel, and run paths from `env.md`. Broader data products compose those data playbooks with spec, build, verify, and ship.
 - 1.0 (2026-12-21): first version. Nine playbooks, two reference files and five stack references for engineering work from init through ship, including data engineering and the Day 1 data closed loop. Core standards require strict linter rules, minimal function-contract comments only, and no shortcuts. Multi-step tasks use `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`.
 
 ## Legend
@@ -98,4 +101,4 @@ When the owner says `/build` or "build end to end", use `playbooks/auto-end-to-e
 - **API:** application programming interface, the contract a program uses to talk to another program.
 - **CI:** continuous integration, automated checks that run when code changes.
 - **Maker-Checker:** a two-role control. The Maker creates or updates the work. The Checker is a different reviewer who verifies it.
-- **PRD:** Product Requirements Document. A Data PRD is the written specification of what the data product must deliver and why.
+- **PRD:** Product Requirements Document, the written specification of what the product or change must deliver and why. A Data PRD is the data-project form of that document.

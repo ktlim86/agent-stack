@@ -3,7 +3,7 @@
 Find the root cause. Do not guess, and do not apply a band-aid.
 
 ## Before you start
-Do not start this playbook until `init` has run for this workspace. If `env.md` or `README.md` is missing, run `playbooks/init.md` first. Read `references/core-standards.md`. Reproduce in the cloud sandbox unless the owner explicitly asked to use their local computer.
+Do not start this playbook until `init` has run for this workspace. If `env.md` or `README.md` is missing, run `playbooks/software-engineering/init.md` first. Read `references/core-standards.md`. Reproduce in the cloud sandbox unless the owner explicitly asked to use their local computer.
 
 ## When to use
 Something failed or behaved unexpectedly: a test failed, a build broke, a check disagreed with the specification, a deploy check failed, or a result looks wrong.

@@ -8,7 +8,7 @@ Read `references/core-standards.md`. Work in the cloud sandbox unless the owner 
 ## When to use
 - The owner says "init", "set up a workspace", or names a new project folder.
 - Any other playbook starts and the workspace is missing `env.md`, `README.md`, pinned runtimes or lockfiles, lint, type-check or test commands, a continuous integration (CI) workflow check, or secrets hygiene. Run init first, then go back to that playbook.
-- Data engineering workspaces use `playbooks/data-init.md` instead of this playbook. Keep this playbook for general software engineering.
+- Data engineering workspaces use `playbooks/data-engineering/data-init.md` instead of this playbook. Keep this playbook for general software engineering.
 
 ## Inputs
 - Where to start from: a GitHub repository URL, or an empty folder.
@@ -25,7 +25,7 @@ Read `references/core-standards.md`. Work in the cloud sandbox unless the owner 
    - **Created** date.
 3. **Write `README.md` if there isn't one.** It states what the owner expects from this workspace, in the owner's words. Include the goal, the stack in scope, any limits, and what "done" looks like.
 4. **Secrets hygiene.** If there is no `.gitignore`, add one that excludes environment files, keys and large generated files. Never write a key, password or token into any file. Record only the names of environment variables that hold secrets, never the values.
-5. **Run the recorded checks once.** Run the install, lint, formatter, static-analysis, type-check and test commands from `env.md` in the cloud sandbox. Confirm the strict linter rules are on. Report the real output. If a command fails, run `playbooks/debug.md` or report the failure. Do not mark init done on a failing check unless the owner asked only for setup notes. Do not turn a rule off to make the check pass.
+5. **Run the recorded checks once.** Run the install, lint, formatter, static-analysis, type-check and test commands from `env.md` in the cloud sandbox. Confirm the strict linter rules are on. Report the real output. If a command fails, run `playbooks/software-engineering/debug.md` or report the failure. Do not mark init done on a failing check unless the owner asked only for setup notes. Do not turn a rule off to make the check pass.
 6. **Point to the next step.** A new build goes to `spec`. A bug goes to `debug`.
 
 If setup needs code, it follows `references/core-standards.md` (Code standard).

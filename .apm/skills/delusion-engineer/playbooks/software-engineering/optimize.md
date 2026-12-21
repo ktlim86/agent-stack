@@ -3,7 +3,7 @@
 The 1000x speedup playbook. Lock correctness first. Find the true bottleneck. Change structure or algorithm. Measure before and after on identical inputs. Never trade safety, security, reliability or correctness for speed.
 
 ## Before you start
-Do not start this playbook until `verify` has passed on the current artifact, or the owner asked to optimize a known path and the current checks still pass. If checks fail, run `playbooks/debug.md` first. Read `references/core-standards.md`. Run profiles and benchmarks in the cloud sandbox unless the owner explicitly asked to use their local computer.
+Do not start this playbook until `verify` has passed on the current artifact, or the owner asked to optimize a known path and the current checks still pass. If checks fail, run `playbooks/software-engineering/debug.md` first. Read `references/core-standards.md`. Run profiles and benchmarks in the cloud sandbox unless the owner explicitly asked to use their local computer.
 
 ## When to use
 The owner says "make it faster", "hit the performance target", "1000x", or `verify` passed and the specification has latency or throughput targets, or a bottleneck is already known.
