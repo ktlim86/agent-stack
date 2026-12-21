@@ -10,7 +10,7 @@ description: >-
 
 # quant-mode
 
-Version: 1.5 (2026-12-20)
+Version: 1.6 (2026-12-21)
 
 One skill, eleven playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -74,3 +74,4 @@ When the owner says `/research` or "run it end to end", use `playbooks/auto-end-
 - 1.3 (2026-12-20): a fail now requires a cause analysis. `iterate` compares the trades or stocks that worked with the ones that failed, states what separates them with evidence, and takes the next hypothesis from that reason. `what-went-wrong` runs when a strategy test failed. `auto-end-to-end` no longer ends the run on a failed quick test; a drop waits until after the cause analysis. "No edge found" counts only when the report explains why the idea failed and what separates the cases that worked. Added `reflect-and-improve` (twelve playbooks), which runs at the end of each task, drafts rules from the owner's corrections, and opens a pull request for the owner to review. The skill map was added to playbook-index. No fixed pass numbers.
 - 1.4 (2026-12-20): moved `reflect-and-improve` out of quant-mode into its own skill, `reflect-and-improve`, which any agent can use. quant-mode still runs that skill at the end of each task. Eleven playbooks.
 - 1.5 (2026-12-20): core standards add a high bar. For all algo trading strategies, returns should be at least 1000x, without margin. The aim sets the direction of the search and is not a pass mark for one idea. Removed "do not keep repeating them" from the portfolio-wide goals line.
+- 1.6 (2026-12-21): core standards broaden "Never invent numbers" to cover explanations and provider/tool behaviour (verify against official documentation, code, or data, and label any unverified inference plainly), and add a default rule to use the cloud sandbox unless the owner explicitly asks to use their local computer.
