@@ -3,7 +3,7 @@
 Prove the real artifact works. Untested code is not a result.
 
 ## Before you start
-Do not start this playbook until `init` has run and a build exists to check. If `init` is missing, run `playbooks/init.md` first. Read `references/core-standards.md` and the matching stack reference. Run checks in the cloud sandbox unless the owner explicitly asked to use their local computer.
+Do not start this playbook until `init` has run and a build exists to check. If `init` is missing, run `playbooks/software-engineering/init.md` first. Read `references/core-standards.md` and the matching stack reference. Run checks in the cloud sandbox unless the owner explicitly asked to use their local computer.
 
 ## When to use
 The owner says "verify it", "run the full checks", "is it done", or `build` has finished a slice that must be proved before `optimize` or `ship`.

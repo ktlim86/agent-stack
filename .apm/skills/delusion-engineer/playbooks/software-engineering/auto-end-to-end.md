@@ -3,7 +3,7 @@
 Run one engineering build through the loop from start to finish, without coming back to the owner between steps. This playbook holds no method of its own. It runs the other playbooks in order. Each playbook's steps, verification gate and output format stay in that playbook.
 
 ## Before you start
-Do not start this playbook until `init` has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, continuous integration (CI) is checked, and secrets hygiene is in place. If any is missing, stop, say so in one line, and run `playbooks/init.md` first. Then read `env.md` and `README.md` and continue.
+Do not start this playbook until `init` has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, continuous integration (CI) is checked, and secrets hygiene is in place. If any is missing, stop, say so in one line, and run `playbooks/software-engineering/init.md` first. Then read `env.md` and `README.md` and continue.
 
 ## When to use
 The owner says `/build`, "build end to end", "run it end to end", or asks for an autonomous build of one slice or one project.
@@ -14,15 +14,15 @@ The owner says `/build`, "build end to end", "run it end to end", or asks for an
 
 ## Steps
 1. **Write the `step-by-step` plan before executing.** Show the big picture first: goal, definition of done, main parts, and limits. Then list the small numbered steps, each with one action, one observable check, and what it depends on. Use a task-based list by default. Show a feature map only when the user asks for one. Record the plan in the work ledger. The main parts are the playbooks this run will execute.
-2. **Init gate check.** Confirm the workspace gate from `playbooks/init.md`. If any part is missing, run `playbooks/init.md` first. If init cannot finish without the owner, stop as a hard blocker.
-3. **Spec.** Run `playbooks/spec.md`. Lock the architecture and design before code.
-4. **Build.** Run `playbooks/build.md` for one pull-request-sized vertical slice. If more slices remain inside the locked minimal viable product (MVP) scope, repeat `build` one slice at a time.
-5. **Verify.** Run `playbooks/verify.md` on the real artifact. If a check fails or behaviour is unexpected, run `playbooks/debug.md`, then `build` or `verify` again.
-6. **Optimize.** When performance targets or bottlenecks exist, run `playbooks/optimize.md`. Then run `verify` again. Skip optimize only when no target or bottleneck exists, and say so.
-7. **Ship.** Run `playbooks/ship.md`. Stop when the pull request is ready for owner review. Do not merge. Do not deploy to production.
+2. **Init gate check.** Confirm the workspace gate from `playbooks/software-engineering/init.md`. If any part is missing, run `playbooks/software-engineering/init.md` first. If init cannot finish without the owner, stop as a hard blocker.
+3. **Spec.** Run `playbooks/software-engineering/spec.md`. Lock the architecture and design before code.
+4. **Build.** Run `playbooks/software-engineering/build.md` for one pull-request-sized vertical slice. If more slices remain inside the locked minimal viable product (MVP) scope, repeat `build` one slice at a time.
+5. **Verify.** Run `playbooks/software-engineering/verify.md` on the real artifact. If a check fails or behaviour is unexpected, run `playbooks/software-engineering/debug.md`, then `build` or `verify` again.
+6. **Optimize.** When performance targets or bottlenecks exist, run `playbooks/software-engineering/optimize.md`. Then run `verify` again. Skip optimize only when no target or bottleneck exists, and say so.
+7. **Ship.** Run `playbooks/software-engineering/ship.md`. Stop when the pull request is ready for owner review. Do not merge. Do not deploy to production.
 8. **Stop and report once.** Send the owner one final report (see output). Then run the `reflect-and-improve` skill. Carry out the numbered steps in order. Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing.
 
-If something fails or behaves unexpectedly at any step, run `playbooks/debug.md` before going on.
+If something fails or behaves unexpectedly at any step, run `playbooks/software-engineering/debug.md` before going on.
 
 ## Rules for the whole run
 - Follow `references/core-standards.md` in full.
@@ -43,7 +43,7 @@ A failed check is not a stop condition. It goes to `debug`.
 
 ## Skills used
 - `references/core-standards.md`
-- The playbooks it runs: `playbooks/init.md`, `playbooks/spec.md`, `playbooks/build.md`, `playbooks/verify.md`, `playbooks/optimize.md`, `playbooks/debug.md`, `playbooks/ship.md`
+- The playbooks it runs: `playbooks/software-engineering/init.md`, `playbooks/software-engineering/spec.md`, `playbooks/software-engineering/build.md`, `playbooks/software-engineering/verify.md`, `playbooks/software-engineering/optimize.md`, `playbooks/software-engineering/debug.md`, `playbooks/software-engineering/ship.md`
 - The `reflect-and-improve` skill, after the final report
 - `step-by-step`
 - The skills those playbooks list, including `work-ledger`, `delegate-coding-cursor` and `write-clean-codes` for any code, `deep-review`, `git`, and the matching stack skills

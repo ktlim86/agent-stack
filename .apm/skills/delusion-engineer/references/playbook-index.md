@@ -1,19 +1,27 @@
 # Playbook index
 
+Playbooks live in three folders:
+
+- `playbooks/software-engineering/`: init, spec, build, verify, optimize, debug, ship, and auto end to end.
+- `playbooks/data-engineering/`: data init, Day 1, and Day 2.
+- `playbooks/data-governance/`: the Maker-Checker gate and governance audit.
+
+A multi-part build writes `prd_XXXX.md`, `story_YYYY.md`, and `feature-map.yaml` from `references/agile-templates.md`.
+
 | # | Playbook | Use it when | It ends in |
 |---|---|---|---|
-| 0 | `playbooks/init.md` | A new workspace is needed, or the workspace is missing `env.md`, `README.md`, pinned runtimes, check commands, a continuous integration (CI) workflow, or secrets hygiene. | A workspace whose language, versions, lockfiles, lint, type-check and test commands, CI workflow and secrets rules are recorded, with no secret written into a file. |
-| 1 | `playbooks/spec.md` | The problem is known and code has not started, or the design is not locked. | A locked architecture and design specification: problem, minimal viable scope, data model, application programming interface (API) contracts, failure modes, security boundaries, and measurable latency, throughput and reliability targets. |
-| 2 | `playbooks/build.md` | A locked specification is ready for one pull-request-sized slice. | One vertical slice, written through `delegate-coding-cursor`, with tests passing on that slice. |
-| 3 | `playbooks/verify.md` | A slice or a release candidate needs full proof on the real artifact. | Passing unit, integration and end-to-end checks, a planted-bug check on critical invariants, failure-mode checks, a security check, and a `deep-review` verdict. |
-| 4 | `playbooks/optimize.md` | Performance targets exist, a bottleneck is known, or the owner asks for a speedup. | A locked correctness harness, a profile of the true bottleneck, a structural or algorithmic change, before-and-after measurements on identical inputs, and a log of remaining bottlenecks. |
-| 5 | `playbooks/debug.md` | Something failed or behaved unexpectedly. | A reproduced failure, a root cause with evidence, a failing regression test, a fix, and a blast-radius check. |
-| 6 | `playbooks/ship.md` | The verified work is ready for a pull request, staging check, or release. | A release-readiness checklist, staging or preview verification, observability, a tested rollback plan, pull-request hygiene, and an owner approval gate before any production deploy. |
-| 7 | `playbooks/auto-end-to-end.md` | The owner wants one build run through the whole loop (`/build`, "build end to end"). | One report to the owner: the pull request is ready for review, or a hard blocker. Production is not deployed. |
-| 8 | `playbooks/data-day1.md` | The owner wants a Day 1 data build: "day 1 data", "build a data pipeline", "data contract", or "ingest dataset". | A profiled dataset, a machine-readable data contract, a Data Product Requirements Document, story cards with story points, a Feature Map and Dependency Graph with wave totals and a critical path, parallel builds in wave order using the Execution Adapter path from `env.md`, measured completion durations, a tested pipeline scaled 1% → 10% → 100%, reconciliation and quality metrics, a Maker-Checker governance gate (the Maker creates or updates the work, and a different Checker verifies it), a configurable callable script, and a `certified` / `production-ready` tag only after every gate passes. |
-| 9 | `playbooks/data-day2.md` | The owner wants to operate a live data pipeline: "day 2 data", "operate data pipeline", "dead letter queue", "schema drift", or "contract evolution". | Service Level Agreement (SLA) monitoring and breach alerts without an automatic certification downgrade, dead-letter queue triage and idempotent replay, schema-drift repair on a branch, contract evolution, performance and cost drift handling, and a scheduled governance audit. |
-| 10 | `playbooks/data-governance.md` | The owner wants a governance check: "data governance", "maker checker", "audit data tags", or "governance dashboard". Day 1 calls it before certification. Day 2 calls it on a schedule. | An independent Maker-Checker result, a completeness audit of mandatory tags and contract settings, a governance dashboard of compliant versus flagged assets, and escalations logged in `work-ledger`. |
-| 11 | `playbooks/data-init.md` | A data engineering workspace is needed, or `env.md` is missing the data platform, profiling, quality, contract, governance, dead-letter queue, or Execution Adapter settings: "data init", "set up a data workspace", or "data engineering workspace". | Gate 1 records the workspace, department stack, and Execution Adapter, and proves the tools are reachable. Gate 2 profiles the real source dataset. Both gates must pass before Day 1 development starts. |
+| 0 | `playbooks/software-engineering/init.md` | A new workspace is needed, or the workspace is missing `env.md`, `README.md`, pinned runtimes, check commands, a continuous integration (CI) workflow, or secrets hygiene. | A workspace whose language, versions, lockfiles, lint, type-check and test commands, CI workflow and secrets rules are recorded, with no secret written into a file. |
+| 1 | `playbooks/software-engineering/spec.md` | The problem is known and code has not started, or the design is not locked. | A locked architecture and design specification: problem, minimal viable scope, data model, application programming interface (API) contracts, failure modes, security boundaries, and measurable latency, throughput and reliability targets. |
+| 2 | `playbooks/software-engineering/build.md` | A locked specification is ready for one pull-request-sized slice. | One vertical slice, written through `delegate-coding-cursor`, with tests passing on that slice. |
+| 3 | `playbooks/software-engineering/verify.md` | A slice or a release candidate needs full proof on the real artifact. | Passing unit, integration and end-to-end checks, a planted-bug check on critical invariants, failure-mode checks, a security check, and a `deep-review` verdict. |
+| 4 | `playbooks/software-engineering/optimize.md` | Performance targets exist, a bottleneck is known, or the owner asks for a speedup. | A locked correctness harness, a profile of the true bottleneck, a structural or algorithmic change, before-and-after measurements on identical inputs, and a log of remaining bottlenecks. |
+| 5 | `playbooks/software-engineering/debug.md` | Something failed or behaved unexpectedly. | A reproduced failure, a root cause with evidence, a failing regression test, a fix, and a blast-radius check. |
+| 6 | `playbooks/software-engineering/ship.md` | The verified work is ready for a pull request, staging check, or release. | A release-readiness checklist, staging or preview verification, observability, a tested rollback plan, pull-request hygiene, and an owner approval gate before any production deploy. |
+| 7 | `playbooks/software-engineering/auto-end-to-end.md` | The owner wants one build run through the whole loop (`/build`, "build end to end"). | One report to the owner: the pull request is ready for review, or a hard blocker. Production is not deployed. |
+| 8 | `playbooks/data-engineering/data-day1.md` | The owner wants a Day 1 data build: "day 1 data", "build a data pipeline", "data contract", or "ingest dataset". | A profiled dataset, a machine-readable data contract, a Data Product Requirements Document, story cards with story points, a Feature Map and Dependency Graph with wave totals and a critical path, parallel builds in wave order using the Execution Adapter path from `env.md`, measured completion durations, a tested pipeline scaled 1% → 10% → 100%, reconciliation and quality metrics, a Maker-Checker governance gate (the Maker creates or updates the work, and a different Checker verifies it), a configurable callable script, and a `certified` / `production-ready` tag only after every gate passes. |
+| 9 | `playbooks/data-engineering/data-day2.md` | The owner wants to operate a live data pipeline: "day 2 data", "operate data pipeline", "dead letter queue", "schema drift", or "contract evolution". | Service Level Agreement (SLA) monitoring and breach alerts without an automatic certification downgrade, dead-letter queue triage and idempotent replay, schema-drift repair on a branch, contract evolution, performance and cost drift handling, and a scheduled governance audit. |
+| 10 | `playbooks/data-governance/data-governance.md` | The owner wants a governance check: "data governance", "maker checker", "audit data tags", or "governance dashboard". Day 1 calls it before certification. Day 2 calls it on a schedule. | An independent Maker-Checker result, a completeness audit of mandatory tags and contract settings, a governance dashboard of compliant versus flagged assets, and escalations logged in `work-ledger`. |
+| 11 | `playbooks/data-engineering/data-init.md` | A data engineering workspace is needed, or `env.md` is missing the data platform, profiling, quality, contract, governance, dead-letter queue, or Execution Adapter settings: "data init", "set up a data workspace", or "data engineering workspace". | Gate 1 records the workspace, department stack, and Execution Adapter, and proves the tools are reachable. Gate 2 profiles the real source dataset. Both gates must pass before Day 1 development starts. |
 
 | Stack reference | Use it when | It wires in |
 |---|---|---|
@@ -65,8 +73,8 @@ flowchart TD
 | Playbook | Depends on these playbooks | Uses these skills |
 |---|---|---|
 | 0 `init` | None. It runs first. | `work-ledger`, `git`, and `delegate-coding-cursor` and `write-clean-codes` only if setup needs code |
-| 1 `spec` | `init` | `work-ledger`, `step-by-step`, `mvp-prd-writer`, `ui-prototyper`, `coding-handoff-packager`, `simple-english`, `deep-review` |
-| 2 `build` | `init` and `spec` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `git`, and the matching stack skills |
+| 1 `spec` | `init` | `work-ledger`, `step-by-step`, `mvp-prd-writer`, `ui-prototyper`, `coding-handoff-packager`, `simple-english`, `deep-review`, and `references/agile-templates.md` when the build has more than one part |
+| 2 `build` | `init` and `spec` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `git`, `references/agile-templates.md` when the build has more than one part, and the matching stack skills |
 | 3 `verify` | `build` | `work-ledger`, `step-by-step`, `write-clean-codes`, `owasp`, `cloud-security`, `deep-review`, and the matching stack skills |
 | 4 `optimize` | `verify` | `work-ledger`, `step-by-step`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `deep-review` |
 | 5 `debug` | `init` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `deep-review` |
@@ -79,7 +87,7 @@ flowchart TD
 
 At the end of each task, every playbook is followed by the `reflect-and-improve` skill.
 
-Every playbook also follows `references/core-standards.md`.
+Every playbook also follows `references/core-standards.md`. Spec, build, and Day 1 data also follow `references/agile-templates.md` when they write a Product Requirements Document, story cards, and a Feature Map.
 
 ## Legend
 

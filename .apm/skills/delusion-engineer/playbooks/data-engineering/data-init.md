@@ -1,6 +1,6 @@
 # Playbook: data init
 
-Set up or confirm a data engineering workspace, then prove it can read the real source data. Write or update `env.md` and `README.md` without overwriting existing files, so `playbooks/data-day1.md`, `playbooks/data-day2.md`, and `playbooks/data-governance.md` know this department's exact stack and do not guess. Keep `playbooks/init.md` for general software engineering workspaces.
+Set up or confirm a data engineering workspace, then prove it can read the real source data. Write or update `env.md` and `README.md` without overwriting existing files, so `playbooks/data-engineering/data-day1.md`, `playbooks/data-engineering/data-day2.md`, and `playbooks/data-governance/data-governance.md` know this department's exact stack and do not guess. Keep `playbooks/software-engineering/init.md` for general software engineering workspaces.
 
 Data init has two sequential gates. Both must pass before any Day 1 development starts. If Gate 1 (pre-environment check) or Gate 2 (pre-flight data profiling check) fails, stop and fix the blocker. Do not start Day 1 pipeline development, and do not start parallel worktrees, until both gates pass.
 
@@ -9,8 +9,8 @@ Read `references/core-standards.md` and `references/stacks/data.md`. Work in the
 
 ## When to use
 - The owner says "data init", "set up a data workspace", or "data engineering workspace".
-- `playbooks/data-day1.md`, `playbooks/data-day2.md`, or `playbooks/data-governance.md` starts and `env.md` is missing the data pipeline platform, profiling tool, quality and testing tools, contract format, governance catalog, or dead-letter queue settings. Run data init first, then go back to that playbook.
-- `playbooks/data-day1.md` starts and Gate 1 or Gate 2 has not passed.
+- `playbooks/data-engineering/data-day1.md`, `playbooks/data-engineering/data-day2.md`, or `playbooks/data-governance/data-governance.md` starts and `env.md` is missing the data pipeline platform, profiling tool, quality and testing tools, contract format, governance catalog, or dead-letter queue settings. Run data init first, then go back to that playbook.
+- `playbooks/data-engineering/data-day1.md` starts and Gate 1 or Gate 2 has not passed.
 
 ## Inputs
 - Where to start from: a GitHub repository URL, or an empty folder.
@@ -22,7 +22,7 @@ Read `references/core-standards.md` and `references/stacks/data.md`. Work in the
 1. **Write the `step-by-step` plan before executing.** Show the big picture first: goal, definition of done, main parts, and limits. The main parts are Gate 1, then Gate 2. Then list the small numbered steps, each with one action, one observable check, and what it depends on. Record the plan in the work ledger.
 
 ### Gate 1 — Pre-environment check
-2. **Check the workspace gate.** Confirm the repository or folder exists. Do not rename, move, overwrite, or delete anything that already exists. Report what was already there. If `playbooks/init.md` has not recorded the baseline workspace settings, record those settings here as well.
+2. **Check the workspace gate.** Confirm the repository or folder exists. Do not rename, move, overwrite, or delete anything that already exists. Report what was already there. If `playbooks/software-engineering/init.md` has not recorded the baseline workspace settings, record those settings here as well.
 3. **Write `env.md` if there isn't one.** If it exists, read it and only fill gaps. Record the baseline workspace settings:
    - **Language and exact runtime versions**, taken from the repository's settings files or by running the interpreter. Do not guess them.
    - **Pinned lockfiles**, such as a lockfile path and the command that installs from it.
@@ -55,7 +55,7 @@ Read `references/core-standards.md` and `references/stacks/data.md`. Work in the
    - Data classification sensitivity is checked, so restricted or confidential data is never dumped to plain logs and masked fixtures are planned.
    - The profiling tool produces a valid baseline output without errors.
 9. **Stop if Gate 2 fails.** If the source is unreadable, schema or row count or freshness cannot be observed, classification is unknown, restricted rows appear in plain logs, or the profiling tool errors, Gate 2 fails. Stop and fix the blocker. Do not start Day 1 pipeline development until both gates pass.
-10. **Point to the next step only after both gates pass.** A first trusted load goes to `playbooks/data-day1.md`. Live pipeline operations go to `playbooks/data-day2.md`. A tag or contract audit goes to `playbooks/data-governance.md`.
+10. **Point to the next step only after both gates pass.** A first trusted load goes to `playbooks/data-engineering/data-day1.md`. Live pipeline operations go to `playbooks/data-engineering/data-day2.md`. A tag or contract audit goes to `playbooks/data-governance/data-governance.md`.
 
 If setup needs code, it follows `references/core-standards.md` (Code standard).
 
@@ -75,10 +75,10 @@ If setup needs code, it follows `references/core-standards.md` (Code standard).
 - Gate 2 ran only after Gate 1 passed. The recorded profiling tool ran against the real source dataset.
 - Gate 2 confirmed the source is readable with configured access, schema and basic row count and freshness are observable, classification sensitivity was checked, restricted or confidential rows were not dumped to plain logs, masked fixtures are planned, and the profiling tool produced a valid baseline output without errors. Every figure has a source, a date, and the command that produced it.
 - If Gate 1 or Gate 2 failed, the report says so, names the blocker, and Day 1 development did not start.
-- Both gates passed before the report points to `playbooks/data-day1.md` for a first trusted load.
+- Both gates passed before the report points to `playbooks/data-engineering/data-day1.md` for a first trusted load.
 
 ## Output
-A data setup note: Gate 1 results, Gate 2 results, the workspace path, baseline settings, department stack, Execution Adapter, configuration file path, smoke-check and profiling commands with their real results, any missing tools, any blocker, any assumptions, and the next playbook (`playbooks/data-day1.md` for a first trusted load, only after both gates pass).
+A data setup note: Gate 1 results, Gate 2 results, the workspace path, baseline settings, department stack, Execution Adapter, configuration file path, smoke-check and profiling commands with their real results, any missing tools, any blocker, any assumptions, and the next playbook (`playbooks/data-engineering/data-day1.md` for a first trusted load, only after both gates pass).
 
 ## Legend
 
