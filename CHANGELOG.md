@@ -1,5 +1,19 @@
 # Change log
 
+## v1.6.5 (2026-12-21)
+
+- The package version in `apm.yml` is 1.6.5. Plugin manifests use 1.6.5 as well.
+- `delusion-engineer` 1.5: add starter templates to `references/engineering-guardrails.md` for a fast pre-commit seatbelt, shared Cursor and Visual Studio Code settings, and GitHub Actions Continuous Integration with branch protection and `CODEOWNERS`.
+- `auto-pr-merge` 1.1: require real Continuous Integration check categories, block auto-merge on high-risk paths, enforce Maker-Checker separation, and respect a pull request size cap.
+- Add multi-agent plugin manifests that point at `.apm/skills/`. The existing Cursor marketplace files stay in place.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.5 |
+| auto-pr-merge | 1.1 |
+
+Earlier skills keep the versions from v1.6.4. Agents are unchanged.
+
 ## v1.6.4 (2026-12-21)
 
 - The package version in `apm.yml` is 1.6.4.

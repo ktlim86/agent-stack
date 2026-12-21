@@ -4,13 +4,15 @@
     "name": "ktlim86"
   },
   "metadata": {
-    "description": "Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode and GitHub Copilot."
+    "description": "Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode, GitHub Copilot, ChatGPT Codex, Gemini, Antigravity and Grok Bot.",
+    "version": "1.6.5"
   },
   "plugins": [
     {
       "name": "agent-stack",
       "source": "./",
-      "description": "Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode and GitHub Copilot.",
+      "version": "1.6.5",
+      "description": "Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode, GitHub Copilot, ChatGPT Codex, Gemini, Antigravity and Grok Bot.",
       "skills": "./.apm/skills/",
       "agents": "./.apm/agents/",
       "rules": "./.apm/instructions/"

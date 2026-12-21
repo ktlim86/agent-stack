@@ -11,7 +11,7 @@ description: >-
 
 # delusion-engineer
 
-Version: 1.4 (2026-12-21)
+Version: 1.5 (2026-12-21)
 
 One skill, twelve playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -86,7 +86,7 @@ When the owner says `/build` or "build end to end", use `playbooks/software-engi
 ## References
 
 - `references/core-standards.md`: the rules every playbook follows.
-- `references/engineering-guardrails.md`: mechanical linter, static-analysis, suppression, and test-structure gates, plus the copy-pasteable continuous integration guardrail script.
+- `references/engineering-guardrails.md`: mechanical linter, static-analysis, suppression, and test-structure gates, the copy-pasteable continuous integration guardrail script, and starter templates for fast pre-commit, shared editor settings, and GitHub Continuous Integration with branch protection and `CODEOWNERS`.
 - `references/playbook-index.md`: one line per playbook and stack reference, plus the skill map of playbook dependencies and the skills each playbook uses.
 - `references/agile-templates.md`: Product Requirements Document, story card, and Feature Map templates for any `delusion-engineer` project, using `prd_XXXX.md` and `story_YYYY.md` running numbers. Data projects fill the optional data fields.
 - `references/data-policy-templates.md`: blank templates and example data for Policy as Code rules, time-bound waivers, and the policy runner JavaScript Object Notation (JSON) output contract.
@@ -94,6 +94,7 @@ When the owner says `/build` or "build end to end", use `playbooks/software-engi
 
 ## Change log
 
+- 1.5 (2026-12-21): add three starter templates to `references/engineering-guardrails.md`. Starter 1 is a fast `.pre-commit-config.yaml` that stays a local seatbelt. Starter 2 is shared Cursor and Visual Studio Code settings so linting, type checking, and format-on-save work on open, with a short note on Cursor Hooks. Starter 3 is the authoritative GitHub Actions Continuous Integration workflow, branch protection, and `CODEOWNERS` rules so a coding agent cannot weaken its own checks or auto-merge a high-risk path.
 - 1.4 (2026-12-21): add `references/engineering-guardrails.md`. Init and data-init now record the host-agnostic Execution Adapter and wire strict linter rules, complexity and length caps, and the mechanical guardrail script into pre-commit and continuous integration. Build uses that adapter, defaults to `delegate-coding-cursor` in Cursor or Grok Bot, and requires Test-Driven Development in the mirrored test file. Verify fails on unwaived suppressions, orphaned or generic test files, or a unit test that does not import its production module. Data pipelines and callable scripts inherit the same gates.
 - 1.3 (2026-12-21): add Policy as Code to data governance. Rules and time-bound waivers live in Git. Bootstrap mode builds the policy runner when `env.md` has none. Operate mode runs that same runner at continuous integration, the Day 1 Maker-Checker gate, and the Day 2 catalog audit. A thin user interface authors rules into Git. Templates live in `references/data-policy-templates.md`. `data-init` Gate 1 records the policy runner command, or marks it not yet built.
 - 1.2 (2026-12-21): generalize the Agile templates as `references/agile-templates.md` so any web, mobile, backend, infrastructure, or data project can write `prd_XXXX.md`, `story_YYYY.md`, and `feature-map.yaml`. Data-only fields stay in an optional block. Spec and build use those templates when they decompose a multi-part build for parallel execution and duration tracking. Playbooks now live in `playbooks/software-engineering/`, `playbooks/data-engineering/`, and `playbooks/data-governance/`.
