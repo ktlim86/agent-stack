@@ -77,7 +77,7 @@ When the owner says `/build` or "build end to end", use `playbooks/auto-end-to-e
 
 ## Change log
 
-- 1.0 (2026-12-21): first version. Eight playbooks, two reference files and four stack references for engineering work from init through ship.
+- 1.0 (2026-12-21): first version. Eight playbooks, two reference files and four stack references for engineering work from init through ship. Core standards require strict linter rules and minimal function-contract comments only.
 
 ## Legend
 

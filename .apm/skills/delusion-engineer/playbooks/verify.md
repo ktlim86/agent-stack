@@ -14,13 +14,14 @@ The owner says "verify it", "run the full checks", "is it done", or `build` has 
 - The matching stack reference.
 
 ## Steps
-1. **Run the full check set on the real artifact.** Unit tests, integration tests, and end-to-end checks of the user or caller path. Record each command, its date, and its real output.
-2. **Planted-bug check.** For critical logic or invariants (money, authentication, state transitions, data integrity), introduce a deliberate bug, confirm the covering test fails, then restore the code and confirm the test passes again. Re-run this check whenever covered code changes.
-3. **Failure-mode and resilience testing.** Exercise crashes, retries, bad input, and concurrency. Record what happened. A check that was not run is listed as not run, with the reason.
-4. **Security check.** Run `owasp` on the code path. Run `cloud-security` when cloud accounts, networks, secrets or deploy are in scope.
-5. **Stack checks.** Follow the matching stack reference for browser flows, device flows, API contracts, or infrastructure plans.
-6. **Run `deep-review`** on the evidence. Fix what you can through `debug` or `build`. List what you could not fix.
-7. **Do not report done** if any required check failed or was skipped without the owner's say-so.
+1. **Run the full check set on the real artifact.** Strict linter, formatter and static-analysis checks, unit tests, integration tests, and end-to-end checks of the user or caller path. Enforce the strict rules enabled in `init`. Never disable or suppress a linter rule as a shortcut. Record each command, its date, and its real output.
+2. **Comment check.** Confirm comments are limited to a brief note on a function's purpose and contract. Fail the check if the change adds extra inline comments, `TODO`s, hack explanations, or change-history notes.
+3. **Planted-bug check.** For critical logic or invariants (money, authentication, state transitions, data integrity), introduce a deliberate bug, confirm the covering test fails, then restore the code and confirm the test passes again. Re-run this check whenever covered code changes.
+4. **Failure-mode and resilience testing.** Exercise crashes, retries, bad input, and concurrency. Record what happened. A check that was not run is listed as not run, with the reason.
+5. **Security check.** Run `owasp` on the code path. Run `cloud-security` when cloud accounts, networks, secrets or deploy are in scope.
+6. **Stack checks.** Follow the matching stack reference for browser flows, device flows, API contracts, or infrastructure plans.
+7. **Run `deep-review`** on the evidence. Fix what you can through `debug` or `build`. List what you could not fix.
+8. **Do not report done** if any required check failed or was skipped without the owner's say-so.
 
 ## Skills used
 - `delusion-engineer` references: `core-standards.md` and the matching stack file
@@ -32,6 +33,8 @@ The owner says "verify it", "run the full checks", "is it done", or `build` has 
 - The stack skills named in the matching stack reference
 
 ## Verification gate
+- Strict linter, formatter and static-analysis checks passed. No linter rule was disabled or suppressed.
+- Comments are limited to a brief note on each function's purpose and contract. No extra inline comments, `TODO`s, hack notes, or change-history comments remain.
 - Unit, integration and end-to-end checks passed on the real artifact, with commands and output recorded.
 - Each critical invariant has a planted-bug check that failed when the bug was present and passed after restore.
 - Failure-mode checks for crashes, retries, bad input and concurrency were run, or listed as not run with a reason.

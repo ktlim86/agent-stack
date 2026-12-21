@@ -15,10 +15,10 @@ The owner says "build this", "implement the slice", "write the code", or `spec` 
 
 ## Steps
 1. **Name the slice.** One user-visible or caller-visible path, small enough for one pull request. Write what "done" means for this slice, taken from the specification.
-2. **Hand the code to a Cursor coding agent.** Follow `delegate-coding-cursor`, `hand-off` and `hand-back`, with the same task ID. The brief includes the specification slice, the Code standard, the matching stack reference, and the tests that must pass. Do not write the production code yourself in chat.
-3. **Hold the code to `write-clean-codes`.** Clean modular SOLID (single responsibility, open for extension, substitutable parts, small interfaces, depend on abstractions) and DRY (don't repeat yourself) architecture, comments that explain why, static linting, unit tests and end-to-end tests. Use `code-refactor` if the slice would copy existing logic.
+2. **Hand the code to a Cursor coding agent.** Follow `delegate-coding-cursor`, `hand-off` and `hand-back`, with the same task ID. The brief includes the specification slice, the Code standard, the matching stack reference, the strict linter rules, the minimal-comment rule, and the tests that must pass. Do not write the production code yourself in chat.
+3. **Hold the code to `write-clean-codes` and the Code standard.** Clean modular SOLID (single responsibility, open for extension, substitutable parts, small interfaces, depend on abstractions) and DRY (don't repeat yourself) architecture, static linting, unit tests and end-to-end tests. Use `code-refactor` if the slice would copy existing logic. Comments stay minimal: a brief note on a function's purpose and contract only. No extra inline comments, `TODO`s, hack explanations, or change-history notes. If `write-clean-codes` asks for extra comments, `references/core-standards.md` wins.
 4. **Follow the stack reference.** Load `references/stacks/web.md`, `mobile.md`, `backend.md` or `infra.md` as the work requires. Do not copy those skills' content into the brief; name them.
-5. **Run the checks.** Lint, type-check, unit tests, integration tests, and an end-to-end check of the slice on the real artifact. If a check fails, run `playbooks/debug.md`.
+5. **Run the checks.** Lint, formatter, static analysis, type-check, unit tests, integration tests, and an end-to-end check of the slice on the real artifact. Enforce the strict linter rules from `init`. Never disable or suppress a linter rule as a shortcut. If a check fails, run `playbooks/debug.md`.
 6. **Open or update the pull request** through `git`. Do not merge. Do not deploy to production.
 
 ## Skills used
@@ -33,7 +33,9 @@ The owner says "build this", "implement the slice", "write the code", or `spec` 
 
 ## Verification gate
 - The slice matches the locked specification. Any difference is a new specification version or a listed gap.
-- Code was written through `delegate-coding-cursor` and reviewed against `write-clean-codes`.
+- Code was written through `delegate-coding-cursor` and reviewed against `write-clean-codes` and the Code standard.
+- Strict linter, formatter and static-analysis rules passed. No linter rule was disabled or suppressed.
+- Comments are limited to a brief note on each function's purpose and contract. No `TODO`s, hack notes, or change-history comments remain.
 - Lint, type-check, unit, integration and end-to-end checks passed, with the commands and output recorded.
 - The work is on a feature branch. Nothing was pushed to `main`. No production deploy happened.
 - No secret appears in the diff, logs or ledger.
