@@ -1,0 +1,51 @@
+# Playbook: verify
+
+Prove the real artifact works. Untested code is not a result.
+
+## Before you start
+Do not start this playbook until `init` has run and a build exists to check. If `init` is missing, run `playbooks/init.md` first. Read `references/core-standards.md` and the matching stack reference. Run checks in the cloud sandbox unless the owner explicitly asked to use their local computer.
+
+## When to use
+The owner says "verify it", "run the full checks", "is it done", or `build` has finished a slice that must be proved before `optimize` or `ship`.
+
+## Inputs
+- The locked specification and the built artifact.
+- `env.md` check commands.
+- The matching stack reference.
+
+## Steps
+1. **Run the full check set on the real artifact.** Strict linter, formatter and static-analysis checks, unit tests, integration tests, and end-to-end checks of the user or caller path. Enforce the strict rules enabled in `init`. Never disable or suppress a linter rule as a shortcut. Record each command, its date, and its real output.
+2. **Comment check.** Confirm comments are limited to a brief note on a function's purpose and contract. Fail the check if the change adds extra inline comments, `TODO`s, hack explanations, or change-history notes.
+3. **Planted-bug check.** For critical logic or invariants (money, authentication, state transitions, data integrity), introduce a deliberate bug, confirm the covering test fails, then restore the code and confirm the test passes again. Re-run this check whenever covered code changes.
+4. **Failure-mode and resilience testing.** Exercise crashes, retries, bad input, and concurrency. Record what happened. A check that was not run is listed as not run, with the reason.
+5. **Security check.** Run `owasp` on the code path. Run `cloud-security` when cloud accounts, networks, secrets or deploy are in scope.
+6. **Stack checks.** Follow the matching stack reference for browser flows, device flows, API contracts, data pipelines, or infrastructure plans.
+7. **Run `deep-review`** on the evidence. Fix what you can through `debug` or `build`. List what you could not fix.
+8. **Do not report done** if any required check failed or was skipped without the owner's say-so.
+
+## Skills used
+- `delusion-engineer` references: `core-standards.md` and the matching stack file
+- `work-ledger`
+- `step-by-step`
+- `write-clean-codes`
+- `owasp`
+- `cloud-security`, when cloud or deploy is in scope
+- `deep-review`
+- The stack skills named in the matching stack reference
+
+## Verification gate
+- Strict linter, formatter and static-analysis checks passed. No linter rule was disabled or suppressed.
+- Comments are limited to a brief note on each function's purpose and contract. No extra inline comments, `TODO`s, hack notes, or change-history comments remain.
+- Unit, integration and end-to-end checks passed on the real artifact, with commands and output recorded.
+- Each critical invariant has a planted-bug check that failed when the bug was present and passed after restore.
+- Failure-mode checks for crashes, retries, bad input and concurrency were run, or listed as not run with a reason.
+- `owasp` ran. `cloud-security` ran when cloud or deploy was in scope.
+- `deep-review` produced a verdict.
+- No invented number appears. Every figure has a source, a date, and the command that produced it.
+
+## Output
+A verification report: the artifact and commit, each check and its result, planted-bug results, failure-mode results, security findings, the `deep-review` verdict, open issues, and the next playbook (`optimize` if targets or bottlenecks exist, otherwise `ship`, or `debug` if a check failed).
+
+## Legend
+
+- **OWASP:** a published list of common web security failures, used here through the `owasp` skill.
