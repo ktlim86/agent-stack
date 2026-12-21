@@ -8,6 +8,7 @@ Read `references/core-standards.md`. Work in the cloud sandbox unless the owner 
 ## When to use
 - The owner says "init", "set up a workspace", or names a new project folder.
 - Any other playbook starts and the workspace is missing `env.md`, `README.md`, pinned runtimes or lockfiles, lint, type-check or test commands, a continuous integration (CI) workflow check, or secrets hygiene. Run init first, then go back to that playbook.
+- Data engineering workspaces use `playbooks/data-init.md` instead of this playbook. Keep this playbook for general software engineering.
 
 ## Inputs
 - Where to start from: a GitHub repository URL, or an empty folder.

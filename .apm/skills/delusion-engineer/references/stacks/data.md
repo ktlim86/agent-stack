@@ -8,10 +8,11 @@ Load this file when the work is a data pipeline, warehouse, lake, extract-transf
 - `owasp` when the pipeline reads or writes untrusted input, credentials, or personal details.
 - `cloud-security` when the data store, warehouse, or job runs in a cloud account.
 
-This repository has no separate data-engineering skill. Follow the project's own warehouse, orchestrator, and query tools from `env.md`. Do not invent a tool the project does not use.
+This repository has no separate data-engineering skill. Follow the project's own warehouse, orchestrator, and query tools from `env.md`. Do not invent a tool the project does not use. Record that stack with `playbooks/data-init.md` before Day 1, Day 2, or Governance work starts.
 
 ## Playbooks this stack uses
 
+- `playbooks/data-init.md` to set up or confirm a data engineering workspace. It has two sequential gates. Gate 1 records the workspace and department stack, then runs tool and connectivity smoke checks. Gate 2 runs a pre-flight profiling check against the real source dataset. Both gates must pass before Day 1 development or parallel worktrees start. Keep `playbooks/init.md` for general software engineering.
 - `playbooks/data-day1.md` for a first trusted load of a dataset, a new data pipeline, a data contract, or an ingest request. That playbook is the closed loop: profile the real dataset, write a machine-readable data contract, write a Feature Map and Dependency Graph, fan independent features out to an agent swarm in Git worktrees (isolated working directories on separate branches from the same repository), build a Test-Driven Development slice, scale 1% → 10% → 100%, reconcile, run the Maker-Checker gate (the Maker creates or updates the work, and a different Checker verifies it) in `playbooks/data-governance.md`, then certify.
 - `playbooks/data-day2.md` to operate, heal, harden, and evolve a live data pipeline: Service Level Agreement (SLA) monitoring, dead-letter queue triage and replay, schema-drift repair, contract evolution, performance and cost drift, and the scheduled governance audit.
 - `playbooks/data-governance.md` as the independent Maker-Checker gate before certification or a contract change ships, as the scheduled compliance audit, and as a standalone governance run.
