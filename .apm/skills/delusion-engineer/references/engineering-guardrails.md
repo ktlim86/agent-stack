@@ -233,7 +233,7 @@ The copy-pasteable script in section 4 fails on banned waits and on numbered or 
 
 ### Refactoring gates
 
-A refactoring pull request follows `playbooks/software-engineering/refactor.md`. Continuous integration must fail when:
+A refactoring pull request follows `playbooks/shared/refactor.md`. Continuous integration must fail when:
 
 - A test assertion is deleted, a test is weakened or skipped, or a new linter or type suppression is added.
 - Measured cyclomatic complexity, duplication, or function or file length is higher after the change than before it.
