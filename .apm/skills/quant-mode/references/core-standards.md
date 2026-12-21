@@ -6,10 +6,11 @@ Every playbook follows these. If a playbook seems to conflict with this file, th
 
 - **Market data only.** Never use any broker's portfolio or trading access.
 - **Never trade and never change live systems.** Only the owner approves deployment. Bots check readiness and nothing more.
-- **Never invent numbers.** Every figure has its source, its date and the code that made it. If you cannot source a number, say so.
+- **Never invent numbers or explanations.** Every figure has its source, its date and the code that made it. Every claim about how a data provider, tool, or market mechanism works must be verified against official documentation, code, or data. If you cannot verify a number or explanation, say so. If you infer a cause from a pattern, label it plainly as **Inference (not verified in source)** and state what you observed.
 - **No margin or borrowed money.** Leveraged exchange-traded funds are allowed.
 - **Benchmark is SPY.** Compare results with SPY over the same dates. Prefer ideas that trade many tickers over ideas that trade one.
 - **Never put secrets, passwords or personal details** in files, code, reports or the ledger.
+- **Use the cloud sandbox by default.** Run work, scripts, downloads, and tests in the cloud sandbox as much as possible. Use the owner's local computer only when the owner explicitly asks for it.
 - **Use role names**, not people's names: Quant Data Scientist, Quant Researcher, Quant Developer, Portfolio Manager, Strategy Reviewer.
 
 ## Pass levels
