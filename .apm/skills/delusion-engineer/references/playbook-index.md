@@ -87,7 +87,7 @@ flowchart TD
 
 At the end of each task, every playbook is followed by the `reflect-and-improve` skill.
 
-Every playbook also follows `references/core-standards.md`. Spec, build, and Day 1 data also follow `references/agile-templates.md` when they write a Product Requirements Document, story cards, and a Feature Map. Data governance also follows `references/data-policy-templates.md` when it writes Policy as Code, waivers, or a policy runner result.
+Every playbook also follows `references/core-standards.md`. Init, build, verify, data-init, and Day 1 data also follow `references/engineering-guardrails.md` for mechanical linter and test-structure gates. Spec, build, and Day 1 data also follow `references/agile-templates.md` when they write a Product Requirements Document, story cards, and a Feature Map. Data governance also follows `references/data-policy-templates.md` when it writes Policy as Code, waivers, or a policy runner result.
 
 ## Legend
 

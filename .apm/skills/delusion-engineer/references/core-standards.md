@@ -28,9 +28,10 @@ Every playbook follows these. If a playbook seems to conflict with this file, th
 
 Every piece of code written during a build follows this, in every playbook.
 
-- **Who writes it, and how.** All code is written through `delegate-coding-cursor`, by a Cursor coding agent. It follows `write-clean-codes`: clean modular SOLID (single responsibility, open for extension, substitutable parts, small interfaces, depend on abstractions) and DRY (don't repeat yourself) architecture, static linting, and unit and end-to-end tests. Use `code-refactor` when eliminating duplication. If `write-clean-codes` asks for extra comments, this file wins.
-- **Strict linter rules.** Use stricter linter, formatter, and static-analysis rules in every project. Enable those strict rules during `init`. Enforce them in `build` and `verify`. Never disable or suppress a linter rule as a shortcut.
-- **Minimal, clean comments only.** Write fewer comments. Limit comments strictly to a brief note on how a function works: its purpose and contract. Do not write extra inline comments such as "fix this function to include sleep", `TODO`s, hack explanations, or change-history notes. Those give agents an excuse to leave quick fixes instead of writing clean, self-explanatory code. All code must be clean.
+- **Who writes it, and how.** Write code through the Execution Adapter recorded in `env.md`: the host-specific coding, parallel-build, and run paths, including host capability level, coding path, parallel build path, and run and test path. When the host is Grok Bot or Cursor, the default coding path is `delegate-coding-cursor`. Follow the recorded path on other hosts. Do not invent a capability the host does not have. The code follows `write-clean-codes`: clean modular SOLID (single responsibility, open for extension, substitutable parts, small interfaces, depend on abstractions) and DRY (don't repeat yourself) architecture, static linting, and unit and end-to-end tests. Use `code-refactor` when eliminating duplication. If `write-clean-codes` asks for extra comments, this file wins.
+- **Strict linter rules.** Use stricter linter, formatter, and static-analysis rules in every project. Enable those strict rules during `init` or `data-init`, including complexity caps, function and file length limits, dead-code and duplicate-code detection, and dependency vulnerability checks. Wire the mechanical continuous integration (CI) and pre-commit gate from `references/engineering-guardrails.md`. Enforce that gate in `build` and `verify`. Never disable or suppress a linter rule as a shortcut. A suppression pragma is allowed only with a documented waiver that names the owner and an expiry date.
+- **Minimal, clean comments only.** Write fewer comments. Limit comments strictly to a brief note on how a function works: its purpose and contract. Do not write extra inline comments such as "fix this function to include sleep", `TODO`s, hack explanations, or change-history notes. Those give agents an excuse to leave quick fixes instead of writing clean, self-explanatory code. All code must be clean. The mechanical guardrail script fails the build when those shortcut markers remain.
+- **Test structure and traceability.** Follow `references/engineering-guardrails.md`. Do not create numbered or generic test files such as `test_0001.py`. Mirror each production module with one unit test file. Import and exercise the real unit under test. Mock only external input and output boundaries. Append a regression or edge-case test to the existing mirrored test file.
 - **Prefer configuration files** over changing repository defaults. Prefer minimal viable product (MVP) scope over unnecessary complexity.
 - **Where code lives.** Follow the layout already in the repository. Do not invent a second layout.
 - **Tested before it is reported.** Every public function has unit tests. Integration tests cover the real collaborators the slice depends on. End-to-end checks run on the real artifact. All of those must pass before the slice is reported as done.
@@ -59,7 +60,9 @@ Every playbook's report starts with: the task ID, the goal in one line, the work
 ## Legend
 
 - **API:** application programming interface.
+- **CI:** continuous integration, automated checks that run when code changes.
 - **DRY:** don't repeat yourself; each piece of logic lives in one place.
+- **Execution Adapter:** the host-specific coding, parallel-build, and run paths recorded in `env.md`.
 - **MVP:** minimal viable product, the smallest slice that proves the goal.
 - **SHA-256:** a fixed-length fingerprint made from text, used here as a task ID.
 - **SOLID:** five design rules named in the Code standard section.

@@ -11,7 +11,7 @@ description: >-
 
 # delusion-engineer
 
-Version: 1.3 (2026-12-21)
+Version: 1.4 (2026-12-21)
 
 One skill, twelve playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -19,8 +19,8 @@ Playbooks live in three folders: `playbooks/software-engineering/` for general s
 
 ## How to run
 
-0. **Init comes first, always.** No playbook starts until init has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, a continuous integration (CI) workflow is checked, and secrets hygiene is in place. For general software engineering, use `playbooks/software-engineering/init.md`. For data engineering, use `playbooks/data-engineering/data-init.md`. Gate 1 records the data pipeline platform, profiling tool, quality and testing tools, contract format, governance catalog, dead-letter queue settings, and the policy runner command (or `not yet built — run data-governance.md Bootstrap mode`), then runs smoke checks. Gate 2 profiles the real source dataset. Day 1 development does not start until both gates pass. If any of that is missing, stop and run the matching init playbook first, even when the owner named another playbook. Otherwise read `env.md` for the language, versions and commands, and `README.md` for the owner's goal. Do not ask for them again.
-1. **Read the standards.** Open `references/core-standards.md` first. Every playbook follows it.
+0. **Init comes first, always.** No playbook starts until init has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, a continuous integration (CI) workflow is checked, secrets hygiene is in place, the Execution Adapter (the host-specific coding, parallel-build, and run paths) is recorded, and the mechanical engineering guardrails from `references/engineering-guardrails.md` are wired into pre-commit and CI. For general software engineering, use `playbooks/software-engineering/init.md`. For data engineering, use `playbooks/data-engineering/data-init.md`. Gate 1 records the data pipeline platform, profiling tool, quality and testing tools, contract format, governance catalog, dead-letter queue settings, and the policy runner command (or `not yet built — run data-governance.md Bootstrap mode`), then runs smoke checks. Gate 2 profiles the real source dataset. Day 1 development does not start until both gates pass. If any of that is missing, stop and run the matching init playbook first, even when the owner named another playbook. Otherwise read `env.md` for the language, versions and commands, and `README.md` for the owner's goal. Do not ask for them again.
+1. **Read the standards.** Open `references/core-standards.md` first. Every playbook follows it. Then open `references/engineering-guardrails.md` for the mechanical linter, suppression, and test-structure gates.
 2. **Pick one playbook** (see below). Say which one you chose, in one line, at the top of your reply.
 3. **Open the playbook** in `playbooks/software-engineering/`, `playbooks/data-engineering/`, or `playbooks/data-governance/`. Load every skill it lists under "Skills used". Load the matching stack reference from `references/stacks/` when the work is web, mobile, backend, data engineering or infrastructure. When a multi-part build needs a Product Requirements Document, story cards, and a Feature Map, follow `references/agile-templates.md`.
 4. **Plan multi-step work before executing.** A multi-step engineering task uses `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`. Show the big picture first (goal, definition of done, main parts, limits), then list small numbered steps (one action, one observable check, and what it depends on).
@@ -86,6 +86,7 @@ When the owner says `/build` or "build end to end", use `playbooks/software-engi
 ## References
 
 - `references/core-standards.md`: the rules every playbook follows.
+- `references/engineering-guardrails.md`: mechanical linter, static-analysis, suppression, and test-structure gates, plus the copy-pasteable continuous integration guardrail script.
 - `references/playbook-index.md`: one line per playbook and stack reference, plus the skill map of playbook dependencies and the skills each playbook uses.
 - `references/agile-templates.md`: Product Requirements Document, story card, and Feature Map templates for any `delusion-engineer` project, using `prd_XXXX.md` and `story_YYYY.md` running numbers. Data projects fill the optional data fields.
 - `references/data-policy-templates.md`: blank templates and example data for Policy as Code rules, time-bound waivers, and the policy runner JavaScript Object Notation (JSON) output contract.
@@ -93,6 +94,7 @@ When the owner says `/build` or "build end to end", use `playbooks/software-engi
 
 ## Change log
 
+- 1.4 (2026-12-21): add `references/engineering-guardrails.md`. Init and data-init now record the host-agnostic Execution Adapter and wire strict linter rules, complexity and length caps, and the mechanical guardrail script into pre-commit and continuous integration. Build uses that adapter, defaults to `delegate-coding-cursor` in Cursor or Grok Bot, and requires Test-Driven Development in the mirrored test file. Verify fails on unwaived suppressions, orphaned or generic test files, or a unit test that does not import its production module. Data pipelines and callable scripts inherit the same gates.
 - 1.3 (2026-12-21): add Policy as Code to data governance. Rules and time-bound waivers live in Git. Bootstrap mode builds the policy runner when `env.md` has none. Operate mode runs that same runner at continuous integration, the Day 1 Maker-Checker gate, and the Day 2 catalog audit. A thin user interface authors rules into Git. Templates live in `references/data-policy-templates.md`. `data-init` Gate 1 records the policy runner command, or marks it not yet built.
 - 1.2 (2026-12-21): generalize the Agile templates as `references/agile-templates.md` so any web, mobile, backend, infrastructure, or data project can write `prd_XXXX.md`, `story_YYYY.md`, and `feature-map.yaml`. Data-only fields stay in an optional block. Spec and build use those templates when they decompose a multi-part build for parallel execution and duration tracking. Playbooks now live in `playbooks/software-engineering/`, `playbooks/data-engineering/`, and `playbooks/data-governance/`.
 - 1.1 (2026-12-21): add `data-init`, `data-day2`, and `data-governance`. Twelve playbooks. Keep `init` for general software engineering. `data-init` has two gates: Gate 1 records and smoke-checks the department stack, and Gate 2 profiles the real source dataset. Day 1 development starts only after both gates pass. Day 1 certification now waits for the Maker-Checker gate. Day 2 operates live pipelines with Service Level Agreement monitoring, dead-letter queue replay, schema-drift repair, contract evolution, performance and cost drift, and a scheduled governance audit. Day 1, Day 2, and Governance work must end in a deterministic, configurable callable script or command-line interface that a human or a Large Language Model agent can rerun. Day 1 writes a Data Product Requirements Document as `prd_XXXX.md`, story cards as `story_YYYY.md`, and a Feature Map and Dependency Graph before parallel builds, then records measured completion durations. Templates live in `references/agile-templates.md`. `data-init` records an Execution Adapter so Day 1, Day 2, and Governance read the host coding, parallel, and run paths from `env.md`. Broader data products compose those data playbooks with spec, build, verify, and ship.
@@ -102,6 +104,8 @@ When the owner says `/build` or "build end to end", use `playbooks/software-engi
 
 - **API:** application programming interface, the contract a program uses to talk to another program.
 - **CI:** continuous integration, automated checks that run when code changes.
+- **Execution Adapter:** the host-specific coding, parallel-build, and run paths recorded in `env.md`.
 - **JSON:** JavaScript Object Notation, a machine-readable text format for structured results.
 - **Maker-Checker:** a two-role control. The Maker creates or updates the work. The Checker is a different reviewer who verifies it.
 - **PRD:** Product Requirements Document, the written specification of what the product or change must deliver and why. A Data PRD is the data-project form of that document.
+- **TDD:** Test-Driven Development, writing the failing test before the production code.

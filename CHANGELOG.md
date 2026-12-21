@@ -1,5 +1,16 @@
 # Change log
 
+## v1.6.4 (2026-12-21)
+
+- The package version in `apm.yml` is 1.6.4.
+- `delusion-engineer` 1.4: add `references/engineering-guardrails.md`. Init and data-init wire strict linter rules, complexity and length caps, and a mechanical guardrail script into pre-commit and continuous integration. Build uses the Execution Adapter, defaults to `delegate-coding-cursor` in Cursor or Grok Bot, and requires Test-Driven Development in mirrored test files. Verify fails on unwaived suppressions, orphaned or generic test files, or a unit test that does not import its production module.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.4 |
+
+Earlier skills keep the versions from v1.6.3. Agents are unchanged.
+
 ## v1.4.0 (2026-12-20)
 
 - The package version in `apm.yml` is 1.4.0. `.cursor-plugin/plugin.json` is 1.4.0 as well.
