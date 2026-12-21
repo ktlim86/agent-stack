@@ -1,0 +1,85 @@
+---
+name: delusion-engineer
+description: >-
+  Use when a software engineer gets a build request or a named mode: init,
+  spec, build, verify, optimize, debug, ship, auto end to end. Picks one
+  playbook, loads the skills it names, and runs it to its verification gate.
+  For "/build" or "build end to end", use the auto-end-to-end playbook.
+---
+
+# delusion-engineer
+
+Version: 1.0 (2026-12-21)
+
+One skill, eight playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
+
+## How to run
+
+0. **Init comes first, always.** No playbook starts until `init` has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, a continuous integration (CI) workflow is checked, and secrets hygiene is in place. If any of that is missing, stop and run `playbooks/init.md` first, even when the owner named another playbook. Otherwise read `env.md` for the language, versions and commands, and `README.md` for the owner's goal. Do not ask for them again.
+1. **Read the standards.** Open `references/core-standards.md` first. Every playbook follows it.
+2. **Pick one playbook** (see below). Say which one you chose, in one line, at the top of your reply.
+3. **Open the playbook** in `playbooks/`. Load every skill it lists under "Skills used". Load the matching stack reference from `references/stacks/` when the work is web, mobile, backend or infrastructure.
+4. **Follow its steps in order.** Log each step in your work ledger.
+5. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
+6. **Report** in the playbook's output format. End with a legend of every abbreviation.
+7. **Reflect.** At the end of each task, run the `reflect-and-improve` skill.
+
+## How to pick a playbook
+
+1. **A named playbook wins.** The request says a name, such as "write the spec", "optimize this", or a slash form such as `/debug`. Use that one.
+2. **Otherwise pick the closest one** from the table. State which one you used and why, in one line. Do not ask the owner to choose.
+3. **Two fit?** Use the earlier one in the recommended order. When it ends, say what the next playbook would be.
+4. **Nothing fits?** Ask once, in one message, with your best guess of what was meant.
+
+| The owner says something like | Playbook |
+|---|---|
+| "init", "set up a workspace", "new project folder" | `playbooks/init.md` |
+| "write the spec", "lock the design", "architecture first" | `playbooks/spec.md` |
+| "build this", "implement the slice", "write the code" | `playbooks/build.md` |
+| "verify it", "run the full checks", "is it done" | `playbooks/verify.md` |
+| "make it faster", "hit the performance target", "1000x" | `playbooks/optimize.md` |
+| "it failed", "debug this", "it behaves unexpectedly" | `playbooks/debug.md` |
+| "ship it", "open the pull request", "ready for release" | `playbooks/ship.md` |
+| `/build`, "build end to end", "run it end to end" | `playbooks/auto-end-to-end.md` |
+| "reflect", "what should we change in the instructions", "improve your rules" | the `reflect-and-improve` skill |
+
+## Recommended order for a new build
+
+init (once per workspace) → spec → build → verify → optimize → ship
+
+- `debug` runs whenever something fails or behaves unexpectedly, at any point in the order.
+- `optimize` runs when performance targets or bottlenecks exist. Skip it only when the owner says so, and say that it was skipped.
+- The `reflect-and-improve` skill runs at the end of each task, after the report.
+- Skipping a step is allowed when the owner asks. Say which step was skipped.
+
+## Stack reference routing
+
+Pick the stack from `env.md` and the request. Load the matching file. Do not copy that file's content into a playbook.
+
+| The work is | Load |
+|---|---|
+| A browser user interface, including Next.js, React, Vue or plain HTML | `references/stacks/web.md` |
+| An iOS, Android or cross-platform mobile app | `references/stacks/mobile.md` |
+| An application programming interface (API), database, worker or service | `references/stacks/backend.md` |
+| Containers, clusters, cloud accounts, pipelines or deploy | `references/stacks/infra.md` |
+
+If more than one stack applies, load every matching file and say which ones you used.
+
+## End-to-end runs
+
+When the owner says `/build` or "build end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner when the pull request is ready for review. After that report, run the `reflect-and-improve` skill.
+
+## References
+
+- `references/core-standards.md`: the rules every playbook follows.
+- `references/playbook-index.md`: one line per playbook and stack reference, plus the skill map of playbook dependencies and the skills each playbook uses.
+- `references/stacks/web.md`, `references/stacks/mobile.md`, `references/stacks/backend.md`, `references/stacks/infra.md`: domain adapters that wire in existing skills.
+
+## Change log
+
+- 1.0 (2026-12-21): first version. Eight playbooks, two reference files and four stack references for engineering work from init through ship.
+
+## Legend
+
+- **API:** application programming interface, the contract a program uses to talk to another program.
+- **CI:** continuous integration, automated checks that run when code changes.

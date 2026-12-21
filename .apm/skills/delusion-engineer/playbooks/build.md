@@ -1,0 +1,47 @@
+# Playbook: build
+
+Implement one vertical slice that a user or caller can exercise end to end. One slice is one pull-request-sized change.
+
+## Before you start
+Do not start this playbook until `init` has run and a locked specification exists. If either is missing, stop, say so in one line, and run `playbooks/init.md` or `playbooks/spec.md` first. Read `references/core-standards.md` and the matching stack reference. Work on a feature branch. Never push to `main`.
+
+## When to use
+The owner says "build this", "implement the slice", "write the code", or `spec` has locked the design and the next step is implementation.
+
+## Inputs
+- The locked specification.
+- `env.md` check commands and the matching stack reference.
+- The current repository and branch.
+
+## Steps
+1. **Name the slice.** One user-visible or caller-visible path, small enough for one pull request. Write what "done" means for this slice, taken from the specification.
+2. **Hand the code to a Cursor coding agent.** Follow `delegate-coding-cursor`, `hand-off` and `hand-back`, with the same task ID. The brief includes the specification slice, the Code standard, the matching stack reference, and the tests that must pass. Do not write the production code yourself in chat.
+3. **Hold the code to `write-clean-codes`.** Clean modular SOLID (single responsibility, open for extension, substitutable parts, small interfaces, depend on abstractions) and DRY (don't repeat yourself) architecture, comments that explain why, static linting, unit tests and end-to-end tests. Use `code-refactor` if the slice would copy existing logic.
+4. **Follow the stack reference.** Load `references/stacks/web.md`, `mobile.md`, `backend.md` or `infra.md` as the work requires. Do not copy those skills' content into the brief; name them.
+5. **Run the checks.** Lint, type-check, unit tests, integration tests, and an end-to-end check of the slice on the real artifact. If a check fails, run `playbooks/debug.md`.
+6. **Open or update the pull request** through `git`. Do not merge. Do not deploy to production.
+
+## Skills used
+- `delusion-engineer` references: `core-standards.md` and the matching stack file
+- `work-ledger`
+- `hand-off` and `hand-back`
+- `delegate-coding-cursor`
+- `write-clean-codes`
+- `code-refactor`, when eliminating duplication
+- `git`
+- The stack skills named in the matching stack reference
+
+## Verification gate
+- The slice matches the locked specification. Any difference is a new specification version or a listed gap.
+- Code was written through `delegate-coding-cursor` and reviewed against `write-clean-codes`.
+- Lint, type-check, unit, integration and end-to-end checks passed, with the commands and output recorded.
+- The work is on a feature branch. Nothing was pushed to `main`. No production deploy happened.
+- No secret appears in the diff, logs or ledger.
+
+## Output
+A short build note: the slice, the branch, the pull request link if one exists, the checks that ran and their results, any gap against the specification, and the next playbook (`verify`, or `debug` if a check failed).
+
+## Legend
+
+- **DRY:** don't repeat yourself; each piece of logic lives in one place.
+- **SOLID:** five design rules named in step 3.

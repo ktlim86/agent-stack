@@ -1,0 +1,74 @@
+# Playbook: auto end to end
+
+Run one engineering build through the loop from start to finish, without coming back to the owner between steps. This playbook holds no method of its own. It runs the other playbooks in order. Each playbook's steps, verification gate and output format stay in that playbook.
+
+## Before you start
+Do not start this playbook until `init` has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, continuous integration (CI) is checked, and secrets hygiene is in place. If any is missing, stop, say so in one line, and run `playbooks/init.md` first. Then read `env.md` and `README.md` and continue.
+
+## When to use
+The owner says `/build`, "build end to end", "run it end to end", or asks for an autonomous build of one slice or one project.
+
+## Inputs
+- The owner's goal, a specification, or a repository to build in.
+- `env.md` and `README.md` after the init gate.
+
+## Steps
+1. **Init gate check.** Confirm the workspace gate from `playbooks/init.md`. If any part is missing, run `playbooks/init.md` first. If init cannot finish without the owner, stop as a hard blocker.
+2. **Spec.** Run `playbooks/spec.md`. Lock the architecture and design before code.
+3. **Build.** Run `playbooks/build.md` for one pull-request-sized vertical slice. If more slices remain inside the locked minimal viable product (MVP) scope, repeat `build` one slice at a time.
+4. **Verify.** Run `playbooks/verify.md` on the real artifact. If a check fails or behaviour is unexpected, run `playbooks/debug.md`, then `build` or `verify` again.
+5. **Optimize.** When performance targets or bottlenecks exist, run `playbooks/optimize.md`. Then run `verify` again. Skip optimize only when no target or bottleneck exists, and say so.
+6. **Ship.** Run `playbooks/ship.md`. Stop when the pull request is ready for owner review. Do not merge. Do not deploy to production.
+7. **Stop and report once.** Send the owner one final report (see output). Then run the `reflect-and-improve` skill.
+
+If something fails or behaves unexpectedly at any step, run `playbooks/debug.md` before going on.
+
+## Rules for the whole run
+- Follow `references/core-standards.md` in full.
+- Obey the init gate above.
+- Do not stop to ask the owner between playbooks, except at the production approval gate or a hard blocker.
+- Do not copy playbook content here. If a playbook and this one disagree, that playbook and `references/core-standards.md` win.
+- Log every playbook start, result and stop in the work ledger, with one task ID for the whole run.
+- Any code written during the run follows `references/core-standards.md` (Code standard).
+
+## Stop conditions
+Stop the run only for one of these:
+
+1. **Pull request ready for owner review.** `verify` passed, `optimize` ran when required, and `ship` opened or updated the pull request. Production was not deployed.
+2. **Hard blocker.** Required access is missing and nothing available covers the task, the only way forward would break a hard rule, or the goal is unclear. Send the owner one message that says what is blocked and what you will assume if there is no reply.
+
+A failed check is not a stop condition. It goes to `debug`.
+
+## Skills used
+- `references/core-standards.md`
+- The playbooks it runs: `playbooks/init.md`, `playbooks/spec.md`, `playbooks/build.md`, `playbooks/verify.md`, `playbooks/optimize.md`, `playbooks/debug.md`, `playbooks/ship.md`
+- The `reflect-and-improve` skill, after the final report
+- The skills those playbooks list, including `work-ledger`, `delegate-coding-cursor` and `write-clean-codes` for any code, `deep-review`, `git`, and the matching stack skills
+
+## Verification gate
+- The init gate was met before the first playbook ran.
+- Every playbook that ran passed its own verification gate, or the report says which failed and why.
+- `debug` ran whenever a check failed or behaviour was unexpected.
+- `optimize` ran when performance targets or bottlenecks existed, or the report says why it was skipped.
+- The run ended on one of the two stop conditions.
+- Nothing was pushed to `main`. Production was not deployed without the owner's explicit approval.
+- Code met the Code standard.
+- The `reflect-and-improve` skill ran after the final report.
+
+## Output
+One report to the owner:
+
+1. Task ID, the goal in one line, the workspace and commit used, and the stop condition reached.
+2. The locked specification in short: problem, MVP scope, and targets.
+3. Each slice built, with branch and pull request link.
+4. Verify results, including planted-bug and security checks.
+5. Optimize results, if optimize ran, with measured before-and-after figures.
+6. Debug notes, if debug ran.
+7. Ship status: pull request ready for review, rollback plan, and the owner approval gate.
+8. Known limits, one concrete next step, and what the owner decides next.
+9. A legend of every abbreviation.
+
+## Legend
+
+- **CI:** continuous integration, automated checks that run when code changes.
+- **MVP:** minimal viable product, the smallest slice that proves the goal.
