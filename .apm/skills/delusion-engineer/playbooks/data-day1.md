@@ -26,11 +26,13 @@ The owner says "day 1 data", "build a data pipeline", "data contract", "ingest d
    - **Closed loopback on any failure.** Never hack around a scaling failure. Revisit the original dataset analysis to see what was missed. Classify the failure as either a *missed valid edge case* (refine and version-bump the data contract, and add a TDD regression test) or *genuinely bad upstream data* (keep the contract strict, route to quarantine or dead-letter, and alert the steward within the SLA). Then rerun from the failed stage.
    - Push ingestion and transforms toward **1000x faster**: bulk loading, Structured Query Language (SQL) push-down, indexing or partitioning, and vectorized or streaming transforms. Any claimed speedup needs reproducible before-and-after benchmarks and locked output-match checks.
 6. **Stage 5 — Final data verification and reconciliation gate.** Run full source-to-target reconciliation. Run an idempotency check: rerun a partition and verify identical counts and hashes. Record standard data quality metrics: **data freshness**, **data completeness**, uniqueness, validity, consistency, and accuracy. Every metric needs its source, its date, and the command that produced it.
-7. **Stage 6 — Certify and tag as production-ready.** Only after every verification gate passes with zero unresolved failures, tag the data asset as **`certified` / `production-ready`**. Attach its quality scorecard (freshness, completeness, and the standard metrics), classification tag, steward name and email, contract version, and SLA, so business users know it is trusted, governed, and authoritative for downstream analysis.
-8. **Carry out the numbered steps in order.** Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing. If the owner requested a one-off shortcut, log it in `work-ledger` before going on.
+7. **Stage 6 — Maker-Checker governance gate, then certify and tag as production-ready.** Only after every verification gate in Stages 1 to 5 passes with zero unresolved failures, run `playbooks/data-governance.md` as the pre-certification Maker-Checker gate. The Maker (the engineer or pipeline author) submits the contract, tags, and verification evidence. The Checker (an automated contract and tag validator plus an independent reviewer or data steward, never the Maker approving their own work) confirms every mandatory setting is present, valid, and tested. Only after that gate passes, tag the data asset as **`certified` / `production-ready`**. Attach its quality scorecard (freshness, completeness, and the standard metrics), classification tag, steward name and email, contract version, and SLA, so business users know it is trusted, governed, and authoritative for downstream analysis.
+8. **Callable script deliverable (human or agent).** The ultimate output of Day 1 work must be a deterministic, reusable script or command-line interface (CLI) that **either a human or a Large Language Model (LLM) agent** can call directly. Never leave a one-off manual notebook or an ad-hoc command sequence as the deliverable. Write the script through `delegate-coding-cursor`. Each script must take its configuration and data contract as explicit arguments or files, return clear deterministic exit codes (`0` on pass, non-zero on failure), emit both human-readable and machine-readable output (such as JavaScript Object Notation (JSON)) so a human or an automated loop can parse results, alerts, dead-letter counts, SLA checks, and governance flags cleanly, and be idempotent and safe to rerun.
+9. **Carry out the numbered steps in order.** Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing. If the owner requested a one-off shortcut, log it in `work-ledger` before going on.
 
 ## Skills used
 - `delusion-engineer` references: `core-standards.md` and `references/stacks/data.md`
+- `delusion-engineer` playbook: `playbooks/data-governance.md` as the pre-certification Maker-Checker gate
 - `work-ledger`
 - `step-by-step`
 - `hand-off` and `hand-back`
@@ -48,16 +50,22 @@ The owner says "day 1 data", "build a data pipeline", "data contract", "ingest d
 - Happy-case, unhappy-case, and safeguarding fail-point tests were written first and then passed. Strict linter rules passed. Comments stay minimal.
 - Scaling ran 1% → 10% → 100% against the same contract. Any failure looped back to dataset analysis and was classified before a rerun.
 - Source-to-target reconciliation, the idempotency rerun, and the standard quality metrics all passed, with commands and output recorded.
-- The asset is tagged `certified` / `production-ready` only after every gate passed with zero unresolved failures.
+- `playbooks/data-governance.md` ran as the pre-certification Maker-Checker gate. The Checker was not the Maker. Every mandatory contract setting and tag was present, valid, and tested.
+- The asset is tagged `certified` / `production-ready` only after every gate, including the Maker-Checker gate, passed with zero unresolved failures.
+- A deterministic, reusable script or CLI exists that either a human or an LLM agent can call directly. It takes configuration and the data contract as explicit arguments or files, returns `0` on pass and a non-zero exit code on failure, emits both human-readable and machine-readable output (such as JSON), and is idempotent and safe to rerun. The deliverable is not a one-off manual notebook or an ad-hoc command sequence.
 - No shortcut was taken unless the owner explicitly requested a one-off, and that one-off is in `work-ledger` with the reason, accepted risk, and required future improvement.
 - No invented number appears. Every figure has a source, a date, and the command that produced it.
 
 ## Output
-A Day 1 data report: the profile report path, the contract and its version, test results, scaling results at 1%, 10% and 100%, reconciliation and quality metrics, certification status, the attached scorecard and governance fields, any logged shortcut, known limits, and the next step.
+A Day 1 data report: the profile report path, the contract and its version, test results, scaling results at 1%, 10% and 100%, reconciliation and quality metrics, the Maker-Checker governance result, certification status, the attached scorecard and governance fields, the callable script or CLI path and how to rerun it, any logged shortcut, known limits, and the next step.
 
 ## Legend
 
 - **CI:** continuous integration, automated checks that run when code changes.
+- **CLI:** command-line interface, a script a human or an agent can call with explicit arguments.
+- **JSON:** JavaScript Object Notation, a machine-readable text format for structured results.
+- **LLM:** Large Language Model, an automated agent that can call the same script a human can call.
+- **Maker-Checker:** a two-role control. The Maker creates or updates the work. The Checker is a different reviewer who verifies it.
 - **SLA:** Service Level Agreement, the promised time to keep data fresh and to triage and resolve a failure.
 - **SQL:** Structured Query Language, the language used to query a relational database.
 - **TDD:** Test-Driven Development, writing the failing test before the code.

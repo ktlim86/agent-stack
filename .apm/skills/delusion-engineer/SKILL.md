@@ -2,7 +2,8 @@
 name: delusion-engineer
 description: >-
   Use when a software engineer gets a build request or a named mode: init,
-  spec, build, verify, optimize, debug, ship, data day 1, auto end to end.
+  spec, build, verify, optimize, debug, ship, data day 1, data day 2,
+  data governance, auto end to end.
   Covers web, mobile, backend, data engineering, and infrastructure. Picks one
   playbook, loads the skills it names, and runs it to its verification gate.
   For "/build" or "build end to end", use the auto-end-to-end playbook.
@@ -10,9 +11,9 @@ description: >-
 
 # delusion-engineer
 
-Version: 1.0 (2026-12-21)
+Version: 1.1 (2026-12-21)
 
-One skill, nine playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
+One skill, eleven playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
 ## How to run
 
@@ -43,6 +44,8 @@ One skill, nine playbooks. The playbook holds the method. The skills it names ho
 | "it failed", "debug this", "it behaves unexpectedly" | `playbooks/debug.md` |
 | "ship it", "open the pull request", "ready for release" | `playbooks/ship.md` |
 | "day 1 data", "build a data pipeline", "data contract", "ingest dataset" | `playbooks/data-day1.md` |
+| "day 2 data", "operate data pipeline", "dead letter queue", "schema drift", "contract evolution" | `playbooks/data-day2.md` |
+| "data governance", "maker checker", "audit data tags", "governance dashboard" | `playbooks/data-governance.md` |
 | `/build`, "build end to end", "run it end to end" | `playbooks/auto-end-to-end.md` |
 | "reflect", "what should we change in the instructions", "improve your rules" | the `reflect-and-improve` skill |
 
@@ -52,7 +55,9 @@ init (once per workspace) → spec → build → verify → optimize → ship
 
 - `debug` runs whenever something fails or behaves unexpectedly, at any point in the order.
 - `optimize` runs when performance targets or bottlenecks exist. Skip it only when the owner says so, and say that it was skipped.
-- `data-day1` runs for a first trusted load of a dataset, a data contract, or a new data pipeline. Load `references/stacks/data.md` with it.
+- `data-day1` runs for a first trusted load of a dataset, a data contract, or a new data pipeline. Load `references/stacks/data.md` with it. Before the asset is tagged `certified` / `production-ready`, run `playbooks/data-governance.md` as the Maker-Checker gate: the Maker creates or updates the work, and a different Checker verifies it.
+- `data-day2` runs to operate, heal, harden, or evolve a live data pipeline. Load `references/stacks/data.md` with it. It calls `playbooks/data-governance.md` for the scheduled compliance audit, and `playbooks/optimize.md` when performance or cost drift appears.
+- `data-governance` runs as the Maker-Checker gate, as the scheduled compliance audit, or on its own when the owner asks to audit tags, contracts, or the governance dashboard. Load `references/stacks/data.md` with it.
 - The `reflect-and-improve` skill runs at the end of each task, after the report.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
 
@@ -82,9 +87,11 @@ When the owner says `/build` or "build end to end", use `playbooks/auto-end-to-e
 
 ## Change log
 
+- 1.1 (2026-12-21): add `data-day2` and `data-governance`. Eleven playbooks. Day 1 certification now waits for the Maker-Checker gate. Day 2 operates live pipelines with Service Level Agreement monitoring, dead-letter queue replay, schema-drift repair, contract evolution, performance and cost drift, and a scheduled governance audit. Day 1, Day 2, and Governance work must end in a deterministic callable script or command-line interface that a human or a Large Language Model agent can rerun.
 - 1.0 (2026-12-21): first version. Nine playbooks, two reference files and five stack references for engineering work from init through ship, including data engineering and the Day 1 data closed loop. Core standards require strict linter rules, minimal function-contract comments only, and no shortcuts. Multi-step tasks use `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`.
 
 ## Legend
 
 - **API:** application programming interface, the contract a program uses to talk to another program.
 - **CI:** continuous integration, automated checks that run when code changes.
+- **Maker-Checker:** a two-role control. The Maker creates or updates the work. The Checker is a different reviewer who verifies it.

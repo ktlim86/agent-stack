@@ -10,7 +10,9 @@
 | 5 | `playbooks/debug.md` | Something failed or behaved unexpectedly. | A reproduced failure, a root cause with evidence, a failing regression test, a fix, and a blast-radius check. |
 | 6 | `playbooks/ship.md` | The verified work is ready for a pull request, staging check, or release. | A release-readiness checklist, staging or preview verification, observability, a tested rollback plan, pull-request hygiene, and an owner approval gate before any production deploy. |
 | 7 | `playbooks/auto-end-to-end.md` | The owner wants one build run through the whole loop (`/build`, "build end to end"). | One report to the owner: the pull request is ready for review, or a hard blocker. Production is not deployed. |
-| 8 | `playbooks/data-day1.md` | The owner wants a Day 1 data build: "day 1 data", "build a data pipeline", "data contract", or "ingest dataset". | A profiled dataset, a machine-readable data contract, a tested pipeline scaled 1% → 10% → 100%, reconciliation and quality metrics, and a `certified` / `production-ready` tag only after every gate passes. |
+| 8 | `playbooks/data-day1.md` | The owner wants a Day 1 data build: "day 1 data", "build a data pipeline", "data contract", or "ingest dataset". | A profiled dataset, a machine-readable data contract, a tested pipeline scaled 1% → 10% → 100%, reconciliation and quality metrics, a Maker-Checker governance gate (the Maker creates or updates the work, and a different Checker verifies it), and a `certified` / `production-ready` tag only after every gate passes. |
+| 9 | `playbooks/data-day2.md` | The owner wants to operate a live data pipeline: "day 2 data", "operate data pipeline", "dead letter queue", "schema drift", or "contract evolution". | Service Level Agreement (SLA) monitoring and breach alerts without an automatic certification downgrade, dead-letter queue triage and idempotent replay, schema-drift repair on a branch, contract evolution, performance and cost drift handling, and a scheduled governance audit. |
+| 10 | `playbooks/data-governance.md` | The owner wants a governance check: "data governance", "maker checker", "audit data tags", or "governance dashboard". Day 1 calls it before certification. Day 2 calls it on a schedule. | An independent Maker-Checker result, a completeness audit of mandatory tags and contract settings, a governance dashboard of compliant versus flagged assets, and escalations logged in `work-ledger`. |
 
 | Stack reference | Use it when | It wires in |
 |---|---|---|
@@ -20,7 +22,7 @@
 | `references/stacks/data.md` | The work is a data pipeline, warehouse, lake, extract-transform-load job, or analytical query path. | `write-clean-codes`, `owasp`, `cloud-security` |
 | `references/stacks/infra.md` | The work is containers, clusters, cloud accounts, pipelines or deploy. | `docker`, `kubernetes`, `github-actions`, `aws-cloud`, `gcp-cloud`, `azure-cloud`, `cloud-security` |
 
-Playbook 0 runs once per workspace. Recommended order for a new build: 0 → 1 → 2 → 3 → 4 → 6. Playbook 5 (`debug`) runs whenever something fails or behaves unexpectedly. Playbook 4 (`optimize`) runs when performance targets or bottlenecks exist. Playbook 8 (`data-day1`) runs for a Day 1 data build. The `reflect-and-improve` skill runs at the end of each task.
+Playbook 0 runs once per workspace. Recommended order for a new build: 0 → 1 → 2 → 3 → 4 → 6. Playbook 5 (`debug`) runs whenever something fails or behaves unexpectedly. Playbook 4 (`optimize`) runs when performance targets or bottlenecks exist. Playbook 8 (`data-day1`) runs for a Day 1 data build and calls playbook 10 (`data-governance`) before certification. Playbook 9 (`data-day2`) runs to operate a live data pipeline and calls playbook 10 on a schedule. Playbook 10 (`data-governance`) also runs on its own. The `reflect-and-improve` skill runs at the end of each task.
 
 ## Skill map
 
@@ -37,6 +39,8 @@ flowchart TD
     ship[6 ship]
     e2e[7 auto-end-to-end]
     data[8 data-day1]
+    day2[9 data-day2]
+    gov[10 data-governance]
     reflect[reflect-and-improve skill]
 
     init --> spec --> build --> verify
@@ -49,6 +53,10 @@ flowchart TD
     e2e --> reflect
     init --> data
     data -->|fails| data
+    data --> gov
+    init --> day2
+    day2 --> gov
+    day2 -->|performance or cost drift| optimize
 ```
 
 | Playbook | Depends on these playbooks | Uses these skills |
@@ -61,7 +69,9 @@ flowchart TD
 | 5 `debug` | `init` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `deep-review` |
 | 6 `ship` | `verify` | `work-ledger`, `step-by-step`, `git`, `auto-pr-merge`, `deep-review`, `github-actions`, `cloud-security` |
 | 7 `auto-end-to-end` | Every other playbook | The skills those playbooks use, including `step-by-step` |
-| 8 `data-day1` | `init` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `owasp`, `cloud-security`, `deep-review` |
+| 8 `data-day1` | `init`, then `data-governance` before certification | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `owasp`, `cloud-security`, `deep-review` |
+| 9 `data-day2` | `init`; calls `data-governance` on a schedule and `optimize` on performance or cost drift | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `owasp`, `cloud-security`, `deep-review` |
+| 10 `data-governance` | `init`. Called by `data-day1` and `data-day2`, and runnable on its own | `work-ledger`, `step-by-step`, `delegate-coding-cursor`, `write-clean-codes`, `deep-review` |
 
 At the end of each task, every playbook is followed by the `reflect-and-improve` skill.
 
@@ -71,3 +81,5 @@ Every playbook also follows `references/core-standards.md`.
 
 - **API:** application programming interface.
 - **CI:** continuous integration, automated checks that run when code changes.
+- **Maker-Checker:** a two-role control. The Maker creates or updates the work. The Checker is a different reviewer who verifies it.
+- **SLA:** Service Level Agreement, the promised time to keep data fresh and to triage and resolve a failure.
