@@ -5,7 +5,7 @@ Set up or confirm a data engineering workspace, then prove it can read the real 
 Data init has two sequential gates. Both must pass before any Day 1 development starts. If Gate 1 (pre-environment check) or Gate 2 (pre-flight data profiling check) fails, stop and fix the blocker. Do not start Day 1 pipeline development, and do not start parallel worktrees, until both gates pass.
 
 ## Before you start
-Read `references/core-standards.md` and `references/stacks/data.md`. Work in the cloud sandbox unless the owner explicitly asked to use their local computer. Do not commit or push during data init unless the owner asked for a setup pull request. Do not invent a platform, tool, version, command, row count, or freshness figure. If a tool is missing, mark it missing.
+Read `references/core-standards.md`, `references/engineering-guardrails.md`, and `references/stacks/data.md`. Work in the cloud sandbox unless the owner explicitly asked to use their local computer. Do not commit or push during data init unless the owner asked for a setup pull request. Do not invent a platform, tool, version, command, row count, or freshness figure. If a tool is missing, mark it missing.
 
 ## When to use
 - The owner says "data init", "set up a data workspace", or "data engineering workspace".
@@ -26,7 +26,8 @@ Read `references/core-standards.md` and `references/stacks/data.md`. Work in the
 3. **Write `env.md` if there isn't one.** If it exists, read it and only fill gaps. Record the baseline workspace settings:
    - **Language and exact runtime versions**, taken from the repository's settings files or by running the interpreter. Do not guess them.
    - **Pinned lockfiles**, such as a lockfile path and the command that installs from it.
-   - **Strict linter, formatter, and static-analysis rules.** Enable the stricter rule set the project's tools support. Record which config file holds those rules. Do not disable or suppress a linter rule as a shortcut.
+   - **Strict linter, formatter, and static-analysis rules.** Enable the stricter rule set the project's tools support, including cyclomatic complexity caps, maximum function and file length, strict typing, dead-code and duplicate-code detection, and dependency vulnerability checks. Record which config file holds those rules. Do not disable or suppress a linter rule as a shortcut.
+   - **Mechanical engineering guardrails.** Follow `references/engineering-guardrails.md`. Install `scripts/check_engineering_guardrails.py`, or the matching TypeScript, JavaScript, or Go hook. Wire the command into pre-commit and continuous integration. Record the command in `env.md`. Pipeline modules and callable scripts inherit the same test-structure rules: mirrored unit tests, direct imports of the unit under test, and no numbered or generic test files.
    - **Lint, type-check, and test commands**, taken from the repository. If a command is missing, say so. Do not invent one.
    - **Continuous integration (CI) workflow status:** whether a workflow file exists, and which checks it runs. If none exists, say so.
    - **Secrets hygiene:** `.gitignore` plus environment variable names only. Never write a secret value.
@@ -47,7 +48,7 @@ Read `references/core-standards.md` and `references/stacks/data.md`. Work in the
    - **Run and test path:** the exact command-line interface (CLI) command or application programming interface (API, the interface used to trigger jobs programmatically) call used to run tests, contract checks, and the configurable Day 1, Day 2, and Governance scripts.
    Do not invent a capability the host does not have. If a path is unknown, mark it missing.
 6. **Write `README.md` if there isn't one.** If it exists, do not overwrite it. It states what the owner expects from this data workspace, in the owner's words.
-7. **Run Gate 1 smoke checks.** Run the recorded tool and connectivity smoke checks, and the recorded run and test path, in the cloud sandbox unless the owner asked for their local computer. Prove the environment is actually installed, configured, and reachable. Report the real output. If the policy runner is marked `not yet built — run data-governance.md Bootstrap mode`, that mark is allowed and does not fail Gate 1. If any smoke check fails, or a required tool or Execution Adapter path is missing, Gate 1 fails. Stop and fix the blocker. Do not start Gate 2, and do not start Day 1 development.
+7. **Run Gate 1 smoke checks.** Run the recorded tool and connectivity smoke checks, the recorded run and test path, and the mechanical engineering guardrail command, in the cloud sandbox unless the owner asked for their local computer. Prove the environment is actually installed, configured, and reachable. Report the real output. If the policy runner is marked `not yet built — run data-governance.md Bootstrap mode`, that mark is allowed and does not fail Gate 1. If any smoke check fails, or a required tool or Execution Adapter path is missing, Gate 1 fails. Stop and fix the blocker. Do not start Gate 2, and do not start Day 1 development.
 
 ### Gate 2 — Pre-flight data profiling check
 8. **Run Gate 2 only after Gate 1 passes.** Use the recorded data profiling tool against the real source dataset. Do this before Day 1 development or parallel builds begin. Confirm all of the following, with the command, date, and real output recorded:
@@ -61,7 +62,7 @@ Read `references/core-standards.md` and `references/stacks/data.md`. Work in the
 If setup needs code, it follows `references/core-standards.md` (Code standard).
 
 ## Skills used
-- `delusion-engineer` references: `core-standards.md` and `references/stacks/data.md`
+- `delusion-engineer` references: `core-standards.md`, `engineering-guardrails.md`, and `references/stacks/data.md`
 - `work-ledger`
 - `step-by-step`
 - `git`, if a setup branch is required
@@ -69,7 +70,8 @@ If setup needs code, it follows `references/core-standards.md` (Code standard).
 - `write-clean-codes`, only if setup needs code
 
 ## Verification gate
-- Gate 1 passed: `env.md` records the baseline workspace settings (language, exact runtime versions, pinned lockfiles, strict linter, formatter and static-analysis rules, lint, type-check and test commands, CI workflow status, secrets hygiene with environment variable names only, and the external configuration file path and template) and the department stack (pipeline platform, profiling tool, quality and testing tools, contract format and validator, governance catalog, dead-letter queue path pattern and alert destination, and the policy runner command or the explicit mark `not yet built — run data-governance.md Bootstrap mode`).
+- Gate 1 passed: `env.md` records the baseline workspace settings (language, exact runtime versions, pinned lockfiles, strict linter, formatter and static-analysis rules, the mechanical engineering guardrail command, lint, type-check and test commands, CI workflow status, secrets hygiene with environment variable names only, and the external configuration file path and template) and the department stack (pipeline platform, profiling tool, quality and testing tools, contract format and validator, governance catalog, dead-letter queue path pattern and alert destination, and the policy runner command or the explicit mark `not yet built — run data-governance.md Bootstrap mode`).
+- Gate 1 wired `references/engineering-guardrails.md` into pre-commit and CI. Strict complexity, length, and typing rules are recorded.
 - Gate 1 recorded the Execution Adapter: host capability level, coding path, parallel build path, and run and test path. The recorded capability matches what the host can actually do.
 - Gate 1 smoke checks ran, and the report shows the real output proving the tools are installed, configured, and reachable. Any missing tool or adapter path is marked clearly. No tool was invented.
 - `README.md` states the owner's goal. Existing `env.md` and `README.md` files were not overwritten. No secret value appears.
