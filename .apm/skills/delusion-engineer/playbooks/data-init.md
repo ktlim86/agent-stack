@@ -39,17 +39,23 @@ Read `references/core-standards.md` and `references/stacks/data.md`. Work in the
    - **Data governance, catalog, and tagging platform:** the catalog used to store and audit classification tags, data steward fields, Service Level Agreement (SLA) metadata, Maker-Checker sign-off (the Maker creates or updates the work, and a different Checker verifies it), and `certified` status.
    - **Dead-letter queue (DLQ) / quarantine storage and alert destination:** the configured table or path pattern and the alert target, as config keys or environment variable names only. Never write hardcoded secrets.
    If a tool is not in the repository and the owner has not named it, mark it missing. Do not invent one.
-5. **Write `README.md` if there isn't one.** If it exists, do not overwrite it. It states what the owner expects from this data workspace, in the owner's words.
-6. **Run Gate 1 smoke checks.** Run the recorded tool and connectivity smoke checks in the cloud sandbox unless the owner asked for their local computer. Prove the environment is actually installed, configured, and reachable. Report the real output. If any smoke check fails, or a required tool is missing, Gate 1 fails. Stop and fix the blocker. Do not start Gate 2, and do not start Day 1 development.
+5. **Record the Execution Adapter in `env.md`.** Record how this host and workspace execute coding, testing, parallel builds, and script runs, so Day 1, Day 2, and Governance stay generic across hosts such as Cursor, Claude Code, GitHub Copilot, OpenCode, Databricks Assistant, or a query and job-centric host such as Databricks Genie. Record:
+   - **Host capability level:** what the current host can actually do. Examples: (a) full repository coding plus local or sandbox shell plus Git worktrees; (b) workspace notebooks or jobs, such as Databricks Asset Bundles or Databricks Jobs; (c) query-only or job-trigger-only, which can query data and invoke pre-registered jobs or functions, and cannot write repository code or open pull requests.
+   - **Coding path:** how code changes are made. Examples: `delegate-coding-cursor`, native agent edits on a feature branch, workspace notebooks or bundles, or handing off a pull-request specification to a coding-capable agent when the host is read-only or query-only.
+   - **Parallel build path:** how independent Feature Map waves run in parallel. Use Git worktrees plus an agent swarm when the host supports a local filesystem and Git. Otherwise use separate branches, separate notebooks or jobs, or sequential wave execution if worktrees are unavailable.
+   - **Run and test path:** the exact command-line interface (CLI) command or application programming interface (API, the interface used to trigger jobs programmatically) call used to run tests, contract checks, and the configurable Day 1, Day 2, and Governance scripts.
+   Do not invent a capability the host does not have. If a path is unknown, mark it missing.
+6. **Write `README.md` if there isn't one.** If it exists, do not overwrite it. It states what the owner expects from this data workspace, in the owner's words.
+7. **Run Gate 1 smoke checks.** Run the recorded tool and connectivity smoke checks, and the recorded run and test path, in the cloud sandbox unless the owner asked for their local computer. Prove the environment is actually installed, configured, and reachable. Report the real output. If any smoke check fails, or a required tool or Execution Adapter path is missing, Gate 1 fails. Stop and fix the blocker. Do not start Gate 2, and do not start Day 1 development.
 
 ### Gate 2 — Pre-flight data profiling check
-7. **Run Gate 2 only after Gate 1 passes.** Use the recorded data profiling tool against the real source dataset. Do this before Day 1 development or parallel worktrees begin. Confirm all of the following, with the command, date, and real output recorded:
+8. **Run Gate 2 only after Gate 1 passes.** Use the recorded data profiling tool against the real source dataset. Do this before Day 1 development or parallel builds begin. Confirm all of the following, with the command, date, and real output recorded:
    - The source dataset is readable with the configured access.
    - Schema and basic row count and freshness are observable.
    - Data classification sensitivity is checked, so restricted or confidential data is never dumped to plain logs and masked fixtures are planned.
    - The profiling tool produces a valid baseline output without errors.
-8. **Stop if Gate 2 fails.** If the source is unreadable, schema or row count or freshness cannot be observed, classification is unknown, restricted rows appear in plain logs, or the profiling tool errors, Gate 2 fails. Stop and fix the blocker. Do not start Day 1 pipeline development until both gates pass.
-9. **Point to the next step only after both gates pass.** A first trusted load goes to `playbooks/data-day1.md`. Live pipeline operations go to `playbooks/data-day2.md`. A tag or contract audit goes to `playbooks/data-governance.md`.
+9. **Stop if Gate 2 fails.** If the source is unreadable, schema or row count or freshness cannot be observed, classification is unknown, restricted rows appear in plain logs, or the profiling tool errors, Gate 2 fails. Stop and fix the blocker. Do not start Day 1 pipeline development until both gates pass.
+10. **Point to the next step only after both gates pass.** A first trusted load goes to `playbooks/data-day1.md`. Live pipeline operations go to `playbooks/data-day2.md`. A tag or contract audit goes to `playbooks/data-governance.md`.
 
 If setup needs code, it follows `references/core-standards.md` (Code standard).
 
@@ -63,7 +69,8 @@ If setup needs code, it follows `references/core-standards.md` (Code standard).
 
 ## Verification gate
 - Gate 1 passed: `env.md` records the baseline workspace settings (language, exact runtime versions, pinned lockfiles, strict linter, formatter and static-analysis rules, lint, type-check and test commands, CI workflow status, secrets hygiene with environment variable names only, and the external configuration file path and template) and the department stack (pipeline platform, profiling tool, quality and testing tools, contract format and validator, governance catalog, and dead-letter queue path pattern and alert destination).
-- Gate 1 smoke checks ran, and the report shows the real output proving the tools are installed, configured, and reachable. Any missing tool is marked clearly. No tool was invented.
+- Gate 1 recorded the Execution Adapter: host capability level, coding path, parallel build path, and run and test path. The recorded capability matches what the host can actually do.
+- Gate 1 smoke checks ran, and the report shows the real output proving the tools are installed, configured, and reachable. Any missing tool or adapter path is marked clearly. No tool was invented.
 - `README.md` states the owner's goal. Existing `env.md` and `README.md` files were not overwritten. No secret value appears.
 - Gate 2 ran only after Gate 1 passed. The recorded profiling tool ran against the real source dataset.
 - Gate 2 confirmed the source is readable with configured access, schema and basic row count and freshness are observable, classification sensitivity was checked, restricted or confidential rows were not dumped to plain logs, masked fixtures are planned, and the profiling tool produced a valid baseline output without errors. Every figure has a source, a date, and the command that produced it.
@@ -71,11 +78,13 @@ If setup needs code, it follows `references/core-standards.md` (Code standard).
 - Both gates passed before the report points to `playbooks/data-day1.md` for a first trusted load.
 
 ## Output
-A data setup note: Gate 1 results, Gate 2 results, the workspace path, baseline settings, department stack, configuration file path, smoke-check and profiling commands with their real results, any missing tools, any blocker, any assumptions, and the next playbook (`playbooks/data-day1.md` for a first trusted load, only after both gates pass).
+A data setup note: Gate 1 results, Gate 2 results, the workspace path, baseline settings, department stack, Execution Adapter, configuration file path, smoke-check and profiling commands with their real results, any missing tools, any blocker, any assumptions, and the next playbook (`playbooks/data-day1.md` for a first trusted load, only after both gates pass).
 
 ## Legend
 
+- **API:** application programming interface, the interface used to trigger jobs programmatically.
 - **CI:** continuous integration, automated checks that run when code changes.
+- **CLI:** command-line interface, a command a human or an agent can run with explicit arguments.
 - **dbt:** data build tool, a Structured Query Language-based transformation and data testing framework.
 - **DLQ:** dead-letter queue, a holding place for records that failed a pipeline check.
 - **JSON:** JavaScript Object Notation, a machine-readable text format for structured results.
