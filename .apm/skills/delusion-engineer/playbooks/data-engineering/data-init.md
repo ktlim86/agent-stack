@@ -9,7 +9,7 @@ Read `references/core-standards.md` and `references/stacks/data.md`. Work in the
 
 ## When to use
 - The owner says "data init", "set up a data workspace", or "data engineering workspace".
-- `playbooks/data-engineering/data-day1.md`, `playbooks/data-engineering/data-day2.md`, or `playbooks/data-governance/data-governance.md` starts and `env.md` is missing the data pipeline platform, profiling tool, quality and testing tools, contract format, governance catalog, or dead-letter queue settings. Run data init first, then go back to that playbook.
+- `playbooks/data-engineering/data-day1.md`, `playbooks/data-engineering/data-day2.md`, or `playbooks/data-governance/data-governance.md` starts and `env.md` is missing the data pipeline platform, profiling tool, quality and testing tools, contract format, governance catalog, dead-letter queue settings, or the policy runner command. Run data init first, then go back to that playbook.
 - `playbooks/data-engineering/data-day1.md` starts and Gate 1 or Gate 2 has not passed.
 
 ## Inputs
@@ -37,6 +37,7 @@ Read `references/core-standards.md` and `references/stacks/data.md`. Work in the
    - **Data quality and data testing tools:** the exact tools, versions, and commands.
    - **Data contract format and enforcement tool:** the machine-readable contract format, such as YAML or JSON, the validator command, and how the standard pipeline enforces rules.
    - **Data governance, catalog, and tagging platform:** the catalog used to store and audit classification tags, data steward fields, Service Level Agreement (SLA) metadata, Maker-Checker sign-off (the Maker creates or updates the work, and a different Checker verifies it), and `certified` status.
+   - **Policy runner command:** the exact command that runs the department's policy runner against `policies/data-governance.yaml` and `policies/waivers.yaml`, or the paths recorded in `env.md`. If the runner does not exist yet, record `not yet built — run data-governance.md Bootstrap mode`. Do not invent a command.
    - **Dead-letter queue (DLQ) / quarantine storage and alert destination:** the configured table or path pattern and the alert target, as config keys or environment variable names only. Never write hardcoded secrets.
    If a tool is not in the repository and the owner has not named it, mark it missing. Do not invent one.
 5. **Record the Execution Adapter in `env.md`.** Record how this host and workspace execute coding, testing, parallel builds, and script runs, so Day 1, Day 2, and Governance stay generic across hosts such as Cursor, Claude Code, GitHub Copilot, OpenCode, Databricks Assistant, or a query and job-centric host such as Databricks Genie. Record:
@@ -46,7 +47,7 @@ Read `references/core-standards.md` and `references/stacks/data.md`. Work in the
    - **Run and test path:** the exact command-line interface (CLI) command or application programming interface (API, the interface used to trigger jobs programmatically) call used to run tests, contract checks, and the configurable Day 1, Day 2, and Governance scripts.
    Do not invent a capability the host does not have. If a path is unknown, mark it missing.
 6. **Write `README.md` if there isn't one.** If it exists, do not overwrite it. It states what the owner expects from this data workspace, in the owner's words.
-7. **Run Gate 1 smoke checks.** Run the recorded tool and connectivity smoke checks, and the recorded run and test path, in the cloud sandbox unless the owner asked for their local computer. Prove the environment is actually installed, configured, and reachable. Report the real output. If any smoke check fails, or a required tool or Execution Adapter path is missing, Gate 1 fails. Stop and fix the blocker. Do not start Gate 2, and do not start Day 1 development.
+7. **Run Gate 1 smoke checks.** Run the recorded tool and connectivity smoke checks, and the recorded run and test path, in the cloud sandbox unless the owner asked for their local computer. Prove the environment is actually installed, configured, and reachable. Report the real output. If the policy runner is marked `not yet built — run data-governance.md Bootstrap mode`, that mark is allowed and does not fail Gate 1. If any smoke check fails, or a required tool or Execution Adapter path is missing, Gate 1 fails. Stop and fix the blocker. Do not start Gate 2, and do not start Day 1 development.
 
 ### Gate 2 — Pre-flight data profiling check
 8. **Run Gate 2 only after Gate 1 passes.** Use the recorded data profiling tool against the real source dataset. Do this before Day 1 development or parallel builds begin. Confirm all of the following, with the command, date, and real output recorded:
@@ -68,7 +69,7 @@ If setup needs code, it follows `references/core-standards.md` (Code standard).
 - `write-clean-codes`, only if setup needs code
 
 ## Verification gate
-- Gate 1 passed: `env.md` records the baseline workspace settings (language, exact runtime versions, pinned lockfiles, strict linter, formatter and static-analysis rules, lint, type-check and test commands, CI workflow status, secrets hygiene with environment variable names only, and the external configuration file path and template) and the department stack (pipeline platform, profiling tool, quality and testing tools, contract format and validator, governance catalog, and dead-letter queue path pattern and alert destination).
+- Gate 1 passed: `env.md` records the baseline workspace settings (language, exact runtime versions, pinned lockfiles, strict linter, formatter and static-analysis rules, lint, type-check and test commands, CI workflow status, secrets hygiene with environment variable names only, and the external configuration file path and template) and the department stack (pipeline platform, profiling tool, quality and testing tools, contract format and validator, governance catalog, dead-letter queue path pattern and alert destination, and the policy runner command or the explicit mark `not yet built — run data-governance.md Bootstrap mode`).
 - Gate 1 recorded the Execution Adapter: host capability level, coding path, parallel build path, and run and test path. The recorded capability matches what the host can actually do.
 - Gate 1 smoke checks ran, and the report shows the real output proving the tools are installed, configured, and reachable. Any missing tool or adapter path is marked clearly. No tool was invented.
 - `README.md` states the owner's goal. Existing `env.md` and `README.md` files were not overwritten. No secret value appears.
@@ -78,7 +79,7 @@ If setup needs code, it follows `references/core-standards.md` (Code standard).
 - Both gates passed before the report points to `playbooks/data-engineering/data-day1.md` for a first trusted load.
 
 ## Output
-A data setup note: Gate 1 results, Gate 2 results, the workspace path, baseline settings, department stack, Execution Adapter, configuration file path, smoke-check and profiling commands with their real results, any missing tools, any blocker, any assumptions, and the next playbook (`playbooks/data-engineering/data-day1.md` for a first trusted load, only after both gates pass).
+A data setup note: Gate 1 results, Gate 2 results, the workspace path, baseline settings, department stack, policy runner command or the Bootstrap-mode mark, Execution Adapter, configuration file path, smoke-check and profiling commands with their real results, any missing tools, any blocker, any assumptions, and the next playbook (`playbooks/data-engineering/data-day1.md` for a first trusted load, only after both gates pass).
 
 ## Legend
 
