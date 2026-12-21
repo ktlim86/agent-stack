@@ -1,0 +1,34 @@
+{
+  "name": "agent-stack",
+  "version": "1.6.5",
+  "description": "Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode, GitHub Copilot, ChatGPT Codex, Gemini, Antigravity and Grok Bot.",
+  "author": {
+    "name": "ktlim86",
+    "url": "https://github.com/ktlim86"
+  },
+  "homepage": "https://github.com/ktlim86/agent-stack",
+  "repository": "https://github.com/ktlim86/agent-stack",
+  "keywords": [
+    "skills",
+    "agents",
+    "agent-skills",
+    "codex"
+  ],
+  "skills": "./.apm/skills/",
+  "interface": {
+    "displayName": "agent-stack",
+    "shortDescription": "Shared skills, agents and instructions for coding agents.",
+    "longDescription": "A shared skill, agent, and instruction pack for coding agents. Skills live in .apm/skills/. The same pack installs through Agent Package Manager or as a plugin for ChatGPT Codex and other Agent Skills hosts.",
+    "developerName": "ktlim86",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use delusion-engineer to build this change and verify it",
+      "Use deep-review on this pull request before it is handed off"
+    ],
+    "websiteURL": "https://github.com/ktlim86/agent-stack"
+  }
+}

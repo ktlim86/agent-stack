@@ -553,8 +553,303 @@ Keep the same four checks. Change only the parser and the import rule.
 
 Record the language-specific command in `env.md`. A missing guardrail command is an init failure.
 
+## 5. Starter templates
+
+Use these starters during `init` or `data-init` when the repository does not already have the matching files. Copy the starter, then replace placeholder commands and owner names with the values recorded in `env.md`. Do not weaken a check that the repository already runs.
+
+Pre-commit is a fast local seatbelt. It runs on the developer machine, on staged files, and a person or an agent can skip it with `--no-verify`. GitHub Continuous Integration (CI) plus branch protection is the unbypassable gate. A change reaches `main` only after those remote checks pass. Never treat a green pre-commit run as a substitute for CI.
+
+### Starter 1: Fast `.pre-commit-config.yaml`
+
+Keep this hook set under about 5 seconds on staged files only. It formats, runs a fast linter, scans for secrets with `gitleaks`, blocks large files, blocks a direct commit to `main`, checks merge-conflict markers and leftover debug statements, and runs the fast guardrail script from section 4.
+
+Install once:
+
+```bash
+pre-commit install
+```
+
+```yaml
+# .pre-commit-config.yaml
+# Fast local seatbelt. Runs on staged files only.
+# GitHub Continuous Integration (CI) plus branch protection is the unbypassable gate.
+default_install_hook_types: [pre-commit]
+fail_fast: false
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: check-merge-conflict
+      - id: debug-statements
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: no-commit-to-branch
+        args: [--branch, main]
+
+  - repo: local
+    hooks:
+      - id: engineering-guardrails
+        name: engineering-guardrails
+        entry: python scripts/check_engineering_guardrails.py
+        language: system
+        pass_filenames: false
+        always_run: true
+```
+
+For a TypeScript or JavaScript repository, replace the `ruff` hooks with the project's fast linter, for example `npx eslint --max-warnings=0` on staged files, and keep `gitleaks`, the large-file block, `no-commit-to-branch`, the merge-conflict and debug-statement checks, and the guardrail script.
+
+Do not put the full static type-checker, the full test suite, Static Application Security Testing (SAST), or the dependency vulnerability audit in this pre-commit file. Those belong in CI, where they cannot be skipped.
+
+### Starter 2: Shared editor config
+
+Commit these files so Cursor and Visual Studio Code (VS Code) lint, type-check, and format on save as soon as the folder opens. The examples cover Python with Ruff and Pyright, and TypeScript or JavaScript with ESLint and Prettier. Keep only the language block the repository uses. If the repository uses both, keep both.
+
+`.vscode/extensions.json`:
+
+```json
+{
+  "recommendations": [
+    "charliermarsh.ruff",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode"
+  ]
+}
+```
+
+Pyright ships with the Python language server named Pylance in this list. If the repository records `mypy` instead of Pyright, keep the Ruff extension and set the type checker in the editor to match `env.md`.
+
+`.vscode/settings.json`:
+
+```json
+{
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "explicit"
+  },
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+  "python.analysis.typeCheckingMode": "strict",
+  "python.analysis.diagnosticMode": "workspace",
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+  "eslint.useFlatConfig": true
+}
+```
+
+Cursor Hooks, in `.cursor/hooks.json`, catch errors in the agent edit loop before a commit. Use them to run the fast linter or the guardrail script after the agent edits a file. They are a local check. CI plus branch protection remains the gate that a pull request cannot skip.
+
+Example `.cursor/hooks.json`:
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": "python scripts/check_engineering_guardrails.py"
+      }
+    ]
+  }
+}
+```
+
+Replace the command with the fast linter recorded in `env.md` when that is the check the agent loop should run. Do not put secrets in hook commands.
+
+### Starter 3: Authoritative GitHub Actions CI, branch protection, and `CODEOWNERS`
+
+CI runs the full check set on every pull request. Branch protection requires those checks, and it requires a review from a code owner on the protected paths. A coding agent cannot skip this gate, and it cannot auto-merge a change that weakens its own checks.
+
+The workflow runs:
+
+- the full linter and formatter
+- the static type-checker
+- the test-mirroring and Abstract Syntax Tree (AST) import guardrail from section 4
+- unit tests and integration tests, with a diff-coverage floor on the changed lines
+- Static Application Security Testing (SAST)
+- a secrets scan
+- a dependency vulnerability audit
+- a pull request size cap
+
+`.github/workflows/ci.yml`:
+
+```yaml
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  lint-and-types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install ruff mypy
+      - name: Full linter and formatter
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Static type-checker
+        run: mypy .
+
+  guardrails-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test-mirroring and Abstract Syntax Tree import guardrail
+        run: python scripts/check_engineering_guardrails.py
+      - name: Unit tests
+        run: pytest tests --ignore=tests/integration --ignore=tests/e2e
+      - name: Integration tests
+        run: pytest tests/integration
+      - name: Diff coverage floor
+        run: |
+          pip install diff-cover pytest-cov
+          pytest --cov --cov-report=xml
+          diff-cover coverage.xml --compare-branch=origin/main --fail-under=80
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Static Application Security Testing
+        uses: github/codeql-action/analyze@v3
+        with:
+          languages: python
+      - name: Secrets scan
+        uses: gitleaks/gitleaks-action@v2
+      - name: Dependency vulnerability audit
+        run: pip install pip-audit && pip-audit
+
+  pull-request-size:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pull request size cap
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed=$(git diff --numstat "$BASE_SHA" "$HEAD_SHA" | awk '{ added += $1; deleted += $2 } END { print added + deleted + 0 }')
+          echo "Changed lines: $changed"
+          if [ "$changed" -gt 800 ]; then
+            echo "Pull request exceeds the 800-line cap."
+            exit 1
+          fi
+```
+
+Replace the Python commands with the commands recorded in `env.md` when the repository is TypeScript, JavaScript, or Go. Keep every check category. Record the size cap in `env.md` if the repository uses a different limit. The 800-line figure is a starter cap, not a reason to split a change that the owner already sized.
+
+For a TypeScript repository, the matching commands are `npx eslint .`, `npx tsc --noEmit`, the language guardrail hook, the unit and integration test commands, `npm audit --omit=dev`, and a CodeQL language of `javascript-typescript`.
+
+Branch protection on `main` must:
+
+- require a pull request
+- require the CI checks above to pass
+- require branches to be up to date before merge
+- require review from Code Owners
+- block force pushes and deletion
+- disallow bypassing the checks, including for administrators
+
+`.github/CODEOWNERS` protects the files a coding agent could otherwise edit to weaken its own checks or to auto-merge a high-risk path. Replace `@your-org/owners` with the human owner or team. A coding agent is not a code owner.
+
+```
+# .github/CODEOWNERS
+# A human owner must review changes to these paths.
+.github/workflows/          @your-org/owners
+.github/CODEOWNERS          @your-org/owners
+CODEOWNERS                  @your-org/owners
+ruff.toml                   @your-org/owners
+.ruff.toml                  @your-org/owners
+pyproject.toml              @your-org/owners
+mypy.ini                    @your-org/owners
+pyrightconfig.json          @your-org/owners
+eslint.config.js            @your-org/owners
+eslint.config.mjs           @your-org/owners
+.pre-commit-config.yaml     @your-org/owners
+.gitleaks.toml              @your-org/owners
+scripts/check_engineering_guardrails.py @your-org/owners
+guardrail-waivers.json      @your-org/owners
+**/auth/**                  @your-org/owners
+**/authentication/**        @your-org/owners
+**/authorization/**         @your-org/owners
+**/payments/**              @your-org/owners
+**/billing/**               @your-org/owners
+**/migrations/**            @your-org/owners
+**/alembic/**               @your-org/owners
+```
+
+Add the repository's real linter, formatter, and security config paths if they use other filenames. Keep the workflow, `CODEOWNERS`, guardrail script, authentication, authorization, payments, billing, and database migration rules.
+
 ## Legend
 
 - **AST:** Abstract Syntax Tree, the parsed structure of source code.
 - **CI:** continuous integration, automated checks that run when code changes.
+- **SAST:** Static Application Security Testing, a scan of source code for security flaws without running the program.
 - **TDD:** Test-Driven Development, writing the failing test before the production code.
+- **VS Code:** Visual Studio Code, the editor whose settings files Cursor also reads.

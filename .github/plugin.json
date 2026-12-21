@@ -1,0 +1,19 @@
+{
+  "name": "agent-stack",
+  "version": "1.6.5",
+  "description": "Shared skills, agents and instructions for an AI agent team, usable in GitHub Copilot and other Agent Skills hosts. Skills live in .apm/skills/.",
+  "author": {
+    "name": "ktlim86",
+    "url": "https://github.com/ktlim86"
+  },
+  "homepage": "https://github.com/ktlim86/agent-stack",
+  "repository": "https://github.com/ktlim86/agent-stack",
+  "keywords": [
+    "skills",
+    "agents",
+    "agent-skills",
+    "copilot"
+  ],
+  "skills": "./.apm/skills/",
+  "agents": "./.apm/agents/"
+}

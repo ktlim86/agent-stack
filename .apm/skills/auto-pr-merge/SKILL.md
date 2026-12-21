@@ -9,9 +9,11 @@ description: >
 
 # Auto pull request merge
 
-Version: 1.0 (2026-12-11)
+Version: 1.1 (2026-12-21)
 
 This skill is the explicit instruction to merge. The `git` skill still refuses to merge when nobody asked. Loading this skill, or a standing line in the repository instructions, is that ask. It applies to one named pull request, or to every open pull request only when the instructions say so in writing.
+
+Spell the full term first. Continuous integration (CI) means automated checks that run when code changes. A pull request (PR) is the review request that asks to bring a branch into the default branch. Maker-Checker means the agent that wrote the change cannot approve that same change.
 
 ## Standing permission
 
@@ -46,14 +48,31 @@ Every gate has to pass. If one fails, do not merge, and name the failing gate.
 - The required checks are green, or they are still running and auto-merge is allowed so GitHub will wait.
 - You can see the check names and conclusions. A missing check list is a failed gate.
 - The merge method is the one the repository already uses. If it has no stated method, use squash.
+- The repository has a non-empty, verified set of CI check categories, and every category is present and green. The required categories are:
+  - code lint and type checks
+  - tests, plus the test-structure guardrails that keep unit tests mirrored to production code
+  - security, secrets, and dependency scans
+  Never auto-merge a repository that has zero checks, or only trivial checks such as a title lint or a "hello" job. A missing category is a failed gate.
+- The pull request does not change a protected high-risk path, unless a human owner has explicitly approved that pull request and is the one who merges it. Protected paths are:
+  - `.github/workflows/`
+  - `CODEOWNERS` and `.github/CODEOWNERS`
+  - linter, formatter, and security configs
+  - guardrail scripts
+  - authentication and authorization code
+  - payments and billing code
+  - secrets and secret-scan config
+  - database migrations
+  If any of those paths changed, stop. Do not auto-merge. A human owner must approve and merge.
+- Maker-Checker separation holds. The agent that authored the pull request cannot approve its own pull request. An approval from that same agent does not count. If the only approval is from the authoring agent, the review gate fails.
+- The pull request stays within the repository's pull request size cap, when the repository records one. If the changed-line count is over that cap, do not merge.
 
 Do not pass `--admin`. Do not skip checks. Do not force the merge. Do not push commits onto the default branch. Merge one pull request, then stop. The next one is a separate run.
 
 ## Steps
 
-1. Read the pull request: number, base branch, draft state, mergeable state, review decision, and labels.
-2. Read the checks. Wait until each required check has a conclusion, unless you are only arming auto-merge because checks are still running.
-3. Apply the gates above.
+1. Read the pull request: number, base branch, draft state, mergeable state, review decision, labels, author, changed files, and changed-line count.
+2. Read the checks. Confirm the three required CI categories are present. Wait until each required check has a conclusion, unless you are only arming auto-merge because checks are still running.
+3. Apply the gates above, including the high-risk path check, Maker-Checker separation, and the size cap.
 4. Merge.
 
 Checks already green:
@@ -79,4 +98,11 @@ Leave the pull request open. Do not merge it by hand. Report the failed check an
 
 ## Change log
 
+- 1.1 (2026-12-21): Require a non-empty, verified set of Continuous Integration check categories before auto-merge: code lint and type checks, tests plus test-structure guardrails, and security, secrets, and dependency scans. Block auto-merge on protected high-risk paths unless a human owner explicitly approves and merges. Enforce Maker-Checker separation, so the agent that authored the pull request cannot approve it. Respect any repository pull request size cap. Keep the version 1.0 gates: no `--admin`, no force merge, no merging drafts, conflicts, or `do-not-merge`, and standing permission is still required.
 - 1.0 (2026-12-11): First version. Merge one pull request when its gates pass, or arm GitHub auto-merge when checks are still running and the repository allows it.
+
+## Legend
+
+- **CI:** Continuous Integration, automated checks that run when code changes.
+- **Maker-Checker:** a two-role control. The Maker creates or updates the work. The Checker is a different reviewer who verifies it.
+- **PR:** pull request, the review request that asks to bring a branch into the default branch.

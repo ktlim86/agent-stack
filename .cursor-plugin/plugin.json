@@ -1,11 +1,20 @@
 {
   "name": "agent-stack",
-  "version": "1.4.0",
-  "description": "Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode and GitHub Copilot.",
+  "displayName": "agent-stack",
+  "version": "1.6.5",
+  "description": "Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode, GitHub Copilot, ChatGPT Codex, Gemini, Antigravity and Grok Bot.",
   "author": {
-    "name": "ktlim86"
+    "name": "ktlim86",
+    "url": "https://github.com/ktlim86"
   },
+  "homepage": "https://github.com/ktlim86/agent-stack",
   "repository": "https://github.com/ktlim86/agent-stack",
+  "keywords": [
+    "skills",
+    "agents",
+    "agent-skills",
+    "cursor"
+  ],
   "skills": "./.apm/skills/",
   "agents": "./.apm/agents/",
   "rules": "./.apm/instructions/"
