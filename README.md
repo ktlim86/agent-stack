@@ -1,19 +1,19 @@
 # agent-stack
 
-Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode and GitHub Copilot through Agent Package Manager (APM). v1.0.0 shipped five skills. v1.1.0 adds twelve engineering skills, sixteen role agents, and one orchestrator instruction file. v1.2.0 adds the git, hand-off, and hand-back skills. v1.2.2 adds the delegate-coding-cursor skill and updates hand-off to 1.2. v1.2.3 adds the quant-autonomous-research and write-clean-codes skills. v1.2.4 adds the quant research pipeline, code-refactor, auto-pr-merge, and the lifestyle-mode skills. v1.2.5 adds `ios-development` and `ios-testing`. v1.3.0 adds `quant-mode`. v1.3.1 removes the four retired quant skills and updates `quant-mode` to 1.2. v1.4.0 updates `quant-mode` to 1.3. v1.5.0 adds the `step-by-step` and `reflect-and-improve` skills and updates `quant-mode` to 1.4. v1.5.1 updates quant-mode's core standards with a high bar: for all algo trading strategies, returns should be at least 1000x, without margin. v1.5.2 updates quant-mode's core standards so explanations and provider or tool behaviour must be verified against official documentation, code, or data, and so work runs in the cloud sandbox unless the owner explicitly asks to use their local computer. v1.6.0 adds `delusion-engineer`.
+Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode and GitHub Copilot through Agent Package Manager (APM). v1.0.0 shipped five skills. v1.1.0 adds twelve engineering skills, sixteen role agents, and one orchestrator instruction file. v1.2.0 adds the git, hand-off, and hand-back skills. v1.2.2 adds the delegate-coding-cursor skill and updates hand-off to 1.2. v1.2.3 adds the quant-autonomous-research and write-clean-codes skills. v1.2.4 adds the quant research pipeline, code-refactor, auto-pr-merge, and the lifestyle-mode skills. v1.2.5 adds `ios-development` and `ios-testing`. v1.3.0 adds `quant-mode`. v1.3.1 removes the four retired quant skills and updates `quant-mode` to 1.2. v1.4.0 updates `quant-mode` to 1.3. v1.5.0 adds the `step-by-step` and `reflect-and-improve` skills and updates `quant-mode` to 1.4. v1.5.1 updates quant-mode's core standards with a high bar: for all algo trading strategies, returns should be at least 1000x, without margin. v1.5.2 updates quant-mode's core standards so explanations and provider or tool behaviour must be verified against official documentation, code, or data, and so work runs in the cloud sandbox unless the owner explicitly asks to use their local computer. v1.6.0 adds `delusion-engineer`. v1.6.1 updates `delusion-engineer` to 1.1 with data init, Day 2 data engineering, and data governance playbooks.
 
 This repository is the version-controlled master copy. Edit here first, through a [pull request](CONTRIBUTING.md). After a release, sync the changed skills into the Grok Bot skill library from this repository. Do not edit a skill only in the Grok Bot library, or the two copies will drift.
 
-## Skills in v1.6.0
+## Skills in v1.6.1
 
-Skills live in `.apm/skills/<name>/`. v1.3.1 removed the retired `quant-idea-pipeline`, `quant-autonomous-research`, `quant-scientific-validator` and `quant-research-pipeline` skills. v1.4.0 updates `quant-mode` to 1.3. v1.5.0 adds the `step-by-step` and `reflect-and-improve` skills and updates `quant-mode` to 1.4. v1.5.1 updates quant-mode's core standards with a high bar: for all algo trading strategies, returns should be at least 1000x, without margin. v1.5.2 updates quant-mode's core standards so explanations and provider or tool behaviour must be verified against official documentation, code, or data, and so work runs in the cloud sandbox unless the owner explicitly asks to use their local computer. v1.6.0 adds `delusion-engineer`. Use `quant-mode` for quant research. Use `delusion-engineer` for engineering builds across web, mobile, backend, data engineering, and infrastructure.
+Skills live in `.apm/skills/<name>/`. v1.3.1 removed the retired `quant-idea-pipeline`, `quant-autonomous-research`, `quant-scientific-validator` and `quant-research-pipeline` skills. v1.4.0 updates `quant-mode` to 1.3. v1.5.0 adds the `step-by-step` and `reflect-and-improve` skills and updates `quant-mode` to 1.4. v1.5.1 updates quant-mode's core standards with a high bar: for all algo trading strategies, returns should be at least 1000x, without margin. v1.5.2 updates quant-mode's core standards so explanations and provider or tool behaviour must be verified against official documentation, code, or data, and so work runs in the cloud sandbox unless the owner explicitly asks to use their local computer. v1.6.0 adds `delusion-engineer`. v1.6.1 updates `delusion-engineer` to 1.1 and adds the data init, Day 2 data engineering, and data governance playbooks. Use `quant-mode` for quant research. Use `delusion-engineer` for engineering builds across web, mobile, backend, data engineering, and infrastructure.
 
 | Skill | Version | What it is for |
 |---|---|---|
 | [data-science-work-check](.apm/skills/data-science-work-check/SKILL.md) | 1.0 | Scrutinize a quant data science result before it is reported or approved. |
 | [momentum-strategy-architect](.apm/skills/momentum-strategy-architect/SKILL.md) | 1.1 | Design rules for a cross-sectional momentum or value-momentum idea. Load only for that family. |
 | [quant-mode](.apm/skills/quant-mode/SKILL.md) | 1.6 | Pick one of eleven quant research playbooks from the request (for example `/chart-replay` or `/research`) and run it to its verification gate. |
-| [delusion-engineer](.apm/skills/delusion-engineer/SKILL.md) | 1.0 | Pick one of nine engineering playbooks from the request (for example `/debug`, `/build`, or Day 1 data) and run it to its verification gate. Covers web, mobile, backend, data engineering, and infrastructure. |
+| [delusion-engineer](.apm/skills/delusion-engineer/SKILL.md) | 1.1 | Pick one of twelve engineering playbooks from the request (for example `/debug`, `/build`, data init, Day 1 data, Day 2 data, or data governance) and run it to its verification gate. Covers web, mobile, backend, data engineering, and infrastructure. |
 | [write-clean-codes](.apm/skills/write-clean-codes/SKILL.md) | 1.1 | Enforce SOLID/DRY architecture, detailed comments, static linting, and isolated unit/E2E testing. |
 | [code-refactor](.apm/skills/code-refactor/SKILL.md) | 1.0 | Move duplicated code into a common package, one extraction per branch, update every caller, and test before committing. |
 | [deep-review](.apm/skills/deep-review/SKILL.md) | 1.0 | Critique your own work or someone else's before it is handed off, approved or reported. |
@@ -115,17 +115,17 @@ Other official options (pip, WinGet, and Scoop) are on the [installation page](h
 
 ### 2. Install this stack at a fixed release
 
-From your project, install release v1.6.0. The `#v1.6.0` at the end selects that release, not a later one. v1.6.0 adds `delusion-engineer`.
+From your project, install release v1.6.1. The `#v1.6.1` at the end selects that release, not a later one. v1.6.1 updates `delusion-engineer` to 1.1 with data init, Day 2 data engineering, and data governance playbooks.
 
 ```bash
-apm install ktlim86/agent-stack#v1.6.0 --target copilot,claude,cursor,opencode
+apm install ktlim86/agent-stack#v1.6.1 --target copilot,claude,cursor,opencode
 ```
 
 `--target` names the tools to write files for: GitHub Copilot (`copilot`), Claude Code (`claude`), Cursor (`cursor`), and OpenCode (`opencode`). APM can detect a tool that is already set up: a `.claude/` directory or `CLAUDE.md` for Claude Code, a `.cursor/` directory or `.cursorrules` for Cursor, a `.opencode/` directory for OpenCode, and Copilot files under `.github/` for GitHub Copilot. If it finds no tool, the install stops, so pass `--target` on a new project. The exact signals are in [apm install](https://microsoft.github.io/apm/reference/cli/install/) and the [targets matrix](https://microsoft.github.io/apm/reference/targets-matrix/).
 
 Each skill also has its own `Version:` line inside its `SKILL.md`. Skills are not tagged one by one. You install the repository release.
 
-To take a newer release, run the same command with the new tag, for example `apm install ktlim86/agent-stack#v1.6.0`. `apm outdated` reports when a newer tag exists. `apm update` refreshes packages to the latest matching release and asks before it changes anything. See [Update and refresh](https://microsoft.github.io/apm/consumer/update-and-refresh/).
+To take a newer release, run the same command with the new tag, for example `apm install ktlim86/agent-stack#v1.6.1`. `apm outdated` reports when a newer tag exists. `apm update` refreshes packages to the latest matching release and asks before it changes anything. See [Update and refresh](https://microsoft.github.io/apm/consumer/update-and-refresh/).
 
 ### Cursor / Grok Bot plugin
 
@@ -164,7 +164,7 @@ Say the skill name in the request. Example: "use deep-review on this".
 |---|---|
 | data-science-work-check | Scrutinize a quant data science result before it is reported or approved. |
 | quant-mode | Pick a quant research playbook from the request, such as chart replay, quick test, validate, or run it end to end, and follow it. |
-| delusion-engineer | Pick an engineering playbook from the request, such as spec, build, verify, optimize, debug, ship, Day 1 data, or build end to end, and follow it. Covers web, mobile, backend, data engineering, and infrastructure. |
+| delusion-engineer | Pick an engineering playbook from the request, such as spec, build, verify, optimize, debug, ship, data init, Day 1 data, Day 2 data, data governance, or build end to end, and follow it. Covers web, mobile, backend, data engineering, and infrastructure. |
 | momentum-strategy-architect | Design or audit a cross-sectional momentum or value-momentum idea. |
 | code-refactor | Reorganize duplicated code into a common package, one extraction per branch, and test the callers before committing. |
 | deep-review | Critique your own work, or someone else's, before it is handed off, approved, or reported. |
