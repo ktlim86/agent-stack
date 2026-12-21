@@ -87,7 +87,7 @@ When the owner says `/build` or "build end to end", use `playbooks/auto-end-to-e
 
 ## Change log
 
-- 1.1 (2026-12-21): add `data-day2` and `data-governance`. Eleven playbooks. Day 1 certification now waits for the Maker-Checker gate. Day 2 operates live pipelines with Service Level Agreement monitoring, dead-letter queue replay, schema-drift repair, contract evolution, performance and cost drift, and a scheduled governance audit. Day 1, Day 2, and Governance work must end in a deterministic callable script or command-line interface that a human or a Large Language Model agent can rerun.
+- 1.1 (2026-12-21): add `data-day2` and `data-governance`. Eleven playbooks. Day 1 certification now waits for the Maker-Checker gate. Day 2 operates live pipelines with Service Level Agreement monitoring, dead-letter queue replay, schema-drift repair, contract evolution, performance and cost drift, and a scheduled governance audit. Day 1, Day 2, and Governance work must end in a deterministic, configurable callable script or command-line interface that a human or a Large Language Model agent can rerun. Day 1 writes a Feature Map and Dependency Graph before parallel worktree builds.
 - 1.0 (2026-12-21): first version. Nine playbooks, two reference files and five stack references for engineering work from init through ship, including data engineering and the Day 1 data closed loop. Core standards require strict linter rules, minimal function-contract comments only, and no shortcuts. Multi-step tasks use `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`.
 
 ## Legend
