@@ -9,7 +9,7 @@
     {
       "name": "agent-stack",
       "source": "./",
-      "version": "1.6.6",
+      "version": "1.7.0",
       "description": "Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode, GitHub Copilot, ChatGPT Codex, Gemini, Antigravity and Grok Bot."
     }
   ]

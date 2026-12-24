@@ -1,5 +1,16 @@
 # Change log
 
+## v1.7.0 (2026-12-24)
+
+- The package version in `apm.yml` is 1.7.0. Plugin manifests use 1.7.0 as well.
+- Add `career-mentor-playbooks` 1.0. Four playbooks: resume critique and rewrite, workplan to high-value impact, LinkedIn role scan and standout map, and recruiter marketing and positioning.
+
+| Skill | Version |
+|---|---|
+| career-mentor-playbooks | 1.0 |
+
+Earlier skills keep the versions from v1.6.6. Agents are unchanged.
+
 ## v1.6.6 (2026-12-21)
 
 - The package version in `apm.yml` is 1.6.6. Plugin manifests use 1.6.6 as well.
