@@ -40,6 +40,7 @@ Skills live in `.apm/skills/<name>/`. v1.3.1 removed the retired `quant-idea-pip
 | [ios-testing](.apm/skills/ios-testing/SKILL.md) | 1.0 | Unit tests for iOS decision logic, and Appium flows from a config file for critical screens, including a step a person can finish. |
 | [step-by-step](.apm/skills/step-by-step/SKILL.md) | 1.0 | Write out the steps of a task one by one so that each step can be checked, with the big picture first. Use a task-based list by default, and show a feature map only when the user asks for one. |
 | [reflect-and-improve](.apm/skills/reflect-and-improve/SKILL.md) | 1.0 | At the end of a task, replay the conversation step by step, turn each owner correction into a rule, check the rule by replaying the task, and propose the change in a pull request for the owner to review. |
+| [career-mentor-playbooks](.apm/skills/career-mentor-playbooks/SKILL.md) | 1.0 | Resume critique and rewrite, workplan-to-impact, LinkedIn role scan and standout map, and recruiter marketing and positioning. |
 
 SHA-256 is a fixed-length fingerprint made from text, used here so every task has a stable ID. OWASP is a published list of common web security failures.
 
@@ -204,6 +205,7 @@ Say the skill name in the request. Example: "use deep-review on this".
 | vanilla-frontend | Follow HTML, CSS, and plain JavaScript patterns for a frontend story. |
 | ios-development | Build or change an iOS screen or feature with Swift and SwiftUI. |
 | ios-testing | Unit-test iOS decision logic, and drive a critical screen with Appium from a config file. |
+| career-mentor-playbooks | Critique or rewrite a resume, turn a workplan into high-value impact, scan LinkedIn roles for fit and gaps, or draft recruiter positioning and outreach. |
 | git-agent | Run git for one branch and worktree. Do not merge; a human merges. |
 | github-project-sync | Sync product notes to a GitHub Project. |
 | story-card-creator | Split a requirements document into story cards. |
