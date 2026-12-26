@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode, GitHub Copilot, ChatGPT Codex, Gemini, Antigravity and Grok Bot.",
-    "version": "1.7.1"
+    "version": "1.7.2"
   },
   "plugins": [
     {
       "name": "agent-stack",
       "source": "./",
-      "version": "1.7.1",
+      "version": "1.7.2",
       "description": "Shared skills, agents and instructions for an AI agent team, usable in Cursor, Claude Code, OpenCode, GitHub Copilot, ChatGPT Codex, Gemini, Antigravity and Grok Bot.",
       "skills": "./.apm/skills/",
       "agents": "./.apm/agents/",

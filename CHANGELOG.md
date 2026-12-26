@@ -1,5 +1,16 @@
 # Change log
 
+## v1.7.2 (2026-12-26)
+
+- The package version in `apm.yml` is 1.7.2. Plugin manifests use 1.7.2 as well.
+- `delusion-engineer` 1.8: TypeScript and JavaScript unit tests now mirror `src/` under `tests/` (for example `src/orders/pricing.ts` maps to `tests/orders/pricing.test.ts`) instead of colocating inside `src/`. `src/` holds production code only.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.8 |
+
+Earlier skills keep the versions from v1.7.1. Agents are unchanged.
+
 ## v1.7.1 (2026-12-26)
 
 - The package version in `apm.yml` is 1.7.1. Plugin manifests use 1.7.1 as well.

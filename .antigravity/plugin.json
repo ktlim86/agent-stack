@@ -1,6 +1,6 @@
 {
   "name": "agent-stack",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "Shared skills, agents and instructions for an AI agent team. Antigravity loads skills from .apm/skills/. Gemini CLI uses gemini-extension.json and the same skills directory.",
   "skills": "./.apm/skills/",
   "skillsDir": ".apm/skills"
