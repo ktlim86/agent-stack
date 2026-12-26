@@ -196,7 +196,7 @@ title: <short title>
 status: draft
 story_points: <1 | 2 | 3 | 5 | 8>
 depends_on: []
-wave: <wave number>
+sprint: <sprint number>
 ---
 
 # <title>
@@ -233,7 +233,7 @@ Use this block only for a data project. Leave it out of a general software proje
 - contract_ref: <path to the machine-readable data contract>
 ```
 
-Story points use the Fibonacci scale `1, 2, 3, 5, 8`. If a card is larger than 8, split it before building. `owned_paths` must not overlap another story card in the same wave.
+Story points use the Fibonacci scale `1, 2, 3, 5, 8`. If a card is larger than 8, split it before building. `owned_paths` must not overlap another story card in the same sprint.
 
 ### Filled-in example (example data only)
 
@@ -247,7 +247,7 @@ title: Read order status endpoint
 status: draft
 story_points: 3
 depends_on: []
-wave: 0
+sprint: 0
 ---
 
 # Read order status endpoint
@@ -281,7 +281,7 @@ As a signed-in customer, I need a read-only order status endpoint, so that the s
 - actual_vs_estimated: Example data only. Estimated 3 story points; measured 18 minutes.
 ```
 
-A second example card, `story_0002`, would depend on `story_0001`, use wave `1`, and own a different path such as `src/orders/status_page.tsx`.
+A second example card, `story_0002`, would depend on `story_0001`, use sprint `1`, and own a different path such as `src/orders/status_page.tsx`.
 
 ### Filled-in example for a data project (example data only)
 
@@ -293,7 +293,7 @@ title: Load and type daily orders
 status: draft
 story_points: 3
 depends_on: []
-wave: 0
+sprint: 0
 ---
 
 # Load and type daily orders
@@ -332,7 +332,7 @@ As a finance analyst, I need typed daily orders, so that reconciliation can join
 
 ## 3. Feature Map and Dependency Graph (`feature-map.yaml`)
 
-Treat the map as a Directed Acyclic Graph (DAG), a graph of dependencies with no loops. Wave 0 is every story card with no upstream dependencies. Each later wave is every story card whose dependencies all finished in earlier waves. Record total story points per wave and the critical path (the longest dependency chain of story points).
+Treat the map as a Directed Acyclic Graph (DAG), a graph of dependencies with no loops. Sprint 0 is every story card with no upstream dependencies. Each later sprint is every story card whose dependencies all finished in earlier sprints. Record total story points per sprint and the critical path (the longest dependency chain of story points).
 
 ### Blank template
 
@@ -344,7 +344,7 @@ stories:
     story_file: docs/stories/story_YYYY.md
     story_points: 0
     depends_on: []
-    wave: 0
+    sprint: 0
     owned_paths: []
     verify_cmd: <exact test, check, or contract-check command>
     started_at: null
@@ -352,8 +352,8 @@ stories:
     actual_duration: null
     # Optional fields (data projects)
     # contract_ref: <path to the machine-readable data contract>
-waves:
-  - wave: 0
+sprints:
+  - sprint: 0
     stories: []
     total_story_points: 0
 critical_path:
@@ -373,7 +373,7 @@ stories:
     story_file: docs/stories/story_0001.md
     story_points: 3
     depends_on: []
-    wave: 0
+    sprint: 0
     owned_paths:
       - src/orders/status_handler.ts
       - src/orders/status_handler.test.ts
@@ -386,7 +386,7 @@ stories:
     story_points: 5
     depends_on:
       - story_0001
-    wave: 1
+    sprint: 1
     owned_paths:
       - src/orders/status_page.tsx
       - src/orders/status_page.test.tsx
@@ -394,12 +394,12 @@ stories:
     started_at: "2026-12-21T09:20:00Z"
     completed_at: "2026-12-21T09:47:00Z"
     actual_duration: 27m
-waves:
-  - wave: 0
+sprints:
+  - sprint: 0
     stories:
       - story_0001
     total_story_points: 3
-  - wave: 1
+  - sprint: 1
     stories:
       - story_0002
     total_story_points: 5
@@ -420,7 +420,7 @@ stories:
     story_file: docs/stories/story_0003.md
     story_points: 3
     depends_on: []
-    wave: 0
+    sprint: 0
     owned_paths:
       - sql/load_orders.sql
       - staging.orders
@@ -434,7 +434,7 @@ stories:
     story_points: 5
     depends_on:
       - story_0003
-    wave: 1
+    sprint: 1
     owned_paths:
       - sql/build_orders_daily.sql
       - mart.orders_daily
@@ -443,12 +443,12 @@ stories:
     completed_at: "2026-12-21T09:47:00Z"
     actual_duration: 27m
     contract_ref: contracts/orders.yaml
-waves:
-  - wave: 0
+sprints:
+  - sprint: 0
     stories:
       - story_0003
     total_story_points: 3
-  - wave: 1
+  - sprint: 1
     stories:
       - story_0004
     total_story_points: 5
@@ -461,14 +461,14 @@ critical_path:
 
 ### Story points versus actual completion duration (example data only)
 
-| Story or wave | Story points | started_at | completed_at | actual_duration |
+| Story or sprint | Story points | started_at | completed_at | actual_duration |
 |---|---|---|---|---|
 | story_0001 | 3 | 2026-12-21T09:00:00Z | 2026-12-21T09:18:00Z | 18 minutes |
 | story_0002 | 5 | 2026-12-21T09:20:00Z | 2026-12-21T09:47:00Z | 27 minutes |
-| wave 0 | 3 | 2026-12-21T09:00:00Z | 2026-12-21T09:18:00Z | 18 minutes |
-| wave 1 | 5 | 2026-12-21T09:20:00Z | 2026-12-21T09:47:00Z | 27 minutes |
+| sprint 0 | 3 | 2026-12-21T09:00:00Z | 2026-12-21T09:18:00Z | 18 minutes |
+| sprint 1 | 5 | 2026-12-21T09:20:00Z | 2026-12-21T09:47:00Z | 27 minutes |
 
-These timestamps and durations are example data. A real run must copy them from command or run output and must not invent them. Record `started_at`, `completed_at`, and `actual_duration` for each story card and wave.
+These timestamps and durations are example data. A real run must copy them from command or run output and must not invent them. Record `started_at`, `completed_at`, and `actual_duration` for each story card and sprint.
 
 ## Legend
 
