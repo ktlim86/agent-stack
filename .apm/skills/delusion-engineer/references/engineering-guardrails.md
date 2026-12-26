@@ -186,10 +186,10 @@ Every unit test file mirrors the production source tree and is named after the p
 | Production file | Unit test file |
 |---|---|
 | `src/orders/pricing.py` | `tests/orders/test_pricing.py` |
-| `src/orders/pricing.ts` | `src/orders/pricing.test.ts` |
+| `src/orders/pricing.ts` | `tests/orders/pricing.test.ts` |
 | `orders/pricing.go` | `orders/pricing_test.go` |
 
-Integration tests live in `tests/integration/`. End-to-end tests live in `tests/e2e/`. Name those files after the workflow or contract, never after a number or ticket.
+Keep `src/` for production code only. TypeScript and JavaScript unit tests live under `tests/`, mirroring the production tree (`src/orders/pricing.ts` maps to `tests/orders/pricing.test.ts`). Integration tests live in `tests/integration/`. End-to-end tests live in `tests/e2e/`. Name those files after the workflow or contract, never after a number or ticket.
 
 ### Banned test filenames
 
@@ -791,7 +791,7 @@ Run the refactoring step when the pull request is a behavior-preserving refactor
 
 Keep the same checks. Change only the parser and the import rule.
 
-- TypeScript and JavaScript: reject the banned filenames above, including numbered UI specs. Require `src/orders/pricing.ts` to have `src/orders/pricing.test.ts` or `tests/orders/pricing.test.ts`. Parse imports with the TypeScript compiler API or `eslint` and fail when the test file does not import the mirrored module. Fail on `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, shortcut markers, empty `catch {}`, and banned waits in UI specs. On a refactoring pull request, fail when `eslint` complexity, `jscpd` duplication, or file length is higher than on the base commit. Run `eslint`, `tsc --noEmit`, duplicate-code detection, unused-export detection, and `npm audit`.
+- TypeScript and JavaScript: reject the banned filenames above, including numbered UI specs. Require `src/orders/pricing.ts` to have `tests/orders/pricing.test.ts`. Keep `src/` for production code only. Parse imports with the TypeScript compiler API or `eslint` and fail when the test file does not import the mirrored module. Fail on `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, shortcut markers, empty `catch {}`, and banned waits in UI specs. On a refactoring pull request, fail when `eslint` complexity, `jscpd` duplication, or file length is higher than on the base commit. Run `eslint`, `tsc --noEmit`, duplicate-code detection, unused-export detection, and `npm audit`.
 - Go: reject banned filenames. Require `orders/pricing.go` to have `orders/pricing_test.go` in the same package. Fail when the test file does not use that package's exported unit. Fail on `//nolint`, shortcut markers, and ignored errors such as `_ = risky()`. On a refactoring pull request, fail when `gocyclo`, `dupl`, or `funlen` figures are higher than on the base commit. Run `golangci-lint` and `govulncheck`.
 
 Record the language-specific command in `env.md`. A missing guardrail command is an init failure.

@@ -269,10 +269,10 @@ As a signed-in customer, I need a read-only order status endpoint, so that the s
 - outputs: `GET /orders/{order_id}`
 - owned_paths:
   - `src/orders/status_handler.ts`
-  - `src/orders/status_handler.test.ts`
+  - `tests/orders/status_handler.test.ts`
 
 ## Verify command
-`verify_cmd`: `npm test -- src/orders/status_handler.test.ts`
+`verify_cmd`: `npm test -- tests/orders/status_handler.test.ts`
 
 ## Completion duration tracking
 - started_at: 2026-12-21T09:00:00Z
@@ -376,8 +376,8 @@ stories:
     sprint: 0
     owned_paths:
       - src/orders/status_handler.ts
-      - src/orders/status_handler.test.ts
-    verify_cmd: npm test -- src/orders/status_handler.test.ts
+      - tests/orders/status_handler.test.ts
+    verify_cmd: npm test -- tests/orders/status_handler.test.ts
     started_at: "2026-12-21T09:00:00Z"
     completed_at: "2026-12-21T09:18:00Z"
     actual_duration: 18m
@@ -389,8 +389,8 @@ stories:
     sprint: 1
     owned_paths:
       - src/orders/status_page.tsx
-      - src/orders/status_page.test.tsx
-    verify_cmd: npm test -- src/orders/status_page.test.tsx
+      - tests/orders/status_page.test.tsx
+    verify_cmd: npm test -- tests/orders/status_page.test.tsx
     started_at: "2026-12-21T09:20:00Z"
     completed_at: "2026-12-21T09:47:00Z"
     actual_duration: 27m
