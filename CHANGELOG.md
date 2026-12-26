@@ -1,5 +1,16 @@
 # Change log
 
+## v1.7.1 (2026-12-26)
+
+- The package version in `apm.yml` is 1.7.1. Plugin manifests use 1.7.1 as well.
+- `delusion-engineer` 1.7: rename Agile Feature Map execution groups from wave/waves to sprint/sprints. Story cards, `feature-map.yaml`, spec, build, init, Day 1, data-init, the playbook index, and the data stack now use `sprint:`, `sprints:`, Sprint 0, sprint order, and `--sprint <n>`.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.7 |
+
+Earlier skills keep the versions from v1.7.0. Agents are unchanged.
+
 ## v1.7.0 (2026-12-24)
 
 - The package version in `apm.yml` is 1.7.0. Plugin manifests use 1.7.0 as well.

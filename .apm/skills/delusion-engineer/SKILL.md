@@ -11,7 +11,7 @@ description: >-
 
 # delusion-engineer
 
-Version: 1.6 (2026-12-21)
+Version: 1.7 (2026-12-26)
 
 One skill, fourteen playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -101,6 +101,7 @@ When the owner says `/build` or "build end to end", use `playbooks/software-engi
 
 ## Change log
 
+- 1.7 (2026-12-26): rename Agile Feature Map execution groups from wave/waves to sprint/sprints. Story cards, `feature-map.yaml`, spec, build, init, Day 1, data-init, the playbook index, and the data stack now use `sprint:`, `sprints:`, Sprint 0, sprint order, and `--sprint <n>`.
 - 1.6 (2026-12-21): add `playbooks/shared/refactor.md` and `playbooks/software-engineering/ui-test.md`. Fourteen playbooks. A refactoring pull request preserves 100% of external behavior and public contracts, locks characterization tests before production code changes, and must show lower-or-equal cyclomatic complexity, duplication, and function and file length. User interface tests use user-facing selectors only, ban arbitrary waits, require three consecutive passes, fail on uncaught runtime errors, check desktop and mobile viewports, and run an automated accessibility gate. `references/engineering-guardrails.md` adds mechanical checks for those rules. `init` sets up the user interface test runner when the repository has a user interface. `build` routes structural cleanup to `refactor` as a separate pull request. `verify` runs `ui-test` for user interface changes. Add `references/env-template.md` as the canonical `env.md` template for `init` and `data-init`, with structured fields for workspace metadata, exact runtimes, environment manager and package backend, separate unit, integration, end-to-end, and user interface test commands, quality gates, target platform, agentic tools, Execution Adapter, secrets hygiene, and the optional data engineering stack. `refactor.md` is shared by software engineering and data engineering. A data pipeline refactor also requires shadow-run output parity, Data Contract and `certified` tag preservation, and no mixed contract or business-logic change.
 - 1.5 (2026-12-21): add three starter templates to `references/engineering-guardrails.md`. Starter 1 is a fast `.pre-commit-config.yaml` that stays a local seatbelt. Starter 2 is shared Cursor and Visual Studio Code settings so linting, type checking, and format-on-save work on open, with a short note on Cursor Hooks. Starter 3 is the authoritative GitHub Actions Continuous Integration workflow, branch protection, and `CODEOWNERS` rules so a coding agent cannot weaken its own checks or auto-merge a high-risk path.
 - 1.4 (2026-12-21): add `references/engineering-guardrails.md`. Init and data-init now record the host-agnostic Execution Adapter and wire strict linter rules, complexity and length caps, and the mechanical guardrail script into pre-commit and continuous integration. Build uses that adapter, defaults to `delegate-coding-cursor` in Cursor or Grok Bot, and requires Test-Driven Development in the mirrored test file. Verify fails on unwaived suppressions, orphaned or generic test files, or a unit test that does not import its production module. Data pipelines and callable scripts inherit the same gates.

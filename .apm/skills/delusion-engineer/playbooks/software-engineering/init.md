@@ -31,7 +31,7 @@ Read `references/core-standards.md`, `references/engineering-guardrails.md`, and
 3. **Record the Execution Adapter in `env.md`.** Record how this host and workspace execute coding, testing, parallel builds, and script runs, so later playbooks stay generic across hosts such as Cursor, Grok Bot, Claude Code, GitHub Copilot, or OpenCode. Record:
    - **Host capability level:** what the current host can actually do. Examples: full repository coding plus local or sandbox shell plus Git worktrees; workspace notebooks or jobs; or query-only and job-trigger-only.
    - **Coding path:** how code changes are made. When the host is Cursor or Grok Bot, the default is `delegate-coding-cursor`. Other examples: native agent edits on a feature branch, or handing off a pull-request specification to a coding-capable agent when the host is read-only.
-   - **Parallel build path:** how independent Feature Map waves run in parallel. Use Git worktrees plus an agent swarm when the host supports a local filesystem and Git. Otherwise use separate branches or sequential wave execution.
+   - **Parallel build path:** how independent Feature Map sprints run in parallel. Use Git worktrees plus an agent swarm when the host supports a local filesystem and Git. Otherwise use separate branches or sequential sprint execution.
    - **Run and test path:** the exact command-line interface command used to run tests, lint, type-check, and the engineering guardrail script.
    Do not invent a capability the host does not have. If a path is unknown, mark it missing.
 4. **Write `README.md` if there isn't one.** It states what the owner expects from this workspace, in the owner's words. Include the goal, the stack in scope, any limits, and what "done" looks like.

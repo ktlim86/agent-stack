@@ -1,6 +1,6 @@
 {
   "name": "agent-stack",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Shared skills, agents and instructions for an AI agent team, usable in GitHub Copilot and other Agent Skills hosts. Skills live in .apm/skills/.",
   "author": {
     "name": "ktlim86",
