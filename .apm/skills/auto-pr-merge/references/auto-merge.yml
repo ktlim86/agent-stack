@@ -3,7 +3,7 @@
 # Replace placeholder owners and model identifiers. Do not commit secrets.
 
 max_prod_changed_lines: 800
-# Set max_prod_changed_lines to 0 only when the owner disables the cap on purpose.
+# Exact cap key: max_prod_changed_lines. Set it to 0 only when the owner disables the cap on purpose.
 
 exclude_from_production_count:
   - "tests/**"

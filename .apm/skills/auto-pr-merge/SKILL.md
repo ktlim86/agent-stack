@@ -69,7 +69,7 @@ Every gate has to pass. If one fails, do not merge, and name the failing gate. V
   - live trading execution
   If any of those paths changed, stop. Do not auto-merge. A human owner must approve and merge.
 - Maker-Checker separation holds. The agent that authored the pull request cannot approve its own pull request. An approval from that same agent does not count. If the only approval is from the authoring agent, the review gate fails.
-- The pull request stays within the repository's pull request size cap. The default cap is **800 changed production lines**, excluding tests, lockfiles, generated files, and docs. Read the cap from `.github/auto-merge.yml` when that file exists. A value of `0` disables the cap only when the owner set that value on purpose. If the production-line count is over the cap, do not auto-merge.
+- The pull request stays within the repository's pull request size cap. The default cap is **800 changed production lines**, excluding tests, lockfiles, generated files, and docs. Read the cap from the `max_prod_changed_lines` key in `.github/auto-merge.yml` when that file exists. A value of `0` disables the cap only when the owner set that value on purpose. An unrecognized cap key, or a non-integer or negative cap, fails closed. If the production-line count is over the cap, do not auto-merge.
 
 Do not pass `--admin`. Do not skip checks. Do not force the merge. Do not push commits onto the default branch. Merge one pull request, then stop. The next one is a separate run.
 
@@ -80,7 +80,7 @@ All seven criteria must pass, together with the mechanical gates above. A miss o
 1. **Single, clear scope.** One story, fix, or task. No unrelated drive-by refactors.
 2. **Traceability to intent.** The pull request links to its issue, story card, or specification, and it delivers that exact scope.
 3. **Complete pull request description.** Say what changed, why, the exact verification commands and test counts, and any user-facing or configuration impact.
-4. **Right-sized production diff.** Default cap of **800 changed production lines** per pull request, excluding tests, lockfiles, generated files, and docs. The cap is configurable in `.github/auto-merge.yml`. Set `0` only when the owner needs to disable it on purpose.
+4. **Right-sized production diff.** Default cap of **800 changed production lines** per pull request, excluding tests, lockfiles, generated files, and docs. The cap is the `max_prod_changed_lines` key in `.github/auto-merge.yml`. Set `0` only when the owner needs to disable it on purpose.
 5. **Real test coverage.** Mirrored unit tests live under `tests/`, never colocated in `src/`. A bug fix adds a regression test. No skipped tests, weakened assertions, or unwaived linter or type suppressions.
 6. **Safe and reversible.** Configuration and database changes are additive and idempotent, meaning a retry does not double-apply the change. No destructive data operations. The change is cleanly undoable with `git revert`.
 7. **Docs and version hygiene.** Update `README.md`, config examples, and version or changelog entries when user-facing behavior or schemas change.
@@ -127,13 +127,13 @@ This is a $0 script in GitHub Actions. It checks:
 - the 800-line production diff cap
 - the 3 required CI categories
 - `.security/waivers.yml` validity and expiry
-- Maker is not Checker
+- Maker is not Checker, whenever both `MAKER` and `CHECKER` identities are supplied
 
-Copy `references/check_auto_merge_gates.py` as the starter Layer 1 script.
+Copy `references/check_auto_merge_gates.py` as the starter Layer 1 script. The triage workflow reads `MAKER` from the pull request author and `CHECKER` from `vars.AUTO_MERGE_CHECKER_ACTOR`, a `workflow_dispatch` input, or the review author. Do not hardcode a bot login as the Checker identity. If `CHECKER` is empty, Layer 1 skips the identity comparison; Layer 2 still requires a separate Checker session.
 
 ### Layer 2 — Independent AI semantic Checker
 
-The Checker runs in a separate sandbox or session from the Maker. A different model family is recommended. The Maker must not run this check on its own pull request.
+The Checker runs in a separate sandbox or session from the Maker. A different model family is recommended. The Maker must not run this check on its own pull request. Layer 2 enforces that separate Maker and Checker agent sessions even when Layer 1 did not receive both identities.
 
 - **CI green → `low` reasoning.** Fast audit of the diff, the pull request description, and the specification against the 7 Good Pull Request criteria. `PASS` may auto-merge to `main` when every other gate also passes. `BLOCK` stops with exact file and line findings.
 - **CI failed → `medium` reasoning.** Deeper root-cause triage. **Never bypass a red CI check to merge.** Route either to a real code, test, or lint fix on the Maker branch, or, if the failure is an unfixable upstream security advisory such as `pip-audit` or `npm audit` with no patch yet, stop in Red and draft a time-bound `.security/waivers.yml` entry for human owner approval.
@@ -212,7 +212,7 @@ Leave the pull request open. Do not merge it by hand. Report the failed check an
 
 ## References
 
-- `references/auto-merge.yml`: repository config for the 800-line cap, Red and Yellow path rules, Checker model, tiered reasoning, and waiver ceilings.
+- `references/auto-merge.yml`: repository config for the `max_prod_changed_lines` 800-line cap, Red and Yellow path rules, Checker model, tiered reasoning, and waiver ceilings.
 - `references/waivers.yml`: time-bound waiver schema and an example entry.
 - `references/check_security_waivers.py`: CI wrapper for `pip-audit` and `npm audit` JavaScript Object Notation (JSON) output.
 - `references/waiver-recheck.yml`: weekly recheck cron workflow.

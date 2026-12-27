@@ -161,19 +161,58 @@ def identities_collide(maker: str, checker: str) -> bool:
     return bool(left) and bool(right) and left == right
 
 
+KNOWN_CAP_KEYS = ("max_prod_changed_lines", "production_line_cap")
+UNKNOWN_CAP_KEYS = ("max_changed_lines", "max_lines", "prod_cap", "production_cap", "line_cap")
+
+
+def parse_cap_value(raw: Any) -> int:
+    """Return a validated cap integer. 0 disables the cap."""
+    if isinstance(raw, bool) or not isinstance(raw, int):
+        raise ValueError(f"cap must be an integer, got {raw!r}")
+    if raw < 0:
+        raise ValueError(f"cap must be 0 or greater, got {raw}")
+    return raw
+
+
 def read_cap(config: dict[str, Any]) -> int:
-    """Read the production-line cap from config. Defaults to 800."""
+    """Read max_prod_changed_lines from config. Fail closed on a bad cap key."""
+    for section_name in ("limits", "cap"):
+        section = config.get(section_name)
+        if isinstance(section, dict):
+            unknown = [key for key in section if key not in KNOWN_CAP_KEYS]
+            if unknown:
+                raise ValueError(f"unrecognized cap key {unknown[0]} in {section_name}")
+            for key in KNOWN_CAP_KEYS:
+                if key in section:
+                    return parse_cap_value(section[key])
+    for key in UNKNOWN_CAP_KEYS:
+        if key in config and "max_prod_changed_lines" not in config:
+            raise ValueError(f"unrecognized cap key {key}")
     if "max_prod_changed_lines" in config:
-        return int(config["max_prod_changed_lines"])
+        return parse_cap_value(config["max_prod_changed_lines"])
     if "production_line_cap" in config:
-        return int(config["production_line_cap"])
+        return parse_cap_value(config["production_line_cap"])
     return DEFAULT_CAP
 
 
-def emit_red(message: str) -> int:
+def load_checks(path: Path) -> list[dict[str, Any]]:
+    """Load check objects from a checks JSON file."""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(payload, list):
+        checks = payload
+    elif isinstance(payload, dict):
+        checks = payload.get("check_runs", payload.get("checks"))
+    else:
+        raise ValueError("checks JSON must be a list or an object")
+    if not isinstance(checks, list) or any(not isinstance(item, dict) for item in checks):
+        raise ValueError("checks JSON must contain a list of check objects")
+    return checks
+
+
+def emit_red(message: str, cap: int = DEFAULT_CAP) -> int:
     """Print a structured Red-lane failure and return exit code 1."""
     print("production_lines=0")
-    print(f"cap={DEFAULT_CAP}")
+    print(f"cap={cap}")
     print("lane=red")
     print("deterministic Checker failed:")
     print(f"- {message}")
@@ -222,10 +261,9 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         config = load_yaml(config_path)
-    except (OSError, SystemExit) as exc:
+        cap = read_cap(config)
+    except (OSError, SystemExit, ValueError, TypeError) as exc:
         return emit_red(f"could not read config file {args.config}: {exc}")
-
-    cap = read_cap(config)
     excludes = list(config.get("exclude_from_production_count") or DEFAULT_EXCLUDES)
     red_paths = list(config.get("red_paths") or [])
     files = changed_files(args.base, args.head)
@@ -249,8 +287,10 @@ def main(argv: list[str] | None = None) -> int:
                 lane = "red"
 
     if args.checks_json:
-        checks_payload = json.loads(Path(args.checks_json).read_text(encoding="utf-8"))
-        checks = checks_payload if isinstance(checks_payload, list) else checks_payload.get("checks", [])
+        try:
+            checks = load_checks(Path(args.checks_json))
+        except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
+            return emit_red(f"could not read checks JSON {args.checks_json}: {exc}", cap)
         ci_failures = check_ci_categories(checks, config.get("required_ci_categories") or {})
         failures.extend(ci_failures)
         if ci_failures:

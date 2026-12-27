@@ -154,7 +154,9 @@ class CiAndIdentityTests(unittest.TestCase):
     def test_maker_and_checker_must_differ(self) -> None:
         """Reject a Maker who is also the Checker."""
         self.assertTrue(identities_collide("MakerBot", "makerbot"))
-        self.assertFalse(identities_collide("maker", "github-actions[bot]"))
+        self.assertFalse(identities_collide("maker", "reviewer"))
+        self.assertFalse(identities_collide("maker", ""))
+        self.assertFalse(identities_collide("", "reviewer"))
 
 
 class CommandLineTests(unittest.TestCase):
@@ -203,6 +205,107 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("lane=red", buffer.getvalue())
             self.assertIn("Maker-Checker violation", buffer.getvalue())
+
+    def test_empty_checker_does_not_fail_identity_gate(self) -> None:
+        """Skip Maker-Checker comparison when CHECKER is empty."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            config = root / "auto-merge.yml"
+            config.write_text("max_prod_changed_lines: 800\nred_paths: []\n", encoding="utf-8")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            str(config),
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--maker",
+                            "pr-author",
+                            "--checker",
+                            "",
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            self.assertEqual(code, 0)
+            self.assertIn("lane=green", buffer.getvalue())
+
+    def test_malformed_checks_json_returns_structured_red(self) -> None:
+        """Fail closed with lane=red when checks JSON is malformed."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            config = root / "auto-merge.yml"
+            checks = root / "checks.json"
+            config.write_text("max_prod_changed_lines: 750\nred_paths: []\n", encoding="utf-8")
+            checks.write_text("{not-json", encoding="utf-8")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            str(config),
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--checks-json",
+                            str(checks),
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 1)
+            self.assertIn("lane=red", output)
+            self.assertIn("cap=750", output)
+            self.assertNotIn("Traceback", output)
+
+    def test_unrecognized_cap_key_returns_structured_red(self) -> None:
+        """Fail closed when the config uses an unrecognized cap key."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            config = root / "auto-merge.yml"
+            config.write_text("max_changed_lines: 800\nred_paths: []\n", encoding="utf-8")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(["--config", str(config), "--base", "HEAD", "--head", "HEAD"])
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 1)
+            self.assertIn("lane=red", output)
+            self.assertIn("unrecognized cap key", output)
+            self.assertNotIn("Traceback", output)
+
+
+class WorkflowTemplateTests(unittest.TestCase):
+    """Keep the triage workflow aligned with the documented Checker identity."""
+
+    def test_pr_triage_does_not_hardcode_checker_bot(self) -> None:
+        """Require a real Checker input instead of a hardcoded bot login."""
+        text = Path(__file__).with_name("pr-triage.yml").read_text(encoding="utf-8")
+        self.assertNotIn("CHECKER: github-actions[bot]", text)
+        self.assertIn("vars.AUTO_MERGE_CHECKER_ACTOR", text)
+        self.assertIn("github.event.pull_request.user.login", text)
+        self.assertIn("--checks-json", text)
 
 
 if __name__ == "__main__":

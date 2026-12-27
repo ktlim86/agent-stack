@@ -4,15 +4,18 @@
 # Only a human owner approves and merges it.
 # expires_at is mandatory. A waiver is never permanent.
 # critical/high: 14 days maximum. medium/low: 30 days maximum. Default: 30 days.
+# Leave waivers empty until a human owner approves a real advisory.
+# Do not commit a dated example: a fixed expires_at would later fail CI.
 
-waivers:
-  - id: CVE-2026-0001
-    package: example-lib
-    severity: high
-    reason: Upstream has published the advisory and has not released a patched version yet.
-    mitigation: The vulnerable function is not called. Input stays inside the existing allow-list.
-    approved_by: repository-owner
-    expires_at: 2027-01-10
-    recheck_on_fix: true
-    tracking_issue: https://github.com/example/example/issues/1
-# The entry above is example data only. Replace every field with the real advisory.
+waivers: []
+
+# Template for a real entry. Copy it under waivers and replace every placeholder.
+# - id: CVE-YYYY-NNNN
+#   package: <package-name>
+#   severity: high
+#   reason: <why no patch exists yet>
+#   mitigation: <what reduces the risk until expires_at>
+#   approved_by: <human-owner-login>
+#   expires_at: YYYY-MM-DD
+#   recheck_on_fix: true
+#   tracking_issue: https://github.com/<owner>/<repo>/issues/<n>
