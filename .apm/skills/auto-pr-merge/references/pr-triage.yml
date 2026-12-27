@@ -1,0 +1,37 @@
+# Starter GitHub Actions triage workflow for auto-pr-merge 1.2.
+# Copy to .github/workflows/pr-triage.yml.
+# This workflow labels merge:green, merge:yellow, or merge:red.
+# It does not merge. auto-pr-merge still applies every gate.
+
+name: pr-triage
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: read
+
+jobs:
+  triage:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: Deterministic Checker and traffic-light label
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/check_auto_merge_gates.py --apply-label

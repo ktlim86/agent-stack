@@ -1,5 +1,18 @@
 # Change log
 
+## v1.8.0 (2026-12-27)
+
+- The package version in `apm.yml` is 1.8.0. Plugin manifests use 1.8.0 as well.
+- `auto-pr-merge` 1.2: complete Auto Pull Request Merge Playbook with the 7 Good Pull Request criteria, traffic-light merge lanes, a two-layer Maker-Checker with tiered reasoning, time-bound security waivers, a default cap of 600 changed production lines, and starter templates under `references/`. Every version 1.1 gate stays in force.
+- `delusion-engineer` 1.9: spec, story cards, `feature-map.yaml`, and sprint slicing keep each pull request at or under 600 changed production lines, excluding tests, lockfiles, generated files, and docs. Build, verify, and `references/engineering-guardrails.md` name the 7 Good Pull Request criteria and traffic-light lanes, require mirrored unit tests under `tests/`, and remind the Maker that an independent Checker uses `low` reasoning on green Continuous Integration and `medium` reasoning on failed Continuous Integration.
+
+| Skill | Version |
+|---|---|
+| auto-pr-merge | 1.2 |
+| delusion-engineer | 1.9 |
+
+Earlier skills keep the versions from v1.7.2. Agents are unchanged.
+
 ## v1.7.2 (2026-12-26)
 
 - The package version in `apm.yml` is 1.7.2. Plugin manifests use 1.7.2 as well.

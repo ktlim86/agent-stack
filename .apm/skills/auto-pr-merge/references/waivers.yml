@@ -1,0 +1,18 @@
+# Starter .security/waivers.yml for auto-pr-merge 1.2.
+# Copy this file to .security/waivers.yml in the consuming repository.
+# This path is Red: an agent may propose a waiver pull request.
+# Only a human owner approves and merges it.
+# expires_at is mandatory. A waiver is never permanent.
+# critical/high: 14 days maximum. medium/low: 30 days maximum. Default: 30 days.
+
+waivers:
+  - id: CVE-2026-0001
+    package: example-lib
+    severity: high
+    reason: Upstream has published the advisory and has not released a patched version yet.
+    mitigation: The vulnerable function is not called. Input stays inside the existing allow-list.
+    approved_by: repository-owner
+    expires_at: 2027-01-10
+    recheck_on_fix: true
+    tracking_issue: https://github.com/example/example/issues/1
+# The entry above is example data only. Replace every field with the real advisory.
