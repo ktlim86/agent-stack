@@ -61,7 +61,7 @@ Read `references/core-standards.md`, `references/engineering-guardrails.md`, `re
    - Data classification sensitivity is checked, so restricted or confidential data is never dumped to plain logs and masked fixtures are planned.
    - The profiling tool produces a valid baseline output without errors.
 9. **Stop if Gate 2 fails.** If the source is unreadable, schema or row count or freshness cannot be observed, classification is unknown, restricted rows appear in plain logs, or the profiling tool errors, Gate 2 fails. Stop and fix the blocker. Do not start Day 1 pipeline development until both gates pass.
-10. **Point to the next step only after both gates pass.** A first trusted load goes to `playbooks/data-engineering/data-day1.md`. Live pipeline operations go to `playbooks/data-engineering/data-day2.md`. A tag or contract audit goes to `playbooks/data-governance/data-governance.md`.
+10. **Point to the next step only after both gates pass.** A full first trusted load goes to `playbooks/data-engineering/data-day1.md`. Stage 2 alone goes to `playbooks/data-engineering/data-profile.md`. Full live pipeline operations go to `playbooks/data-engineering/data-day2.md`. A tag or contract audit goes to `playbooks/data-governance/data-governance.md`.
 
 If setup needs code, it follows `references/core-standards.md` (Code standard).
 
