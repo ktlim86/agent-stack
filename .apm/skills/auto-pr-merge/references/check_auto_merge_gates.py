@@ -22,17 +22,27 @@ from typing import Any
 from check_security_waivers import load_yaml, validate_waiver
 
 
+DEFAULT_CAP = 800
 DEFAULT_EXCLUDES = (
     "tests/**",
+    "package-lock.json",
     "**/package-lock.json",
+    "pnpm-lock.yaml",
     "**/pnpm-lock.yaml",
+    "yarn.lock",
     "**/yarn.lock",
+    "poetry.lock",
     "**/poetry.lock",
+    "Cargo.lock",
     "**/Cargo.lock",
+    "go.sum",
     "**/go.sum",
+    "*.generated.*",
     "**/*.generated.*",
+    "generated/**",
     "**/generated/**",
     "docs/**",
+    "*.md",
     "**/*.md",
 )
 
@@ -52,8 +62,24 @@ def git(*args: str) -> str:
     return result.stdout
 
 
+def merge_base_diff_args(base_sha: str, head_sha: str) -> list[str]:
+    """Return git diff arguments that use the merge-base of two commits.
+
+    Args:
+        base_sha: Base commit or branch.
+        head_sha: Head commit or branch.
+
+    Returns:
+        Argument list using three-dot merge-base diff syntax.
+    """
+    return [f"{base_sha}...{head_sha}"]
+
+
 def path_matches(path: str, patterns: list[str]) -> bool:
-    """Return True when a path matches any glob.
+    """Return True when a path matches any glob, including root-level files.
+
+    Python fnmatch does not treat `**/*.md` as a match for `README.md`.
+    A leading `**/` is therefore also tried without that prefix.
 
     Args:
         path: Repository-relative path.
@@ -63,18 +89,25 @@ def path_matches(path: str, patterns: list[str]) -> bool:
         Whether any pattern matches.
     """
     normalized = path.replace("\\", "/")
+    if normalized.startswith("./"):
+        normalized = normalized[2:]
+    basename = normalized.rsplit("/", 1)[-1]
     for pattern in patterns:
-        if fnmatch.fnmatch(normalized, pattern) or fnmatch.fnmatch(normalized, pattern.rstrip("/")):
-            return True
-        if pattern.endswith("/**") and (
-            normalized == pattern[:-3] or normalized.startswith(pattern[:-2])
-        ):
-            return True
+        candidates = [pattern]
+        if pattern.startswith("**/"):
+            candidates.append(pattern[3:])
+        for candidate in candidates:
+            if fnmatch.fnmatch(normalized, candidate) or fnmatch.fnmatch(basename, candidate):
+                return True
+            if candidate.endswith("/**"):
+                prefix = candidate[:-3]
+                if normalized == prefix or normalized.startswith(prefix + "/"):
+                    return True
     return False
 
 
 def changed_files(base_sha: str, head_sha: str) -> list[str]:
-    """List files changed between two commits.
+    """List files changed on the pull request relative to the merge-base.
 
     Args:
         base_sha: Base commit.
@@ -83,12 +116,12 @@ def changed_files(base_sha: str, head_sha: str) -> list[str]:
     Returns:
         Changed paths.
     """
-    output = git("diff", "--name-only", base_sha, head_sha)
+    output = git("diff", "--name-only", *merge_base_diff_args(base_sha, head_sha))
     return [line for line in output.splitlines() if line]
 
 
 def production_line_count(base_sha: str, head_sha: str, excludes: list[str]) -> int:
-    """Count added plus deleted production lines.
+    """Count added plus deleted production lines from the merge-base diff.
 
     Args:
         base_sha: Base commit.
@@ -98,7 +131,7 @@ def production_line_count(base_sha: str, head_sha: str, excludes: list[str]) -> 
     Returns:
         Changed production line count.
     """
-    output = git("diff", "--numstat", base_sha, head_sha)
+    output = git("diff", "--numstat", *merge_base_diff_args(base_sha, head_sha))
     total = 0
     for line in output.splitlines():
         parts = line.split("\t")
@@ -144,6 +177,8 @@ def classify_lane(
 def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[str]]) -> list[str]:
     """Return missing or failing CI category problems.
 
+    Check names are matched case-insensitively.
+
     Args:
         checks: Check objects with name and conclusion.
         required: Category name to required check names.
@@ -151,7 +186,10 @@ def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[s
     Returns:
         Failure messages.
     """
-    by_name = {str(item.get("name")): str(item.get("conclusion") or item.get("state") or "") for item in checks}
+    by_name = {
+        str(item.get("name") or "").lower(): str(item.get("conclusion") or item.get("state") or "")
+        for item in checks
+    }
     failures: list[str] = []
     if not required:
         failures.append("required CI categories are empty")
@@ -160,15 +198,63 @@ def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[s
         if not names:
             failures.append(f"CI category {category} has no check names")
             continue
-        present = [name for name in names if name in by_name]
+        present = [name for name in names if name.lower() in by_name]
         if not present:
             failures.append(f"CI category {category} is missing")
             continue
         for name in names:
-            conclusion = by_name.get(name, "")
+            conclusion = by_name.get(name.lower(), "")
             if conclusion.lower() not in {"success", "pass", "passed"}:
                 failures.append(f"CI check {name} in category {category} is {conclusion or 'missing'}")
     return failures
+
+
+def identities_collide(maker: str, checker: str) -> bool:
+    """Return True when Maker and Checker are the same identity.
+
+    Args:
+        maker: Maker identity.
+        checker: Checker identity.
+
+    Returns:
+        Whether the two identities match, ignoring case and surrounding space.
+    """
+    left = maker.strip().lower()
+    right = checker.strip().lower()
+    return bool(left) and bool(right) and left == right
+
+
+def read_cap(config: dict[str, Any]) -> int:
+    """Read the production-line cap from config.
+
+    Args:
+        config: Parsed auto-merge config.
+
+    Returns:
+        Cap value. Defaults to 800.
+    """
+    if "max_prod_changed_lines" in config:
+        return int(config["max_prod_changed_lines"])
+    if "production_line_cap" in config:
+        return int(config["production_line_cap"])
+    return DEFAULT_CAP
+
+
+def emit_red(message: str) -> int:
+    """Print a structured Red-lane failure and return exit code 1.
+
+    Args:
+        message: Failure reason.
+
+    Returns:
+        Process exit code 1.
+    """
+    print("production_lines=0")
+    print(f"cap={DEFAULT_CAP}")
+    print("lane=red")
+    print("deterministic Checker failed:")
+    print(f"- {message}")
+    return 1
 
 
 def apply_label(pr_number: str, lane: str, labels: dict[str, str]) -> None:
@@ -220,8 +306,16 @@ def main(argv: list[str] | None = None) -> int:
         print("BASE_SHA or --base is required", file=sys.stderr)
         return 2
 
-    config = load_yaml(Path(args.config))
-    cap = int(config.get("production_line_cap", 600))
+    config_path = Path(args.config)
+    if not config_path.exists():
+        return emit_red(f"missing config file {args.config}")
+
+    try:
+        config = load_yaml(config_path)
+    except (OSError, SystemExit) as exc:
+        return emit_red(f"could not read config file {args.config}: {exc}")
+
+    cap = read_cap(config)
     excludes = list(config.get("exclude_from_production_count") or DEFAULT_EXCLUDES)
     red_paths = list(config.get("red_paths") or [])
     files = changed_files(args.base, args.head)
@@ -230,7 +324,7 @@ def main(argv: list[str] | None = None) -> int:
     lane = classify_lane(files, lines, cap, red_paths, yellow_hit)
 
     failures: list[str] = []
-    if args.maker and args.checker and args.maker == args.checker:
+    if identities_collide(args.maker, args.checker):
         failures.append("Maker-Checker violation: Maker and Checker are the same")
         lane = "red"
 
@@ -239,8 +333,9 @@ def main(argv: list[str] | None = None) -> int:
     if waiver_file.exists():
         loaded = load_yaml(waiver_file)
         for waiver in loaded.get("waivers") or []:
-            failures.extend(validate_waiver(waiver, today))
-            if failures:
+            waiver_problems = validate_waiver(waiver, today)
+            failures.extend(waiver_problems)
+            if waiver_problems:
                 lane = "red"
 
     if args.checks_json:

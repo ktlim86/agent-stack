@@ -34,4 +34,6 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/check_auto_merge_gates.py --apply-label
+          MAKER: ${{ github.event.pull_request.user.login }}
+          CHECKER: github-actions[bot]
+        run: python scripts/check_auto_merge_gates.py --apply-label --maker "$MAKER" --checker "$CHECKER"

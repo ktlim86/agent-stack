@@ -39,7 +39,7 @@ Every piece of code written during a build follows this, in every playbook.
 - **Tested before it is reported.** Every public function has unit tests. Integration tests cover the real collaborators the slice depends on. End-to-end checks run on the real artifact. All of those must pass before the slice is reported as done.
 - **Reproducible.** Use the pinned runtimes and lockfiles from `env.md`. Record the command that reruns each check. Save each result together with the commit that produced it.
 - **Branches and secrets.** Work on branches only. Never push to `main`. Put no secrets, keys, tokens or passwords in code.
-- **Pull request size and Checker.** Follow `auto-pr-merge` 1.2. Keep each pull request at or under 600 changed production lines, excluding tests, lockfiles, generated files, and docs. Split a larger feature into smaller story-point slices. Check every piece of tested code with a mirrored unit test under `tests/` before opening the pull request. An independent Checker audits the diff: `low` reasoning when Continuous Integration is green, `medium` reasoning when Continuous Integration failed. The Maker does not approve that same pull request.
+- **Pull request size and Checker.** Follow `auto-pr-merge` 1.2. Keep each pull request at or under 800 changed production lines, excluding tests, lockfiles, generated files, and docs. Split a larger feature into smaller story-point slices. Check every piece of tested code with a mirrored unit test under `tests/` before opening the pull request. An independent Checker audits the diff: `low` reasoning when Continuous Integration is green, `medium` reasoning when Continuous Integration failed. The Maker does not approve that same pull request.
 
 ## Process
 

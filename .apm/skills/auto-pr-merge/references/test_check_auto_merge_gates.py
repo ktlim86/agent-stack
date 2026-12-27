@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Unit tests for the Layer 1 auto-merge gate script."""
+
+from __future__ import annotations
+
+import io
+import os
+import subprocess
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+from check_auto_merge_gates import (
+    DEFAULT_EXCLUDES,
+    check_ci_categories,
+    classify_lane,
+    identities_collide,
+    main,
+    path_matches,
+    production_line_count,
+)
+
+
+RED_PATHS = [".github/workflows/**", ".github/auto-merge.yml"]
+
+
+def run_git(cwd: Path, *args: str) -> str:
+    """Run git in a temporary repository.
+
+    Args:
+        cwd: Repository path.
+        args: Git arguments.
+
+    Returns:
+        Standard output text.
+    """
+    result = subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout.strip()
+
+
+def init_repo(root: Path) -> None:
+    """Create a git repository with local identity.
+
+    Args:
+        root: Directory to initialize.
+    """
+    run_git(root, "init")
+    run_git(root, "config", "user.email", "checker@example.invalid")
+    run_git(root, "config", "user.name", "Checker")
+    run_git(root, "checkout", "-b", "main")
+
+
+def write_commit(root: Path, relative: str, content: str, message: str) -> str:
+    """Write a file and commit it.
+
+    Args:
+        root: Repository path.
+        relative: File path inside the repository.
+        content: File contents.
+        message: Commit message.
+
+    Returns:
+        Commit SHA.
+    """
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    run_git(root, "add", relative)
+    run_git(root, "commit", "-m", message)
+    return run_git(root, "rev-parse", "HEAD")
+
+
+class LaneClassificationTests(unittest.TestCase):
+    """Classify Green, Yellow, and Red lanes."""
+
+    def test_green_when_under_cap_and_no_red_path(self) -> None:
+        """Return green for a routine change at the cap."""
+        self.assertEqual(classify_lane(["src/app.py"], 800, 800, RED_PATHS, False), "green")
+
+    def test_yellow_when_over_cap(self) -> None:
+        """Return yellow when production lines exceed 800."""
+        self.assertEqual(classify_lane(["src/app.py"], 801, 800, RED_PATHS, False), "yellow")
+
+    def test_red_when_protected_path_changes(self) -> None:
+        """Return red when a workflow file changes."""
+        self.assertEqual(
+            classify_lane([".github/workflows/ci.yml"], 10, 800, RED_PATHS, False),
+            "red",
+        )
+
+
+class PathExclusionTests(unittest.TestCase):
+    """Exclude docs, tests, lockfiles, and generated files."""
+
+    def test_root_and_nested_markdown_are_excluded(self) -> None:
+        """Exclude README.md and nested Markdown files."""
+        self.assertTrue(path_matches("README.md", list(DEFAULT_EXCLUDES)))
+        self.assertTrue(path_matches("CHANGELOG.md", list(DEFAULT_EXCLUDES)))
+        self.assertTrue(path_matches("docs/guide.md", list(DEFAULT_EXCLUDES)))
+        self.assertTrue(path_matches("pkg/notes.md", list(DEFAULT_EXCLUDES)))
+
+    def test_tests_lockfiles_and_generated_are_excluded(self) -> None:
+        """Exclude tests, lockfiles, and generated files."""
+        self.assertTrue(path_matches("tests/test_app.py", list(DEFAULT_EXCLUDES)))
+        self.assertTrue(path_matches("package-lock.json", list(DEFAULT_EXCLUDES)))
+        self.assertTrue(path_matches("web/package-lock.json", list(DEFAULT_EXCLUDES)))
+        self.assertTrue(path_matches("src/schema.generated.ts", list(DEFAULT_EXCLUDES)))
+        self.assertFalse(path_matches("src/app.py", list(DEFAULT_EXCLUDES)))
+
+
+class MergeBaseDiffTests(unittest.TestCase):
+    """Count only the pull request side of a diverged history."""
+
+    def test_commits_on_base_after_divergence_are_not_counted(self) -> None:
+        """Ignore a later main-branch commit when counting the feature diff."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('base')\n", "base")
+            run_git(root, "checkout", "-b", "feature")
+            write_commit(root, "src/app.py", "print('base')\nprint('feature')\n", "feature")
+            feature = run_git(root, "rev-parse", "HEAD")
+            run_git(root, "checkout", "main")
+            write_commit(root, "src/other.py", "print('main-later')\n" * 20, "main later")
+            main = run_git(root, "rev-parse", "HEAD")
+            previous = Path.cwd()
+            os.chdir(root)
+            try:
+                counted = production_line_count(main, feature, list(DEFAULT_EXCLUDES))
+            finally:
+                os.chdir(previous)
+            self.assertEqual(counted, 1)
+
+
+class CiAndIdentityTests(unittest.TestCase):
+    """Match CI names case-insensitively and enforce Maker != Checker."""
+
+    def test_ci_check_names_match_case_insensitively(self) -> None:
+        """Treat Lint-And-Types as the required lint-and-types check."""
+        failures = check_ci_categories(
+            [{"name": "Lint-And-Types", "conclusion": "success"}],
+            {"lint_and_types": ["lint-and-types"]},
+        )
+        self.assertEqual(failures, [])
+
+    def test_maker_and_checker_must_differ(self) -> None:
+        """Reject a Maker who is also the Checker."""
+        self.assertTrue(identities_collide("MakerBot", "makerbot"))
+        self.assertFalse(identities_collide("maker", "github-actions[bot]"))
+
+
+class CommandLineTests(unittest.TestCase):
+    """Drive the gate script through its command line."""
+
+    def test_missing_config_returns_structured_red(self) -> None:
+        """Fail closed with a Red lane when auto-merge.yml is missing."""
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = main(["--config", "missing-auto-merge.yml", "--base", "HEAD", "--head", "HEAD"])
+        output = buffer.getvalue()
+        self.assertEqual(code, 1)
+        self.assertIn("lane=red", output)
+        self.assertIn("missing config file", output)
+        self.assertNotIn("Traceback", output)
+
+    def test_maker_equals_checker_fails_on_cli(self) -> None:
+        """Return Red when CLI Maker and Checker identities match."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            config = root / "auto-merge.yml"
+            config.write_text("max_prod_changed_lines: 800\nred_paths: []\n", encoding="utf-8")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            str(config),
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--maker",
+                            "same-agent",
+                            "--checker",
+                            "same-agent",
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            self.assertEqual(code, 1)
+            self.assertIn("lane=red", buffer.getvalue())
+            self.assertIn("Maker-Checker violation", buffer.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

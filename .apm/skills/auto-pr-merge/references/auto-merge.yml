@@ -2,8 +2,8 @@
 # Copy this file to .github/auto-merge.yml in the consuming repository.
 # Replace placeholder owners and model identifiers. Do not commit secrets.
 
-production_line_cap: 600
-# Set production_line_cap to 0 only when the owner disables the cap on purpose.
+max_prod_changed_lines: 800
+# Set max_prod_changed_lines to 0 only when the owner disables the cap on purpose.
 
 exclude_from_production_count:
   - "tests/**"
@@ -16,7 +16,14 @@ exclude_from_production_count:
   - "**/*.generated.*"
   - "**/generated/**"
   - "docs/**"
+  - "*.md"
   - "**/*.md"
+  - "package-lock.json"
+  - "pnpm-lock.yaml"
+  - "yarn.lock"
+  - "poetry.lock"
+  - "Cargo.lock"
+  - "go.sum"
 
 required_ci_categories:
   lint_and_types:

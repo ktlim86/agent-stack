@@ -69,7 +69,7 @@ Every gate has to pass. If one fails, do not merge, and name the failing gate. V
   - live trading execution
   If any of those paths changed, stop. Do not auto-merge. A human owner must approve and merge.
 - Maker-Checker separation holds. The agent that authored the pull request cannot approve its own pull request. An approval from that same agent does not count. If the only approval is from the authoring agent, the review gate fails.
-- The pull request stays within the repository's pull request size cap. The default cap is **600 changed production lines**, excluding tests, lockfiles, generated files, and docs. Read the cap from `.github/auto-merge.yml` when that file exists. A value of `0` disables the cap only when the owner set that value on purpose. If the production-line count is over the cap, do not auto-merge.
+- The pull request stays within the repository's pull request size cap. The default cap is **800 changed production lines**, excluding tests, lockfiles, generated files, and docs. Read the cap from `.github/auto-merge.yml` when that file exists. A value of `0` disables the cap only when the owner set that value on purpose. If the production-line count is over the cap, do not auto-merge.
 
 Do not pass `--admin`. Do not skip checks. Do not force the merge. Do not push commits onto the default branch. Merge one pull request, then stop. The next one is a separate run.
 
@@ -80,7 +80,7 @@ All seven criteria must pass, together with the mechanical gates above. A miss o
 1. **Single, clear scope.** One story, fix, or task. No unrelated drive-by refactors.
 2. **Traceability to intent.** The pull request links to its issue, story card, or specification, and it delivers that exact scope.
 3. **Complete pull request description.** Say what changed, why, the exact verification commands and test counts, and any user-facing or configuration impact.
-4. **Right-sized production diff.** Default cap of **600 changed production lines** per pull request, excluding tests, lockfiles, generated files, and docs. The cap is configurable in `.github/auto-merge.yml`. Set `0` only when the owner needs to disable it on purpose.
+4. **Right-sized production diff.** Default cap of **800 changed production lines** per pull request, excluding tests, lockfiles, generated files, and docs. The cap is configurable in `.github/auto-merge.yml`. Set `0` only when the owner needs to disable it on purpose.
 5. **Real test coverage.** Mirrored unit tests live under `tests/`, never colocated in `src/`. A bug fix adds a regression test. No skipped tests, weakened assertions, or unwaived linter or type suppressions.
 6. **Safe and reversible.** Configuration and database changes are additive and idempotent, meaning a retry does not double-apply the change. No destructive data operations. The change is cleanly undoable with `git revert`.
 7. **Docs and version hygiene.** Update `README.md`, config examples, and version or changelog entries when user-facing behavior or schemas change.
@@ -94,7 +94,7 @@ A GitHub Actions triage workflow reads `.github/auto-merge.yml` and labels the p
 All of these must be true:
 
 - The change is a routine feature, bug fix, test, docs, or refactor.
-- The production diff is at most 600 lines, unless the configured cap is `0`.
+- The production diff is at most 800 lines, unless the configured cap is `0`.
 - All 3 required CI categories are present and green.
 - All 7 Good Pull Request criteria pass.
 - The independent Checker passes.
@@ -104,7 +104,7 @@ All of these must be true:
 
 Pause. Do not auto-merge. Any one of these is enough:
 
-- More than 600 production lines.
+- More than 800 production lines.
 - A new external dependency.
 - A public interface change, or an additive database schema change.
 - Any Checker uncertainty.
@@ -124,7 +124,7 @@ Stop. A human owner must approve and merge. Any one of these is enough:
 This is a $0 script in GitHub Actions. It checks:
 
 - traffic-light paths
-- the 600-line production diff cap
+- the 800-line production diff cap
 - the 3 required CI categories
 - `.security/waivers.yml` validity and expiry
 - Maker is not Checker
@@ -212,7 +212,7 @@ Leave the pull request open. Do not merge it by hand. Report the failed check an
 
 ## References
 
-- `references/auto-merge.yml`: repository config for the 600-line cap, Red and Yellow path rules, Checker model, tiered reasoning, and waiver ceilings.
+- `references/auto-merge.yml`: repository config for the 800-line cap, Red and Yellow path rules, Checker model, tiered reasoning, and waiver ceilings.
 - `references/waivers.yml`: time-bound waiver schema and an example entry.
 - `references/check_security_waivers.py`: CI wrapper for `pip-audit` and `npm audit` JavaScript Object Notation (JSON) output.
 - `references/waiver-recheck.yml`: weekly recheck cron workflow.
@@ -221,7 +221,7 @@ Leave the pull request open. Do not merge it by hand. Report the failed check an
 
 ## Change log
 
-- 1.2 (2026-12-27): Turn this skill into a complete Auto Pull Request Merge Playbook. Add the 7 Good Pull Request criteria, traffic-light merge lanes, a two-layer Maker-Checker with tiered reasoning, and time-bound security waivers. Default the production diff cap to 600 changed production lines, excluding tests, lockfiles, generated files, and docs. Add starter templates under `references/`. Keep every version 1.1 gate: standing permission, no `--admin`, no force merge, no merging drafts, conflicts, or `do-not-merge`, the three required CI categories, protected high-risk paths, Maker-Checker separation, and a size cap.
+- 1.2 (2026-12-27): Turn this skill into a complete Auto Pull Request Merge Playbook. Add the 7 Good Pull Request criteria, traffic-light merge lanes, a two-layer Maker-Checker with tiered reasoning, and time-bound security waivers. Default the production diff cap to 800 changed production lines, excluding tests, lockfiles, generated files, and docs. Count that diff from the merge-base. Exclude root-level Markdown files. Match Continuous Integration check names case-insensitively. Fail closed when `.github/auto-merge.yml` is missing. Add starter templates under `references/`. Keep every version 1.1 gate: standing permission, no `--admin`, no force merge, no merging drafts, conflicts, or `do-not-merge`, the three required CI categories, protected high-risk paths, Maker-Checker separation, and a size cap.
 - 1.1 (2026-12-21): Require a non-empty, verified set of Continuous Integration check categories before auto-merge: code lint and type checks, tests plus test-structure guardrails, and security, secrets, and dependency scans. Block auto-merge on protected high-risk paths unless a human owner explicitly approves and merges. Enforce Maker-Checker separation, so the agent that authored the pull request cannot approve it. Respect any repository pull request size cap. Keep the version 1.0 gates: no `--admin`, no force merge, no merging drafts, conflicts, or `do-not-merge`, and standing permission is still required.
 - 1.0 (2026-12-11): First version. Merge one pull request when its gates pass, or arm GitHub auto-merge when checks are still running and the repository allows it.
 
