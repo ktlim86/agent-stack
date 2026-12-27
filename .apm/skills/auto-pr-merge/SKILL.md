@@ -9,7 +9,7 @@ description: >
 
 # Auto pull request merge
 
-Version: 1.2 (2026-12-27)
+Version: 1.3 (2026-12-27)
 
 This skill is the explicit instruction to merge. The `git` skill still refuses to merge when nobody asked. Loading this skill, or a standing line in the repository instructions, is that ask. It applies to one named pull request, or to every open pull request only when the instructions say so in writing.
 
@@ -40,7 +40,7 @@ gh api repos/<owner>/<repo> --jq .allow_auto_merge
 
 ## Gates
 
-Every gate has to pass. If one fails, do not merge, and name the failing gate. Version 1.1 gates stay in force. Version 1.2 adds the 7 Good Pull Request criteria, the traffic-light lanes, the two-layer Checker, and time-bound security waivers.
+Every gate has to pass. If one fails, do not merge, and name the failing gate. Version 1.1 gates stay in force. Version 1.2 adds the 7 Good Pull Request criteria, the traffic-light lanes, the two-layer Checker, and time-bound security waivers. Version 1.3 keeps those gates and changes Yellow so the agent auto-checks and resolves it, while Red remains the only lane that flags out to the human owner.
 
 - The pull request is open and is not a draft.
 - It targets the repository's default branch.
@@ -69,7 +69,7 @@ Every gate has to pass. If one fails, do not merge, and name the failing gate. V
   - live trading execution
   If any of those paths changed, stop. Do not auto-merge. A human owner must approve and merge.
 - Maker-Checker separation holds. The agent that authored the pull request cannot approve its own pull request. An approval from that same agent does not count. If the only approval is from the authoring agent, the review gate fails.
-- The pull request stays within the repository's pull request size cap. The default cap is **800 changed production lines**, excluding tests, lockfiles, generated files, and docs. Read the cap from the `max_prod_changed_lines` key in `.github/auto-merge.yml` when that file exists. A value of `0` disables the cap only when the owner set that value on purpose. An unrecognized cap key, or a non-integer or negative cap, fails closed. If the production-line count is over the cap, do not auto-merge.
+- The pull request stays within the repository's pull request size cap. The default cap is **800 changed production lines**, excluding tests, lockfiles including `uv.lock`, generated files, and docs. Read the cap from the `max_prod_changed_lines` key in `.github/auto-merge.yml` when that file exists. A value of `0` disables the cap only when the owner set that value on purpose. An unrecognized cap key, or a non-integer or negative cap, fails closed. If the production-line count is over the cap, the lane is Yellow: the agent auto-splits or otherwise resolves it, then merges once the pull request is Green. Do not escalate that Yellow result to the human owner.
 
 Do not pass `--admin`. Do not skip checks. Do not force the merge. Do not push commits onto the default branch. Merge one pull request, then stop. The next one is a separate run.
 
@@ -80,7 +80,7 @@ All seven criteria must pass, together with the mechanical gates above. A miss o
 1. **Single, clear scope.** One story, fix, or task. No unrelated drive-by refactors.
 2. **Traceability to intent.** The pull request links to its issue, story card, or specification, and it delivers that exact scope.
 3. **Complete pull request description.** Say what changed, why, the exact verification commands and test counts, and any user-facing or configuration impact.
-4. **Right-sized production diff.** Default cap of **800 changed production lines** per pull request, excluding tests, lockfiles, generated files, and docs. The cap is the `max_prod_changed_lines` key in `.github/auto-merge.yml`. Set `0` only when the owner needs to disable it on purpose.
+4. **Right-sized production diff.** Default cap of **800 changed production lines** per pull request, excluding tests, lockfiles including `uv.lock`, generated files, and docs. The cap is the `max_prod_changed_lines` key in `.github/auto-merge.yml`. Set `0` only when the owner needs to disable it on purpose.
 5. **Real test coverage.** Mirrored unit tests live under `tests/`, never colocated in `src/`. A bug fix adds a regression test. No skipped tests, weakened assertions, or unwaived linter or type suppressions.
 6. **Safe and reversible.** Configuration and database changes are additive and idempotent, meaning a retry does not double-apply the change. No destructive data operations. The change is cleanly undoable with `git revert`.
 7. **Docs and version hygiene.** Update `README.md`, config examples, and version or changelog entries when user-facing behavior or schemas change.
@@ -99,24 +99,27 @@ Merge straight away. Do not run a Large Language Model (LLM) Checker review loop
 - Zero protected Red paths are touched.
 - Waivers are valid.
 
-### Yellow (`merge:yellow` — pause for owner review)
+### Yellow (`merge:yellow` — auto-check and resolve within the agent)
 
-Pause. Do not auto-merge. Ask for a quick human or owner check, or split the change. Any one of these is enough:
+Do not auto-merge while the lane is Yellow. Auto-check and resolve within the agent. Do not escalate Yellow to the human owner. Any one of these is enough:
 
-- More than 800 production lines.
-- A new external dependency.
-- A public interface change, or an additive database schema change.
+- More than 800 production lines: split the pull request.
+- A new external dependency, or a dependency manifest change such as `package.json`, `pyproject.toml`, or `requirements*.txt`: verify and justify the dependency.
+- A public interface change, or an additive database schema change: run the internal check and fix.
 
-### Red (`merge:red` — inspect why, never auto-merge)
+Once the Yellow cause is resolved and the pull request is Green, merge automatically.
 
-Stop. Inspect why. Do not merge. Any one of these is enough:
+### Red (`merge:red` — inspect why, flag out to the human owner)
+
+Stop. Inspect why at `medium` reasoning. Do not merge. Flag out to the human owner. Red is the only lane that escalates to the human. Any one of these is enough:
 
 - A protected high-risk path changed: `.github/workflows/`, `CODEOWNERS`, `.github/auto-merge.yml`, `.security/waivers.yml`, linter, formatter, or security configs, guardrail scripts, authentication or authorization, payments or billing, secrets, database migrations, or live trading execution.
-- A required CI category is missing or failing.
+- A required CI category is missing or failing, and the failure is unresolvable.
 - A deterministic Layer 1 gate failed.
 - A Maker-Checker violation.
+- An unresolvable failed Continuous Integration check, or a security waiver that still needs human owner approval.
 
-When a pull request is Red or failed, invoke the LLM Checker only then, at `medium` reasoning, to diagnose the root cause and guide the fix. Never bypass a Red Continuous Integration check. Once the fix lands and the pull request is Green, merge straight away.
+When a pull request is Red or failed, invoke the LLM Checker only then, at `medium` reasoning, to diagnose the root cause and guide the fix. Never bypass a Red Continuous Integration check. If the agent cannot resolve the Red cause, flag out to the human owner. Once a resolvable fix lands and the pull request is Green, merge straight away.
 
 ## Two-layer Maker-Checker and tiered reasoning
 
@@ -142,10 +145,6 @@ Invoke Layer 2 only when the pull request is Red or failed. The Checker runs in 
 - After the fix, rerun Layer 1. If the pull request is Green, merge straight away. Do not start another LLM review loop.
 
 Keep the specific model identifier configurable in `.github/auto-merge.yml`. Document Grok Build's `deepseek-v41-flash-1017` as the recommended concrete example, with `failed_reasoning: medium`. Other hosts fill in their own model identifier.
-
-### Solo-repository review pattern
-
-GitHub does not let an author approve their own pull request. On a solo repository, do not rely on self-approval. Have the Checker report a required status check, for example `checker-review`, under `github-actions[bot]`. Branch protection requires that check. A missing or failing `checker-review` is a failed gate.
 
 ## Time-bound security waivers
 
@@ -187,10 +186,10 @@ A weekly recheck cron runs the same wrapper. Copy these starters:
 
 ## Steps
 
-1. Read the pull request: number, base branch, draft state, mergeable state, review decision, labels, author, changed files, and changed-line count. Count production lines separately from tests, lockfiles, generated files, and docs.
+1. Read the pull request: number, base branch, draft state, mergeable state, review decision, labels, author, changed files, and changed-line count. Count production lines separately from tests, lockfiles including `uv.lock`, generated files, and docs.
 2. Read the checks. Confirm the three required CI categories are present. Wait until each required check has a conclusion, unless you are only arming auto-merge because checks are still running.
 3. Apply the gates above, including the high-risk path check, Maker-Checker separation, the size cap, valid waivers, the traffic-light lane, and Layer 1. Run Layer 2 only when the pull request is Red or failed.
-4. Merge a Green pull request straight away. Do not run an LLM Checker review loop on Green. Yellow stays open for a quick owner check or a split. Red stays open while the failure is inspected.
+4. Merge a Green pull request straight away. Do not run an LLM Checker review loop on Green. Yellow stays open while the agent auto-checks and resolves it; once Green, merge automatically. Do not escalate Yellow to the human owner. Red stays open, is inspected at `medium` reasoning, and is flagged out to the human owner.
 
 Checks already green:
 
@@ -215,7 +214,7 @@ Leave the pull request open. Do not merge it by hand. Report the failed check an
 
 ## References
 
-- `references/auto-merge.yml`: repository config for the `max_prod_changed_lines` 800-line cap, Red and Yellow path rules, Checker model, tiered reasoning, and waiver ceilings.
+- `references/auto-merge.yml`: repository config for the `max_prod_changed_lines` 800-line cap, Red and Yellow path rules, Checker model, `medium` reasoning on Red, and waiver ceilings.
 - `references/waivers.yml`: time-bound waiver schema and an example entry.
 - `references/check_security_waivers.py`: CI wrapper for `pip-audit` and `npm audit` JavaScript Object Notation (JSON) output.
 - `references/waiver-recheck.yml`: weekly recheck cron workflow.
@@ -224,6 +223,7 @@ Leave the pull request open. Do not merge it by hand. Report the failed check an
 
 ## Change log
 
+- 1.3 (2026-12-27): Align traffic-light lanes with the Maker-to-Checker merge contract. Green still merges straight away with no Large Language Model Checker loop. Yellow is auto-checked and resolved within the agent, then merged once Green, with no human escalation. Red is the only lane that flags out to the human owner, after `medium` reasoning inspection, and never bypasses a red Continuous Integration check. Detect Yellow from a production diff over 800 lines or a dependency manifest change. Exclude `uv.lock` from the production-line count. Remove the stale solo `checker-review` status check and `checker_uncertainty` leftovers.
 - 1.2 (2026-12-27): Turn this skill into a complete Auto Pull Request Merge Playbook. Add the 7 Good Pull Request criteria, traffic-light merge lanes, a two-layer Maker-Checker, and time-bound security waivers. Default the production diff cap to 800 changed production lines, excluding tests, lockfiles, generated files, and docs. Count that diff from the merge-base. Exclude root-level Markdown files. Match Continuous Integration check names case-insensitively. Fail closed when `.github/auto-merge.yml` is missing. Green means merge straight away with no Large Language Model Checker loop. Red means inspect why, using `medium` reasoning only then, and never bypass a Red check. Yellow means a quick owner check or a split. Add starter templates under `references/`. Keep every version 1.1 gate: standing permission, no `--admin`, no force merge, no merging drafts, conflicts, or `do-not-merge`, the three required CI categories, protected high-risk paths, Maker-Checker separation, and a size cap.
 - 1.1 (2026-12-21): Require a non-empty, verified set of Continuous Integration check categories before auto-merge: code lint and type checks, tests plus test-structure guardrails, and security, secrets, and dependency scans. Block auto-merge on protected high-risk paths unless a human owner explicitly approves and merges. Enforce Maker-Checker separation, so the agent that authored the pull request cannot approve it. Respect any repository pull request size cap. Keep the version 1.0 gates: no `--admin`, no force merge, no merging drafts, conflicts, or `do-not-merge`, and standing permission is still required.
 - 1.0 (2026-12-11): First version. Merge one pull request when its gates pass, or arm GitHub auto-merge when checks are still running and the repository allows it.
@@ -234,6 +234,6 @@ Leave the pull request open. Do not merge it by hand. Report the failed check an
 - **CVE:** Common Vulnerabilities and Exposures, a published identifier for a security flaw.
 - **GHSA:** GitHub Security Advisory, GitHub's published identifier for a security flaw.
 - **JSON:** JavaScript Object Notation, a machine-readable text format.
-- **LLM:** Large Language Model, used here only to inspect a Red or failed pull request.
+- **LLM:** Large Language Model, used here only to inspect a Red or failed pull request. Yellow is resolved inside the agent.
 - **Maker-Checker:** a two-role control. The Maker creates or updates the work. The Checker is a different reviewer who verifies it.
 - **PR:** Pull Request, the review request that asks to bring a branch into the default branch.

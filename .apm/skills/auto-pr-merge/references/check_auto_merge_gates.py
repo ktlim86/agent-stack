@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Layer 1 deterministic Checker for auto-pr-merge 1.2.
+"""Layer 1 deterministic Checker for auto-pr-merge 1.3.
 
 Checks traffic-light paths, the production-line cap, required Continuous
 Integration (CI) categories when a checks JSON file is supplied, waiver
@@ -35,6 +35,8 @@ DEFAULT_EXCLUDES = (
     "**/yarn.lock",
     "poetry.lock",
     "**/poetry.lock",
+    "uv.lock",
+    "**/uv.lock",
     "Cargo.lock",
     "**/Cargo.lock",
     "go.sum",
@@ -46,6 +48,16 @@ DEFAULT_EXCLUDES = (
     "docs/**",
     "*.md",
     "**/*.md",
+)
+DEFAULT_YELLOW_MANIFESTS = (
+    "package.json",
+    "**/package.json",
+    "pyproject.toml",
+    "**/pyproject.toml",
+    "requirements.txt",
+    "**/requirements.txt",
+    "requirements*.txt",
+    "**/requirements*.txt",
 )
 
 
@@ -124,6 +136,28 @@ def classify_lane(
     if cap > 0 and production_lines > cap:
         return "yellow"
     return "green"
+
+
+def yellow_manifests_from_config(config: dict[str, Any]) -> list[str]:
+    """Return dependency manifest globs that mark a pull request Yellow."""
+    yellow_rules = config.get("yellow_rules") or {}
+    if isinstance(yellow_rules, dict):
+        manifests = yellow_rules.get("dependency_manifests")
+        if isinstance(manifests, list) and manifests:
+            return [str(item) for item in manifests]
+    return list(DEFAULT_YELLOW_MANIFESTS)
+
+
+def detect_yellow(
+    files: list[str],
+    production_lines: int,
+    cap: int,
+    yellow_manifests: list[str],
+) -> bool:
+    """Return True when the pull request is Yellow before Red overrides."""
+    if cap > 0 and production_lines > cap:
+        return True
+    return any(path_matches(path, yellow_manifests) for path in files)
 
 
 def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[str]]) -> list[str]:
@@ -239,7 +273,7 @@ def apply_label(pr_number: str, lane: str, labels: dict[str, str]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the Layer 1 Checker. Yellow and Red return 1."""
+    """Run the Layer 1 Checker. Yellow and Red return 1 until the lane is Green."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default=".github/auto-merge.yml")
     parser.add_argument("--base", default=os.environ.get("BASE_SHA", ""))
@@ -268,7 +302,7 @@ def main(argv: list[str] | None = None) -> int:
     red_paths = list(config.get("red_paths") or [])
     files = changed_files(args.base, args.head)
     lines = production_line_count(args.base, args.head, excludes)
-    yellow_hit = False
+    yellow_hit = detect_yellow(files, lines, cap, yellow_manifests_from_config(config))
     lane = classify_lane(files, lines, cap, red_paths, yellow_hit)
 
     failures: list[str] = []

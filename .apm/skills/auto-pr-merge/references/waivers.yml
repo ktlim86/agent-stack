@@ -1,4 +1,4 @@
-# Starter .security/waivers.yml for auto-pr-merge 1.2.
+# Starter .security/waivers.yml for auto-pr-merge 1.3.
 # Copy this file to .security/waivers.yml in the consuming repository.
 # This path is Red: an agent may propose a waiver pull request.
 # Only a human owner approves and merges it.

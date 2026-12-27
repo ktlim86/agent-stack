@@ -13,8 +13,10 @@ from pathlib import Path
 
 from check_auto_merge_gates import (
     DEFAULT_EXCLUDES,
+    DEFAULT_YELLOW_MANIFESTS,
     check_ci_categories,
     classify_lane,
+    detect_yellow,
     identities_collide,
     main,
     path_matches,
@@ -95,6 +97,23 @@ class LaneClassificationTests(unittest.TestCase):
             "red",
         )
 
+    def test_yellow_when_dependency_manifest_changes(self) -> None:
+        """Return yellow when a dependency manifest changes."""
+        yellow_hit = detect_yellow(["package.json"], 10, 800, list(DEFAULT_YELLOW_MANIFESTS))
+        self.assertTrue(yellow_hit)
+        self.assertEqual(
+            classify_lane(["package.json"], 10, 800, RED_PATHS, yellow_hit),
+            "yellow",
+        )
+
+    def test_detect_yellow_from_over_cap_or_requirements_file(self) -> None:
+        """Detect Yellow from the line cap or a requirements manifest."""
+        self.assertTrue(detect_yellow(["src/app.py"], 801, 800, list(DEFAULT_YELLOW_MANIFESTS)))
+        self.assertTrue(
+            detect_yellow(["requirements-dev.txt"], 10, 800, list(DEFAULT_YELLOW_MANIFESTS))
+        )
+        self.assertFalse(detect_yellow(["src/app.py"], 10, 800, list(DEFAULT_YELLOW_MANIFESTS)))
+
 
 class PathExclusionTests(unittest.TestCase):
     """Exclude docs, tests, lockfiles, and generated files."""
@@ -112,6 +131,8 @@ class PathExclusionTests(unittest.TestCase):
         self.assertTrue(path_matches("test_check_auto_merge_gates.py", list(DEFAULT_EXCLUDES)))
         self.assertTrue(path_matches("package-lock.json", list(DEFAULT_EXCLUDES)))
         self.assertTrue(path_matches("web/package-lock.json", list(DEFAULT_EXCLUDES)))
+        self.assertTrue(path_matches("uv.lock", list(DEFAULT_EXCLUDES)))
+        self.assertTrue(path_matches("pkg/uv.lock", list(DEFAULT_EXCLUDES)))
         self.assertTrue(path_matches("src/schema.generated.ts", list(DEFAULT_EXCLUDES)))
         self.assertFalse(path_matches("src/app.py", list(DEFAULT_EXCLUDES)))
 
@@ -135,6 +156,26 @@ class MergeBaseDiffTests(unittest.TestCase):
             os.chdir(root)
             try:
                 counted = production_line_count(main, feature, list(DEFAULT_EXCLUDES))
+            finally:
+                os.chdir(previous)
+            self.assertEqual(counted, 1)
+
+    def test_uv_lock_is_excluded_from_production_count(self) -> None:
+        """Ignore uv.lock when counting production lines."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('base')\n", "base")
+            write_commit(root, "uv.lock", "lock-a\n", "lock base")
+            run_git(root, "checkout", "-b", "feature")
+            write_commit(root, "src/app.py", "print('base')\nprint('feature')\n", "feature")
+            write_commit(root, "uv.lock", "lock-a\n" + ("lock-b\n" * 50), "lock change")
+            feature = run_git(root, "rev-parse", "HEAD")
+            base = run_git(root, "rev-parse", "main")
+            previous = Path.cwd()
+            os.chdir(root)
+            try:
+                counted = production_line_count(base, feature, list(DEFAULT_EXCLUDES))
             finally:
                 os.chdir(previous)
             self.assertEqual(counted, 1)
@@ -294,6 +335,74 @@ class CommandLineTests(unittest.TestCase):
             self.assertIn("lane=red", output)
             self.assertIn("unrecognized cap key", output)
             self.assertNotIn("Traceback", output)
+
+    def test_dependency_manifest_change_returns_lane_yellow(self) -> None:
+        """Return lane=yellow when package.json changes."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            write_commit(root, "package.json", '{"name":"app"}\n', "manifest base")
+            run_git(root, "checkout", "-b", "feature")
+            write_commit(root, "package.json", '{"name":"app","dependencies":{"left-pad":"1.0.0"}}\n', "add dep")
+            feature = run_git(root, "rev-parse", "HEAD")
+            base = run_git(root, "rev-parse", "main")
+            config = root / "auto-merge.yml"
+            config.write_text("max_prod_changed_lines: 800\nred_paths: []\n", encoding="utf-8")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            str(config),
+                            "--base",
+                            base,
+                            "--head",
+                            feature,
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 1)
+            self.assertIn("lane=yellow", output)
+            self.assertIn("lane yellow is not auto-merge eligible", output)
+
+    def test_over_cap_returns_lane_yellow(self) -> None:
+        """Return lane=yellow when production lines exceed the cap."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            run_git(root, "checkout", "-b", "feature")
+            write_commit(root, "src/app.py", "print('ok')\n" + ("print('x')\n" * 20), "grow")
+            feature = run_git(root, "rev-parse", "HEAD")
+            base = run_git(root, "rev-parse", "main")
+            config = root / "auto-merge.yml"
+            config.write_text("max_prod_changed_lines: 10\nred_paths: []\n", encoding="utf-8")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            str(config),
+                            "--base",
+                            base,
+                            "--head",
+                            feature,
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 1)
+            self.assertIn("lane=yellow", output)
 
 
 class WorkflowTemplateTests(unittest.TestCase):
