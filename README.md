@@ -20,7 +20,7 @@ Skills live in `.apm/skills/<name>/`. v1.3.1 removed the retired `quant-idea-pip
 | [simple-english](.apm/skills/simple-english/SKILL.md) | 1.0 | Explain technical work in everyday language a non-technical reader can follow. |
 | [work-ledger](.apm/skills/work-ledger/SKILL.md) | 1.0 | Append every step of a task to one ledger file, tagged with a SHA-256 task ID. |
 | [git](.apm/skills/git/SKILL.md) | 1.1 | Start each feature on its own branch, save the work there, and open a pull request or merge request instead of checking in to main. |
-| [auto-pr-merge](.apm/skills/auto-pr-merge/SKILL.md) | 1.2 | Merge one pull request after its checks, 7 Good Pull Request criteria, traffic-light lane, and independent Checker pass, or arm GitHub auto-merge while checks are still running. |
+| [auto-pr-merge](.apm/skills/auto-pr-merge/SKILL.md) | 1.2 | Merge a Green pull request straight away after Continuous Integration and deterministic Layer 1 checks pass. Inspect a Red or failed pull request before any merge. |
 | [hand-off](.apm/skills/hand-off/SKILL.md) | 1.2 | Give an existing task to another agent, keep the same task ID, and record it in the work ledger. |
 | [hand-back](.apm/skills/hand-back/SKILL.md) | 1.1 | Return a handed-off task to the agent that sent it, using the same task ID. |
 | [delegate-coding-cursor](.apm/skills/delegate-coding-cursor/SKILL.md) | 1.0 | Hand coding work to a Cursor coding agent (cloud or in a local Docker container; the user picks each job) under a set engineering standard, then review the pull request. |
@@ -187,7 +187,7 @@ Say the skill name in the request. Example: "use deep-review on this".
 | simple-english | Explain technical work in everyday language a non-technical reader can follow. |
 | work-ledger | Append every step of a task to one ledger file, tagged with a SHA-256 task ID. |
 | git | Start each feature on its own branch, save the work there, and open a pull request or merge request instead of checking in to main. |
-| auto-pr-merge | Merge one pull request after its checks, 7 Good Pull Request criteria, traffic-light lane, and independent Checker pass, or arm GitHub auto-merge while checks are still running. |
+| auto-pr-merge | Merge a Green pull request straight away after Continuous Integration and deterministic Layer 1 checks pass. Inspect a Red or failed pull request before any merge. |
 | hand-off | Give an existing task to another agent, keep the same task ID, and record it in the work ledger. |
 | hand-back | Return a handed-off task to the agent that sent it, using the same task ID. |
 | delegate-coding-cursor | Hand coding work to a Cursor coding agent (cloud or in a local Docker container; the user picks each job) under a set engineering standard, then review the pull request. |

@@ -82,7 +82,8 @@ checker:
   # Keep this identifier configurable per host.
   # Grok Build recommended example:
   model: deepseek-v41-flash-1017
-  green_reasoning: low
+  # Green pull requests merge straight away. Do not run an LLM Checker loop.
+  run_on_green: false
   failed_reasoning: medium
   separate_session_from_maker: true
   different_model_family_recommended: true

@@ -89,33 +89,34 @@ All seven criteria must pass, together with the mechanical gates above. A miss o
 
 A GitHub Actions triage workflow reads `.github/auto-merge.yml` and labels the pull request. Copy `references/auto-merge.yml` and `references/pr-triage.yml` into the consuming repository.
 
-### Green (`merge:green` — auto-merge eligible)
+### Green (`merge:green` — merge straight away)
 
-All of these must be true:
+Merge straight away. Do not run a Large Language Model (LLM) Checker review loop on a Green pull request. All of these must be true:
 
-- The change is a routine feature, bug fix, test, docs, or refactor.
+- Continuous Integration is green.
+- Deterministic Layer 1 checks pass.
 - The production diff is at most 800 lines, unless the configured cap is `0`.
-- All 3 required CI categories are present and green.
-- All 7 Good Pull Request criteria pass.
-- The independent Checker passes.
 - Zero protected Red paths are touched.
+- Waivers are valid.
 
 ### Yellow (`merge:yellow` — pause for owner review)
 
-Pause. Do not auto-merge. Any one of these is enough:
+Pause. Do not auto-merge. Ask for a quick human or owner check, or split the change. Any one of these is enough:
 
 - More than 800 production lines.
 - A new external dependency.
 - A public interface change, or an additive database schema change.
-- Any Checker uncertainty.
 
-### Red (`merge:red` — human-only, never auto-merge)
+### Red (`merge:red` — inspect why, never auto-merge)
 
-Stop. A human owner must approve and merge. Any one of these is enough:
+Stop. Inspect why. Do not merge. Any one of these is enough:
 
 - A protected high-risk path changed: `.github/workflows/`, `CODEOWNERS`, `.github/auto-merge.yml`, `.security/waivers.yml`, linter, formatter, or security configs, guardrail scripts, authentication or authorization, payments or billing, secrets, database migrations, or live trading execution.
 - A required CI category is missing or failing.
+- A deterministic Layer 1 gate failed.
 - A Maker-Checker violation.
+
+When a pull request is Red or failed, invoke the LLM Checker only then, at `medium` reasoning, to diagnose the root cause and guide the fix. Never bypass a Red Continuous Integration check. Once the fix lands and the pull request is Green, merge straight away.
 
 ## Two-layer Maker-Checker and tiered reasoning
 
@@ -129,16 +130,18 @@ This is a $0 script in GitHub Actions. It checks:
 - `.security/waivers.yml` validity and expiry
 - Maker is not Checker, whenever both `MAKER` and `CHECKER` identities are supplied
 
-Copy `references/check_auto_merge_gates.py` as the starter Layer 1 script. The triage workflow reads `MAKER` from the pull request author and `CHECKER` from `vars.AUTO_MERGE_CHECKER_ACTOR`, a `workflow_dispatch` input, or the review author. Do not hardcode a bot login as the Checker identity. If `CHECKER` is empty, Layer 1 skips the identity comparison; Layer 2 still requires a separate Checker session.
+Copy `references/check_auto_merge_gates.py` as the starter Layer 1 script. The triage workflow reads `MAKER` from the pull request author and `CHECKER` from `vars.AUTO_MERGE_CHECKER_ACTOR`, a `workflow_dispatch` input, or the review author. Do not hardcode a bot login as the Checker identity. If `CHECKER` is empty, Layer 1 skips the identity comparison. Layer 2 runs only on a Red or failed pull request.
 
-### Layer 2 — Independent AI semantic Checker
+### Layer 2 — Independent AI semantic Checker, Red only
 
-The Checker runs in a separate sandbox or session from the Maker. A different model family is recommended. The Maker must not run this check on its own pull request. Layer 2 enforces that separate Maker and Checker agent sessions even when Layer 1 did not receive both identities.
+Do not run Layer 2 on a Green pull request. Green means Continuous Integration is green and deterministic Layer 1 checks passed, so merge straight away.
 
-- **CI green → `low` reasoning.** Fast audit of the diff, the pull request description, and the specification against the 7 Good Pull Request criteria. `PASS` may auto-merge to `main` when every other gate also passes. `BLOCK` stops with exact file and line findings.
-- **CI failed → `medium` reasoning.** Deeper root-cause triage. **Never bypass a red CI check to merge.** Route either to a real code, test, or lint fix on the Maker branch, or, if the failure is an unfixable upstream security advisory such as `pip-audit` or `npm audit` with no patch yet, stop in Red and draft a time-bound `.security/waivers.yml` entry for human owner approval.
+Invoke Layer 2 only when the pull request is Red or failed. The Checker runs in a separate sandbox or session from the Maker. A different model family is recommended. The Maker must not run this check on its own pull request.
 
-Keep the specific model identifier configurable in `.github/auto-merge.yml`. Document Grok Build's `deepseek-v41-flash-1017` as the recommended concrete example, with `green_reasoning: low` and `failed_reasoning: medium`. Other hosts fill in their own model identifier.
+- **Red or failed → `medium` reasoning.** Diagnose the root cause and guide the fix. **Never bypass a Red Continuous Integration check to merge.** Route either to a real code, test, or lint fix on the Maker branch, or, if the failure is an unfixable upstream security advisory such as `pip-audit` or `npm audit` with no patch yet, stop in Red and draft a time-bound `.security/waivers.yml` entry for human owner approval.
+- After the fix, rerun Layer 1. If the pull request is Green, merge straight away. Do not start another LLM review loop.
+
+Keep the specific model identifier configurable in `.github/auto-merge.yml`. Document Grok Build's `deepseek-v41-flash-1017` as the recommended concrete example, with `failed_reasoning: medium`. Other hosts fill in their own model identifier.
 
 ### Solo-repository review pattern
 
@@ -186,8 +189,8 @@ A weekly recheck cron runs the same wrapper. Copy these starters:
 
 1. Read the pull request: number, base branch, draft state, mergeable state, review decision, labels, author, changed files, and changed-line count. Count production lines separately from tests, lockfiles, generated files, and docs.
 2. Read the checks. Confirm the three required CI categories are present. Wait until each required check has a conclusion, unless you are only arming auto-merge because checks are still running.
-3. Apply the gates above, including the high-risk path check, Maker-Checker separation, the size cap, the 7 Good Pull Request criteria, the traffic-light lane, Layer 1, and Layer 2.
-4. Merge only a Green pull request whose Checker returned `PASS`. Yellow and Red stay open.
+3. Apply the gates above, including the high-risk path check, Maker-Checker separation, the size cap, valid waivers, the traffic-light lane, and Layer 1. Run Layer 2 only when the pull request is Red or failed.
+4. Merge a Green pull request straight away. Do not run an LLM Checker review loop on Green. Yellow stays open for a quick owner check or a split. Red stays open while the failure is inspected.
 
 Checks already green:
 
@@ -221,7 +224,7 @@ Leave the pull request open. Do not merge it by hand. Report the failed check an
 
 ## Change log
 
-- 1.2 (2026-12-27): Turn this skill into a complete Auto Pull Request Merge Playbook. Add the 7 Good Pull Request criteria, traffic-light merge lanes, a two-layer Maker-Checker with tiered reasoning, and time-bound security waivers. Default the production diff cap to 800 changed production lines, excluding tests, lockfiles, generated files, and docs. Count that diff from the merge-base. Exclude root-level Markdown files. Match Continuous Integration check names case-insensitively. Fail closed when `.github/auto-merge.yml` is missing. Add starter templates under `references/`. Keep every version 1.1 gate: standing permission, no `--admin`, no force merge, no merging drafts, conflicts, or `do-not-merge`, the three required CI categories, protected high-risk paths, Maker-Checker separation, and a size cap.
+- 1.2 (2026-12-27): Turn this skill into a complete Auto Pull Request Merge Playbook. Add the 7 Good Pull Request criteria, traffic-light merge lanes, a two-layer Maker-Checker, and time-bound security waivers. Default the production diff cap to 800 changed production lines, excluding tests, lockfiles, generated files, and docs. Count that diff from the merge-base. Exclude root-level Markdown files. Match Continuous Integration check names case-insensitively. Fail closed when `.github/auto-merge.yml` is missing. Green means merge straight away with no Large Language Model Checker loop. Red means inspect why, using `medium` reasoning only then, and never bypass a Red check. Yellow means a quick owner check or a split. Add starter templates under `references/`. Keep every version 1.1 gate: standing permission, no `--admin`, no force merge, no merging drafts, conflicts, or `do-not-merge`, the three required CI categories, protected high-risk paths, Maker-Checker separation, and a size cap.
 - 1.1 (2026-12-21): Require a non-empty, verified set of Continuous Integration check categories before auto-merge: code lint and type checks, tests plus test-structure guardrails, and security, secrets, and dependency scans. Block auto-merge on protected high-risk paths unless a human owner explicitly approves and merges. Enforce Maker-Checker separation, so the agent that authored the pull request cannot approve it. Respect any repository pull request size cap. Keep the version 1.0 gates: no `--admin`, no force merge, no merging drafts, conflicts, or `do-not-merge`, and standing permission is still required.
 - 1.0 (2026-12-11): First version. Merge one pull request when its gates pass, or arm GitHub auto-merge when checks are still running and the repository allows it.
 
@@ -231,5 +234,6 @@ Leave the pull request open. Do not merge it by hand. Report the failed check an
 - **CVE:** Common Vulnerabilities and Exposures, a published identifier for a security flaw.
 - **GHSA:** GitHub Security Advisory, GitHub's published identifier for a security flaw.
 - **JSON:** JavaScript Object Notation, a machine-readable text format.
+- **LLM:** Large Language Model, used here only to inspect a Red or failed pull request.
 - **Maker-Checker:** a two-role control. The Maker creates or updates the work. The Checker is a different reviewer who verifies it.
 - **PR:** Pull Request, the review request that asks to bring a branch into the default branch.
