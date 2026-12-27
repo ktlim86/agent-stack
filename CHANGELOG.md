@@ -1,5 +1,16 @@
 # Change log
 
+## v1.9.0 (2026-12-27)
+
+- The package version in `apm.yml` is 1.9.0. Plugin manifests use 1.9.0 as well.
+- `delusion-engineer` 1.11: split Day 1 and Day 2 into eleven standalone data playbooks under `playbooks/data-engineering/`. `data-day1.md` and `data-day2.md` are thin end-to-end automatic orchestrators. Day 1 Stage 7 `data-verify.md` keeps the pass/fail Data-Quality Check. Users can invoke any of the eleven modes directly, or `data-day1` / `data-day2` for a full automatic run.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.11 |
+
+Earlier skills keep the versions from v1.8.1. Agents are unchanged.
+
 ## v1.8.1 (2026-12-27)
 
 - The package version in `apm.yml` is 1.8.1. Plugin manifests use 1.8.1 as well.

@@ -3,7 +3,9 @@ name: delusion-engineer
 description: >-
   Use when a software engineer gets a build request or a named mode: init,
   spec, build, verify, optimize, debug, ship, refactor, ui-test, data init,
-  data day 1, data day 2, data governance, auto end to end.
+  data profile, data contract, data spec, data build, data verify, data certify,
+  data monitor, data dlq replay, data drift repair, data contract evolve,
+  data optimize, data day 1, data day 2, data governance, auto end to end.
   Covers web, mobile, backend, data engineering, and infrastructure. Picks one
   playbook, loads the skills it names, and runs it to its verification gate.
   For "/build" or "build end to end", use the auto-end-to-end playbook.
@@ -11,11 +13,11 @@ description: >-
 
 # delusion-engineer
 
-Version: 1.10 (2026-12-27)
+Version: 1.11 (2026-12-27)
 
-One skill, fourteen playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
+One skill, twenty-five playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
-Playbooks live in four folders: `playbooks/software-engineering/` for general software work, `playbooks/data-engineering/` for data init, Day 1, and Day 2, `playbooks/data-governance/` for the Maker-Checker gate, and `playbooks/shared/` for playbooks used by both software engineering and data engineering.
+Playbooks live in four folders: `playbooks/software-engineering/` for general software work, `playbooks/data-engineering/` for data init, the Day 1 and Day 2 stage playbooks, and the thin Day 1 and Day 2 end-to-end orchestrators, `playbooks/data-governance/` for the Maker-Checker gate, and `playbooks/shared/` for playbooks used by both software engineering and data engineering.
 
 ## How to run
 
@@ -48,8 +50,19 @@ Playbooks live in four folders: `playbooks/software-engineering/` for general so
 | "ship it", "open the pull request", "ready for release" | `playbooks/software-engineering/ship.md` |
 | "refactor this", "clean up the structure", "extract the duplicate", "split this module", "refactor this pipeline" | `playbooks/shared/refactor.md` (shared by software engineering and data engineering) |
 | "test the UI", "run the browser tests", "check the screens", "UI tests" | `playbooks/software-engineering/ui-test.md` |
-| "day 1 data", "build a data pipeline", "data contract", "ingest dataset" | `playbooks/data-engineering/data-day1.md` |
-| "day 2 data", "operate data pipeline", "dead letter queue", "schema drift", "contract evolution" | `playbooks/data-engineering/data-day2.md` |
+| "data profile", "profile the source", "source discovery" | `playbooks/data-engineering/data-profile.md` |
+| "data contract", "write the SLA", "contract and SLA" | `playbooks/data-engineering/data-contract.md` |
+| "data spec", "pipeline specification", "data architecture", "Feature Map" | `playbooks/data-engineering/data-spec.md` |
+| "data build", "build the pipeline", "incremental load" | `playbooks/data-engineering/data-build.md` |
+| "data verify", "data quality check", "reconcile the load", "backfill" | `playbooks/data-engineering/data-verify.md` |
+| "data certify", "production certification", "tag certified" | `playbooks/data-engineering/data-certify.md` |
+| "data monitor", "freshness check", "SLA monitoring" | `playbooks/data-engineering/data-monitor.md` |
+| "dead letter queue", "DLQ replay", "quarantine triage" | `playbooks/data-engineering/data-dlq-replay.md` |
+| "schema drift", "broken pipeline", "drift repair" | `playbooks/data-engineering/data-drift-repair.md` |
+| "contract evolution", "breaking change", "migrate the contract" | `playbooks/data-engineering/data-contract-evolve.md` |
+| "data optimize", "cost drift", "partitioning", "pipeline performance" | `playbooks/data-engineering/data-optimize.md` |
+| "day 1 data", "build a data pipeline", "ingest dataset", "data day 1 end to end" | `playbooks/data-engineering/data-day1.md` (end-to-end automatic run only) |
+| "day 2 data", "operate data pipeline", "data day 2 end to end" | `playbooks/data-engineering/data-day2.md` (end-to-end automatic run only) |
 | "data governance", "maker checker", "audit data tags", "governance dashboard" | `playbooks/data-governance/data-governance.md` |
 | `/build`, "build end to end", "run it end to end" | `playbooks/software-engineering/auto-end-to-end.md` |
 | "reflect", "what should we change in the instructions", "improve your rules" | the `reflect-and-improve` skill |
@@ -63,8 +76,9 @@ init (once per workspace) → spec → build → verify → optimize → ship
 - `refactor` runs when the owner asks to restructure code, or when `build`, `data-day1`, or `data-day2` finds structural cleanup. The same `playbooks/shared/refactor.md` playbook covers application code, data pipelines, transformation scripts, and callable scripts. It is its own pull request. Never mix a refactor with a feature, behavior, Data Contract, or business-logic change.
 - `ui-test` runs during `verify` when the repository has a user interface, and on its own when the owner asks to test screens.
 - `data-init` runs once per data engineering workspace, before Day 1, Day 2, or Governance. Keep `init` for general software engineering. Load `references/stacks/data.md` with `data-init`.
-- `data-day1` runs for a first trusted load of a dataset, a data contract, or a new data pipeline. Run `playbooks/data-engineering/data-init.md` first. Load `references/stacks/data.md` with it. Before the asset is tagged `certified` / `production-ready`, run `playbooks/data-governance/data-governance.md` as the Maker-Checker gate: the Maker creates or updates the work, and a different Checker verifies it.
-- `data-day2` runs to operate, heal, harden, or evolve a live data pipeline. Run `playbooks/data-engineering/data-init.md` first. Load `references/stacks/data.md` with it. It calls `playbooks/data-governance/data-governance.md` for the scheduled compliance audit, and `playbooks/software-engineering/optimize.md` when performance or cost drift appears.
+- A named Day 1 stage or Day 2 pillar runs that standalone playbook. Run `playbooks/data-engineering/data-init.md` first. Load `references/stacks/data.md` with it.
+- `data-day1` runs only for a full end-to-end automatic Day 1 load. It calls Stage 1 `data-init`, Stage 2 `data-profile`, Stage 3 `data-contract`, Stage 4 `data-governance`, Stage 5 `data-spec`, Stage 6 `data-build`, Stage 7 `data-verify` (including the pass/fail Data-Quality Check), and Stage 8 `data-certify`. Load `references/stacks/data.md` with it.
+- `data-day2` runs only for a full end-to-end automatic Day 2 operations loop. It calls Pillar 1 `data-monitor`, Pillar 2 `data-dlq-replay`, Pillar 3 `data-drift-repair`, Pillar 4 `data-contract-evolve`, Pillar 5 `data-optimize`, and Pillar 6 `data-governance`. Load `references/stacks/data.md` with it.
 - `data-governance` runs as the Maker-Checker gate, as the scheduled compliance audit, or on its own when the owner asks to audit tags, contracts, or the governance dashboard. Run `playbooks/data-engineering/data-init.md` first. Load `references/stacks/data.md` with it.
 - The `reflect-and-improve` skill runs at the end of each task, after the report.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
@@ -87,6 +101,8 @@ If more than one stack applies, load every matching file and say which ones you 
 
 When the owner says `/build` or "build end to end", use `playbooks/software-engineering/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner when the pull request is ready for review. After that report, run the `reflect-and-improve` skill.
 
+When the owner says "day 1 data" or "data day 1 end to end", use `playbooks/data-engineering/data-day1.md`. When the owner says "day 2 data" or "data day 2 end to end", use `playbooks/data-engineering/data-day2.md`. Those two files are end-to-end automatic orchestrators only. A single stage or pillar uses the matching standalone playbook.
+
 ## References
 
 - `references/core-standards.md`: the rules every playbook follows.
@@ -102,6 +118,7 @@ When the owner says `/build` or "build end to end", use `playbooks/software-engi
 
 ## Change log
 
+- 1.11 (2026-12-27): Split Day 1 and Day 2 into eleven standalone data playbooks. `data-day1` and `data-day2` are thin end-to-end automatic orchestrators. Day 1 Stage 7 `data-verify` keeps the pass/fail Data-Quality Check. Users can invoke any of the eleven modes directly, or `data-day1` / `data-day2` for a full automatic run.
 - 1.10 (2026-12-27): Add `references/ready-to-merge.md` as the single Maker-to-Checker pre-flight checklist before any pull request. Align traffic-light lanes with `auto-pr-merge` 1.3: Green merges straight away, Yellow is auto-checked and resolved within the agent, and only Red is flagged out to the human owner. Day 1 Stage 7 now runs data quality checks as a pass or fail gate. `data-day2` names `ready-to-merge.md` and `auto-pr-merge`.
 - 1.9 (2026-12-27): Surface `auto-pr-merge` 1.2 before code is written or a pull request is opened. Spec, story cards, `feature-map.yaml`, and sprint slicing keep each pull request at or under 800 changed production lines, excluding tests, lockfiles, generated files, and docs. Larger features split into smaller story-point slices so each pull request can stay in the Green auto-merge lane. Build, verify, and `references/engineering-guardrails.md` name the 7 Good Pull Request criteria and the traffic-light lanes, require mirrored unit tests under `tests/` for every piece of tested code, and remind the Maker that a Green pull request merges straight away, while a Red or failed pull request is inspected at `medium` reasoning.
 - 1.8 (2026-12-26): TypeScript and JavaScript unit tests now mirror `src/` under `tests/` (for example `src/orders/pricing.ts` maps to `tests/orders/pricing.test.ts`) instead of colocating inside `src/`. `src/` holds production code only. Integration tests remain in `tests/integration/` and end-to-end tests remain in `tests/e2e/`.
@@ -118,6 +135,8 @@ When the owner says `/build` or "build end to end", use `playbooks/software-engi
 
 - **API:** application programming interface, the contract a program uses to talk to another program.
 - **CI:** continuous integration, automated checks that run when code changes.
+- **DLQ:** dead-letter queue, a holding place for records that failed a pipeline check.
+- **SLA:** Service Level Agreement, the promised time to keep data fresh and to triage and resolve a failure.
 - **Execution Adapter:** the host-specific coding, parallel-build, and run paths recorded in `env.md`.
 - **JSON:** JavaScript Object Notation, a machine-readable text format for structured results.
 - **Maker-Checker:** a two-role control. The Maker creates or updates the work. The Checker is a different reviewer who verifies it.
