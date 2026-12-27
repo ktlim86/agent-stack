@@ -1,0 +1,21 @@
+# Starter .security/waivers.yml for auto-pr-merge 1.2.
+# Copy this file to .security/waivers.yml in the consuming repository.
+# This path is Red: an agent may propose a waiver pull request.
+# Only a human owner approves and merges it.
+# expires_at is mandatory. A waiver is never permanent.
+# critical/high: 14 days maximum. medium/low: 30 days maximum. Default: 30 days.
+# Leave waivers empty until a human owner approves a real advisory.
+# Do not commit a dated example: a fixed expires_at would later fail CI.
+
+waivers: []
+
+# Template for a real entry. Copy it under waivers and replace every placeholder.
+# - id: CVE-YYYY-NNNN
+#   package: <package-name>
+#   severity: high
+#   reason: <why no patch exists yet>
+#   mitigation: <what reduces the risk until expires_at>
+#   approved_by: <human-owner-login>
+#   expires_at: YYYY-MM-DD
+#   recheck_on_fix: true
+#   tracking_issue: https://github.com/<owner>/<repo>/issues/<n>

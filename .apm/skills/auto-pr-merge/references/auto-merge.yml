@@ -1,0 +1,103 @@
+# Starter .github/auto-merge.yml for auto-pr-merge 1.2.
+# Copy this file to .github/auto-merge.yml in the consuming repository.
+# Replace placeholder owners and model identifiers. Do not commit secrets.
+
+max_prod_changed_lines: 800
+# Exact cap key: max_prod_changed_lines. Set it to 0 only when the owner disables the cap on purpose.
+
+exclude_from_production_count:
+  - "tests/**"
+  - "test_*.py"
+  - "**/test_*.py"
+  - "**/package-lock.json"
+  - "**/pnpm-lock.yaml"
+  - "**/yarn.lock"
+  - "**/poetry.lock"
+  - "**/Cargo.lock"
+  - "**/go.sum"
+  - "**/*.generated.*"
+  - "**/generated/**"
+  - "docs/**"
+  - "*.md"
+  - "**/*.md"
+  - "package-lock.json"
+  - "pnpm-lock.yaml"
+  - "yarn.lock"
+  - "poetry.lock"
+  - "Cargo.lock"
+  - "go.sum"
+
+required_ci_categories:
+  lint_and_types:
+    - lint-and-types
+  tests_and_guardrails:
+    - guardrails-and-tests
+  security:
+    - security
+
+red_paths:
+  - ".github/workflows/**"
+  - "CODEOWNERS"
+  - ".github/CODEOWNERS"
+  - ".github/auto-merge.yml"
+  - ".security/waivers.yml"
+  - "ruff.toml"
+  - ".ruff.toml"
+  - "pyproject.toml"
+  - "mypy.ini"
+  - "pyrightconfig.json"
+  - "eslint.config.js"
+  - "eslint.config.mjs"
+  - ".pre-commit-config.yaml"
+  - ".gitleaks.toml"
+  - "scripts/check_engineering_guardrails.py"
+  - "scripts/check_auto_merge_gates.py"
+  - "scripts/check_security_waivers.py"
+  - "**/auth/**"
+  - "**/authentication/**"
+  - "**/authorization/**"
+  - "**/payments/**"
+  - "**/billing/**"
+  - "**/secrets/**"
+  - "**/migrations/**"
+  - "**/alembic/**"
+  - "**/trading/**"
+  - "**/execution/**"
+
+yellow_rules:
+  new_external_dependency: true
+  public_interface_change: true
+  additive_database_schema: true
+  checker_uncertainty: true
+
+labels:
+  green: merge:green
+  yellow: merge:yellow
+  red: merge:red
+  do_not_merge: do-not-merge
+
+checker:
+  status_check_name: checker-review
+  reporter: github-actions[bot]
+  # Keep this identifier configurable per host.
+  # Grok Build recommended example:
+  model: deepseek-v41-flash-1017
+  # Green pull requests merge straight away. Do not run an LLM Checker loop.
+  run_on_green: false
+  failed_reasoning: medium
+  separate_session_from_maker: true
+  different_model_family_recommended: true
+
+waivers:
+  file: .security/waivers.yml
+  default_expiry_days: 30
+  max_expiry_days:
+    critical: 14
+    high: 14
+    medium: 30
+    low: 30
+  never_permanent: true
+
+solo_repo:
+  require_checker_status_check: true
+  checker_status_check_name: checker-review

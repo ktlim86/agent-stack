@@ -1,0 +1,44 @@
+# Starter weekly recheck workflow for auto-pr-merge 1.2.
+# Copy to .github/workflows/waiver-recheck.yml.
+# Fails when a waiver expired, a new unwaived advisory appeared,
+# or a waived advisory now has an upstream fix.
+# pip-audit exit 1 means vulnerabilities were found and JSON was written.
+# Any other non-zero exit, or missing/invalid JSON, is a real tool failure.
+
+name: waiver-recheck
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install audit tools
+        run: pip install pyyaml pip-audit
+      - name: Python dependency audit
+        run: |
+          set +e
+          pip-audit --format json --output pip-audit.json
+          code=$?
+          set -e
+          if [ ! -s pip-audit.json ]; then
+            echo "pip-audit failed without JSON output (exit ${code})"
+            exit "${code}"
+          fi
+          python -c "import json; json.load(open('pip-audit.json', encoding='utf-8'))"
+          if [ "${code}" -ne 0 ] && [ "${code}" -ne 1 ]; then
+            echo "pip-audit crashed with exit ${code}"
+            exit "${code}"
+          fi
+      - name: Waiver check
+        run: python scripts/check_security_waivers.py --audit-json pip-audit.json --format pip-audit

@@ -4,6 +4,16 @@ Every playbook that writes, builds, or verifies code follows this file. `referen
 
 Spell the full term first. Continuous integration (CI) means automated checks that run when code changes. Test-Driven Development (TDD) means writing the failing test before the production code. An Abstract Syntax Tree (AST) is the parsed structure of source code.
 
+## Pull request Checker expectations (`auto-pr-merge` 1.2)
+
+Read this section before writing code or opening a pull request. The independent Checker and `auto-pr-merge` 1.2 will apply these rules at merge time.
+
+- Keep each pull request at or under **800 changed production lines**, excluding tests, lockfiles, generated files, and docs. Split a larger feature into smaller story-point slices so the pull request can stay in the Green lane.
+- Check every piece of tested production code with a mirrored unit test under `tests/`, never colocated in `src/`. A bug fix adds a regression test. Do not skip tests, weaken assertions, or leave an unwaived linter or type suppression.
+- Meet the 7 Good Pull Request criteria: single clear scope; traceability to the issue, story card, or specification; a complete description with verification commands and test counts; a right-sized production diff; real test coverage; a safe and reversible change; and docs or version hygiene when user-facing behavior or schemas change.
+- Expect a traffic-light lane. Green (`merge:green`) may auto-merge when every gate passes. Yellow (`merge:yellow`) pauses for owner review, including a diff over 800 production lines, a new external dependency, a public interface or additive schema change, or Checker uncertainty. Red (`merge:red`) is human-only, including protected high-risk paths, a missing or failing Continuous Integration category, or a Maker-Checker violation.
+- The Maker does not approve the Maker's own pull request. Green means Continuous Integration is green and deterministic Layer 1 checks passed: merge straight away, with no Large Language Model Checker loop. Red means inspect why. Invoke the independent Checker at `medium` reasoning only when the pull request is Red or failed, and never bypass a red check to merge. Yellow means a quick owner check or a split.
+
 ## 1. Mechanical linter and static-analysis baseline
 
 Wire this baseline during `playbooks/software-engineering/init.md` or `playbooks/data-engineering/data-init.md`. Record the config files and commands in `env.md`. Run the same commands in pre-commit and in CI.
@@ -956,7 +966,7 @@ The workflow runs:
 - Static Application Security Testing (SAST)
 - a secrets scan
 - a dependency vulnerability audit
-- a pull request size cap
+- a pull request size cap of 800 changed production lines, excluding tests, lockfiles, generated files, and docs
 - user interface tests as a required check when the repository has a user interface, including the three-run stability gate
 - refactoring gates on a behavior-preserving refactor: no deleted or skipped tests, and complexity, duplication, and length stay lower or equal
 
@@ -1045,10 +1055,23 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          changed=$(git diff --numstat "$BASE_SHA" "$HEAD_SHA" | awk '{ added += $1; deleted += $2 } END { print added + deleted + 0 }')
-          echo "Changed lines: $changed"
+          changed=$(git diff --numstat "$BASE_SHA"..."$HEAD_SHA" | awk '
+            $3 ~ /^tests\// { next }
+            $3 ~ /package-lock\.json$/ { next }
+            $3 ~ /pnpm-lock\.yaml$/ { next }
+            $3 ~ /yarn\.lock$/ { next }
+            $3 ~ /poetry\.lock$/ { next }
+            $3 ~ /Cargo\.lock$/ { next }
+            $3 ~ /go\.sum$/ { next }
+            $3 ~ /\.md$/ { next }
+            $3 ~ /^docs\// { next }
+            $3 ~ /generated/ { next }
+            { added += $1; deleted += $2 }
+            END { print added + deleted + 0 }
+          ')
+          echo "Changed production lines: $changed"
           if [ "$changed" -gt 800 ]; then
-            echo "Pull request exceeds the 800-line cap."
+            echo "Pull request exceeds the 800 production-line cap."
             exit 1
           fi
 
@@ -1068,7 +1091,7 @@ jobs:
 
 Include the `ui-tests` job only when the repository has a user interface. Replace the Playwright command with the user interface test command and repeat-run flag recorded in `env.md`. Make `ui-tests` a required branch-protection check when that job exists. The refactoring guardrail step runs when the pull request has a `refactor` label or the branch name starts with `refactor/`.
 
-Replace the Python commands with the commands recorded in `env.md` when the repository is TypeScript, JavaScript, or Go. Keep every check category. Record the size cap in `env.md` if the repository uses a different limit. The 800-line figure is a starter cap, not a reason to split a change that the owner already sized.
+Replace the Python commands with the commands recorded in `env.md` when the repository is TypeScript, JavaScript, or Go. Keep every check category. Record the size cap in `env.md` if the repository uses a different limit. The default is 800 changed production lines, excluding tests, lockfiles, generated files, and docs, matching `auto-pr-merge` 1.2. A value of `0` in `.github/auto-merge.yml` disables the cap only when the owner set that value on purpose. If a planned change would exceed the cap, split it into smaller story-point slices before opening the pull request.
 
 For a TypeScript repository, the matching commands are `npx eslint .`, `npx tsc --noEmit`, the language guardrail hook, the unit and integration test commands, `npm audit --omit=dev`, and a CodeQL language of `javascript-typescript`.
 
@@ -1088,6 +1111,8 @@ Branch protection on `main` must:
 # A human owner must review changes to these paths.
 .github/workflows/          @your-org/owners
 .github/CODEOWNERS          @your-org/owners
+.github/auto-merge.yml      @your-org/owners
+.security/waivers.yml       @your-org/owners
 CODEOWNERS                  @your-org/owners
 ruff.toml                   @your-org/owners
 .ruff.toml                  @your-org/owners

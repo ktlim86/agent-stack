@@ -18,7 +18,7 @@ The owner says "ship it", "open the pull request", "ready for release", or `veri
 2. **Staging or preview verification.** Deploy or open the preview only in a non-production environment the project already uses. Re-run the end-to-end path there. Record the command and the real result. If the project has no staging or preview, say so.
 3. **Observability.** Confirm logging, metrics and alerts that the specification requires. If they are missing, list them. Do not invent a dashboard number.
 4. **Rollback plan.** Write the exact steps to undo the change. Test the rollback in staging or preview when that environment exists. Record the result.
-5. **Pull request hygiene.** Follow `git`: feature branch, commit, push that branch, open or update the pull request against `main`. Fill the repository's pull request template. Do not merge unless the owner explicitly asked and `auto-pr-merge` gates pass. This playbook does not treat "ship" as merge.
+5. **Pull request hygiene.** Follow `git`: feature branch, commit, push that branch, open or update the pull request against `main`. Fill the repository's pull request template, including what changed, why, exact verification commands and test counts, and user-facing or configuration impact. Confirm the production diff is at or under 800 changed production lines, excluding tests, lockfiles, generated files, and docs. Do not merge unless the owner explicitly asked and `auto-pr-merge` 1.2 gates pass. This playbook does not treat "ship" as merge.
 6. **Owner approval gate.** Stop. Production deploy waits for the owner's explicit approval. Never deploy to production from this playbook without that approval.
 
 ## Skills used
@@ -26,7 +26,7 @@ The owner says "ship it", "open the pull request", "ready for release", or `veri
 - `work-ledger`
 - `step-by-step`
 - `git`
-- `auto-pr-merge`, only when the owner explicitly asked to merge and its gates pass
+- `auto-pr-merge` 1.2, only when the owner explicitly asked to merge and its gates pass
 - `deep-review`
 - `github-actions`, when the continuous integration (CI) workflow is in scope
 - `cloud-security`, when cloud or deploy is in scope
