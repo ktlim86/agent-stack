@@ -25,6 +25,8 @@ from check_security_waivers import load_yaml, validate_waiver
 DEFAULT_CAP = 800
 DEFAULT_EXCLUDES = (
     "tests/**",
+    "test_*.py",
+    "**/test_*.py",
     "package-lock.json",
     "**/package-lock.json",
     "pnpm-lock.yaml",
@@ -48,14 +50,7 @@ DEFAULT_EXCLUDES = (
 
 
 def git(*args: str) -> str:
-    """Run a git command and return stdout.
-
-    Args:
-        args: Git arguments.
-
-    Returns:
-        Standard output text.
-    """
+    """Run a git command and return stdout."""
     result = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
     if result.returncode != 0:
         raise SystemExit(result.stderr.strip() or "git command failed")
@@ -63,15 +58,7 @@ def git(*args: str) -> str:
 
 
 def merge_base_diff_args(base_sha: str, head_sha: str) -> list[str]:
-    """Return git diff arguments that use the merge-base of two commits.
-
-    Args:
-        base_sha: Base commit or branch.
-        head_sha: Head commit or branch.
-
-    Returns:
-        Argument list using three-dot merge-base diff syntax.
-    """
+    """Return git diff arguments that use the merge-base of two commits."""
     return [f"{base_sha}...{head_sha}"]
 
 
@@ -80,13 +67,6 @@ def path_matches(path: str, patterns: list[str]) -> bool:
 
     Python fnmatch does not treat `**/*.md` as a match for `README.md`.
     A leading `**/` is therefore also tried without that prefix.
-
-    Args:
-        path: Repository-relative path.
-        patterns: Glob patterns.
-
-    Returns:
-        Whether any pattern matches.
     """
     normalized = path.replace("\\", "/")
     if normalized.startswith("./"):
@@ -107,30 +87,13 @@ def path_matches(path: str, patterns: list[str]) -> bool:
 
 
 def changed_files(base_sha: str, head_sha: str) -> list[str]:
-    """List files changed on the pull request relative to the merge-base.
-
-    Args:
-        base_sha: Base commit.
-        head_sha: Head commit.
-
-    Returns:
-        Changed paths.
-    """
+    """List files changed on the pull request relative to the merge-base."""
     output = git("diff", "--name-only", *merge_base_diff_args(base_sha, head_sha))
     return [line for line in output.splitlines() if line]
 
 
 def production_line_count(base_sha: str, head_sha: str, excludes: list[str]) -> int:
-    """Count added plus deleted production lines from the merge-base diff.
-
-    Args:
-        base_sha: Base commit.
-        head_sha: Head commit.
-        excludes: Globs that do not count toward the production cap.
-
-    Returns:
-        Changed production line count.
-    """
+    """Count added plus deleted production lines from the merge-base diff."""
     output = git("diff", "--numstat", *merge_base_diff_args(base_sha, head_sha))
     total = 0
     for line in output.splitlines():
@@ -153,18 +116,7 @@ def classify_lane(
     red_paths: list[str],
     yellow_hit: bool,
 ) -> str:
-    """Return green, yellow, or red.
-
-    Args:
-        files: Changed paths.
-        production_lines: Counted production lines.
-        cap: Configured cap. 0 disables the cap.
-        red_paths: Protected path globs.
-        yellow_hit: True when a Yellow rule already fired.
-
-    Returns:
-        Lane name.
-    """
+    """Return green, yellow, or red."""
     if any(path_matches(path, red_paths) for path in files):
         return "red"
     if yellow_hit:
@@ -178,13 +130,6 @@ def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[s
     """Return missing or failing CI category problems.
 
     Check names are matched case-insensitively.
-
-    Args:
-        checks: Check objects with name and conclusion.
-        required: Category name to required check names.
-
-    Returns:
-        Failure messages.
     """
     by_name = {
         str(item.get("name") or "").lower(): str(item.get("conclusion") or item.get("state") or "")
@@ -210,29 +155,14 @@ def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[s
 
 
 def identities_collide(maker: str, checker: str) -> bool:
-    """Return True when Maker and Checker are the same identity.
-
-    Args:
-        maker: Maker identity.
-        checker: Checker identity.
-
-    Returns:
-        Whether the two identities match, ignoring case and surrounding space.
-    """
+    """Return True when Maker and Checker are the same identity."""
     left = maker.strip().lower()
     right = checker.strip().lower()
     return bool(left) and bool(right) and left == right
 
 
 def read_cap(config: dict[str, Any]) -> int:
-    """Read the production-line cap from config.
-
-    Args:
-        config: Parsed auto-merge config.
-
-    Returns:
-        Cap value. Defaults to 800.
-    """
+    """Read the production-line cap from config. Defaults to 800."""
     if "max_prod_changed_lines" in config:
         return int(config["max_prod_changed_lines"])
     if "production_line_cap" in config:
@@ -241,14 +171,7 @@ def read_cap(config: dict[str, Any]) -> int:
 
 
 def emit_red(message: str) -> int:
-    """Print a structured Red-lane failure and return exit code 1.
-
-    Args:
-        message: Failure reason.
-
-    Returns:
-        Process exit code 1.
-    """
+    """Print a structured Red-lane failure and return exit code 1."""
     print("production_lines=0")
     print(f"cap={DEFAULT_CAP}")
     print("lane=red")
@@ -258,13 +181,7 @@ def emit_red(message: str) -> int:
 
 
 def apply_label(pr_number: str, lane: str, labels: dict[str, str]) -> None:
-    """Replace traffic-light labels on the pull request.
-
-    Args:
-        pr_number: Pull request number.
-        lane: green, yellow, or red.
-        labels: Configured label names.
-    """
+    """Replace traffic-light labels on the pull request."""
     wanted = labels.get(lane, f"merge:{lane}")
     for key in ("green", "yellow", "red"):
         name = labels.get(key, f"merge:{key}")
@@ -283,14 +200,7 @@ def apply_label(pr_number: str, lane: str, labels: dict[str, str]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the Layer 1 Checker.
-
-    Args:
-        argv: Optional argument list.
-
-    Returns:
-        Process exit code. Yellow and Red return 1 so auto-merge stays blocked.
-    """
+    """Run the Layer 1 Checker. Yellow and Red return 1."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default=".github/auto-merge.yml")
     parser.add_argument("--base", default=os.environ.get("BASE_SHA", ""))

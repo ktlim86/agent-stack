@@ -7,6 +7,8 @@ max_prod_changed_lines: 800
 
 exclude_from_production_count:
   - "tests/**"
+  - "test_*.py"
+  - "**/test_*.py"
   - "**/package-lock.json"
   - "**/pnpm-lock.yaml"
   - "**/yarn.lock"

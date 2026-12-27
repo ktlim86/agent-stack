@@ -109,6 +109,7 @@ class PathExclusionTests(unittest.TestCase):
     def test_tests_lockfiles_and_generated_are_excluded(self) -> None:
         """Exclude tests, lockfiles, and generated files."""
         self.assertTrue(path_matches("tests/test_app.py", list(DEFAULT_EXCLUDES)))
+        self.assertTrue(path_matches("test_check_auto_merge_gates.py", list(DEFAULT_EXCLUDES)))
         self.assertTrue(path_matches("package-lock.json", list(DEFAULT_EXCLUDES)))
         self.assertTrue(path_matches("web/package-lock.json", list(DEFAULT_EXCLUDES)))
         self.assertTrue(path_matches("src/schema.generated.ts", list(DEFAULT_EXCLUDES)))
