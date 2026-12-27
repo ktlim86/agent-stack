@@ -1,4 +1,4 @@
-# Starter weekly recheck workflow for auto-pr-merge 1.2.
+# Starter weekly recheck workflow for auto-pr-merge 1.3.
 # Copy to .github/workflows/waiver-recheck.yml.
 # Fails when a waiver expired, a new unwaived advisory appeared,
 # or a waived advisory now has an upstream fix.

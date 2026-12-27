@@ -1,5 +1,18 @@
 # Change log
 
+## v1.8.1 (2026-12-27)
+
+- The package version in `apm.yml` is 1.8.1. Plugin manifests use 1.8.1 as well.
+- `auto-pr-merge` 1.3: Green still merges straight away. Yellow is auto-checked and resolved within the agent, then merged once Green. Red is the only lane that flags out to the human owner. Layer 1 now detects Yellow from a production diff over 800 lines or a dependency manifest change, excludes `uv.lock` from the production-line count, and drops the stale solo `checker-review` status check and `checker_uncertainty` leftovers.
+- `delusion-engineer` 1.10: add `references/ready-to-merge.md` as the single Maker-to-Checker pre-flight checklist. Build, verify, ship, Day 1, and Day 2 link that contract. Day 1 Stage 7 runs data quality checks as a pass or fail gate. Traffic-light wording matches `auto-pr-merge` 1.3.
+
+| Skill | Version |
+|---|---|
+| auto-pr-merge | 1.3 |
+| delusion-engineer | 1.10 |
+
+Earlier skills keep the versions from v1.8.0. Agents are unchanged.
+
 ## v1.8.0 (2026-12-27)
 
 - The package version in `apm.yml` is 1.8.0. Plugin manifests use 1.8.0 as well.

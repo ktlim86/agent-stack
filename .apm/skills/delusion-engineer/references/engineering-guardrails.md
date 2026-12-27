@@ -4,15 +4,15 @@ Every playbook that writes, builds, or verifies code follows this file. `referen
 
 Spell the full term first. Continuous integration (CI) means automated checks that run when code changes. Test-Driven Development (TDD) means writing the failing test before the production code. An Abstract Syntax Tree (AST) is the parsed structure of source code.
 
-## Pull request Checker expectations (`auto-pr-merge` 1.2)
+## Pull request Checker expectations (`auto-pr-merge` 1.3)
 
-Read this section before writing code or opening a pull request. The independent Checker and `auto-pr-merge` 1.2 will apply these rules at merge time.
+Read this section before writing code or opening a pull request. The independent Checker and `auto-pr-merge` 1.3 will apply these rules at merge time. Also run `references/ready-to-merge.md` before the pull request opens.
 
-- Keep each pull request at or under **800 changed production lines**, excluding tests, lockfiles, generated files, and docs. Split a larger feature into smaller story-point slices so the pull request can stay in the Green lane.
+- Keep each pull request at or under **800 changed production lines**, excluding tests, lockfiles including `uv.lock`, generated files, and docs. Split a larger feature into smaller story-point slices so the pull request can stay in the Green lane.
 - Check every piece of tested production code with a mirrored unit test under `tests/`, never colocated in `src/`. A bug fix adds a regression test. Do not skip tests, weaken assertions, or leave an unwaived linter or type suppression.
 - Meet the 7 Good Pull Request criteria: single clear scope; traceability to the issue, story card, or specification; a complete description with verification commands and test counts; a right-sized production diff; real test coverage; a safe and reversible change; and docs or version hygiene when user-facing behavior or schemas change.
-- Expect a traffic-light lane. Green (`merge:green`) may auto-merge when every gate passes. Yellow (`merge:yellow`) pauses for owner review, including a diff over 800 production lines, a new external dependency, a public interface or additive schema change, or Checker uncertainty. Red (`merge:red`) is human-only, including protected high-risk paths, a missing or failing Continuous Integration category, or a Maker-Checker violation.
-- The Maker does not approve the Maker's own pull request. Green means Continuous Integration is green and deterministic Layer 1 checks passed: merge straight away, with no Large Language Model Checker loop. Red means inspect why. Invoke the independent Checker at `medium` reasoning only when the pull request is Red or failed, and never bypass a red check to merge. Yellow means a quick owner check or a split.
+- Expect a traffic-light lane. Green (`merge:green`) merges straight away when Continuous Integration and deterministic Layer 1 checks pass, with no Large Language Model Checker loop. Yellow (`merge:yellow`) is auto-checked and resolved within the agent, including a diff over 800 production lines, a new external dependency, or a public interface or additive schema change; once resolved and Green, merge automatically, and do not escalate Yellow to the human owner. Red (`merge:red`) is the only lane that flags out to the human owner: inspect why at `medium` reasoning, never bypass a red Continuous Integration check, and stop on protected high-risk paths, a missing or failing Continuous Integration category, a Maker-Checker violation, or an unresolvable security waiver.
+- The Maker does not approve the Maker's own pull request.
 
 ## 1. Mechanical linter and static-analysis baseline
 
@@ -1022,6 +1022,8 @@ jobs:
         run: pytest tests --ignore=tests/integration --ignore=tests/e2e
       - name: Integration tests
         run: pytest tests/integration
+      - name: End-to-end tests
+        run: pytest tests/e2e
       - name: Diff coverage floor
         run: |
           pip install diff-cover pytest-cov
@@ -1061,6 +1063,7 @@ jobs:
             $3 ~ /pnpm-lock\.yaml$/ { next }
             $3 ~ /yarn\.lock$/ { next }
             $3 ~ /poetry\.lock$/ { next }
+            $3 ~ /uv\.lock$/ { next }
             $3 ~ /Cargo\.lock$/ { next }
             $3 ~ /go\.sum$/ { next }
             $3 ~ /\.md$/ { next }
@@ -1071,9 +1074,11 @@ jobs:
           ')
           echo "Changed production lines: $changed"
           if [ "$changed" -gt 800 ]; then
-            echo "Pull request exceeds the 800 production-line cap."
-            exit 1
+            echo "lane=yellow"
+            echo "Pull request exceeds the 800 production-line cap. Yellow: the agent auto-splits or otherwise resolves this before merge. This is not a Red Continuous Integration failure."
+            exit 0
           fi
+          echo "lane=green"
 
   ui-tests:
     if: github.event_name == 'pull_request'
@@ -1091,7 +1096,7 @@ jobs:
 
 Include the `ui-tests` job only when the repository has a user interface. Replace the Playwright command with the user interface test command and repeat-run flag recorded in `env.md`. Make `ui-tests` a required branch-protection check when that job exists. The refactoring guardrail step runs when the pull request has a `refactor` label or the branch name starts with `refactor/`.
 
-Replace the Python commands with the commands recorded in `env.md` when the repository is TypeScript, JavaScript, or Go. Keep every check category. Record the size cap in `env.md` if the repository uses a different limit. The default is 800 changed production lines, excluding tests, lockfiles, generated files, and docs, matching `auto-pr-merge` 1.2. A value of `0` in `.github/auto-merge.yml` disables the cap only when the owner set that value on purpose. If a planned change would exceed the cap, split it into smaller story-point slices before opening the pull request.
+Replace the Python commands with the commands recorded in `env.md` when the repository is TypeScript, JavaScript, or Go. Keep every check category. Record the size cap in `env.md` if the repository uses a different limit. The default is 800 changed production lines, excluding tests, lockfiles including `uv.lock`, generated files, and docs, matching `auto-pr-merge` 1.3. A count over 800 emits `lane=yellow` for agent auto-split or resolution. It does not fail Continuous Integration as Red. A value of `0` in `.github/auto-merge.yml` disables the cap only when the owner set that value on purpose. If a planned change would exceed the cap, split it into smaller story-point slices before opening the pull request.
 
 For a TypeScript repository, the matching commands are `npx eslint .`, `npx tsc --noEmit`, the language guardrail hook, the unit and integration test commands, `npm audit --omit=dev`, and a CodeQL language of `javascript-typescript`.
 
