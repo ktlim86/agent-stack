@@ -4,9 +4,9 @@ Every playbook that writes, builds, or verifies code follows this file. `referen
 
 Spell the full term first. Continuous integration (CI) means automated checks that run when code changes. Test-Driven Development (TDD) means writing the failing test before the production code. An Abstract Syntax Tree (AST) is the parsed structure of source code.
 
-## Pull request Checker expectations (`auto-pr-merge` 1.3)
+## Pull request Checker expectations (`auto-pr-merge` 1.4)
 
-Read this section before writing code or opening a pull request. The independent Checker and `auto-pr-merge` 1.3 will apply these rules at merge time. Also run `references/ready-to-merge.md` before the pull request opens.
+Read this section before writing code or opening a pull request. The independent Checker and `auto-pr-merge` 1.4 will apply these rules at merge time. Also run `references/ready-to-merge.md` before the pull request opens.
 
 - Keep each pull request at or under **800 changed production lines**, excluding tests, lockfiles including `uv.lock`, generated files, and docs. Split a larger feature into smaller story-point slices so the pull request can stay in the Green lane.
 - Check every piece of tested production code with a mirrored unit test under `tests/`, never colocated in `src/`. A bug fix adds a regression test. Do not skip tests, weaken assertions, or leave an unwaived linter or type suppression.
@@ -1096,7 +1096,7 @@ jobs:
 
 Include the `ui-tests` job only when the repository has a user interface. Replace the Playwright command with the user interface test command and repeat-run flag recorded in `env.md`. Make `ui-tests` a required branch-protection check when that job exists. The refactoring guardrail step runs when the pull request has a `refactor` label or the branch name starts with `refactor/`.
 
-Replace the Python commands with the commands recorded in `env.md` when the repository is TypeScript, JavaScript, or Go. Keep every check category. Record the size cap in `env.md` if the repository uses a different limit. The default is 800 changed production lines, excluding tests, lockfiles including `uv.lock`, generated files, and docs, matching `auto-pr-merge` 1.3. A count over 800 emits `lane=yellow` for agent auto-split or resolution. It does not fail Continuous Integration as Red. A value of `0` in `.github/auto-merge.yml` disables the cap only when the owner set that value on purpose. If a planned change would exceed the cap, split it into smaller story-point slices before opening the pull request.
+Replace the Python commands with the commands recorded in `env.md` when the repository is TypeScript, JavaScript, or Go. Keep every check category. Record the size cap in `env.md` if the repository uses a different limit. The default is 800 changed production lines, excluding tests, lockfiles including `uv.lock`, generated files, and docs, matching `auto-pr-merge` 1.4. A count over 800 emits `lane=yellow` for agent auto-split or resolution. It does not fail Continuous Integration as Red. A value of `0` in `.github/auto-merge.yml` disables the cap only when the owner set that value on purpose. If a planned change would exceed the cap, split it into smaller story-point slices before opening the pull request.
 
 For a TypeScript repository, the matching commands are `npx eslint .`, `npx tsc --noEmit`, the language guardrail hook, the unit and integration test commands, `npm audit --omit=dev`, and a CodeQL language of `javascript-typescript`.
 

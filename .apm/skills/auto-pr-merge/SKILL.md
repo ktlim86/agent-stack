@@ -1,29 +1,29 @@
 ---
 name: auto-pr-merge
 description: >
-  Merge one open pull request after its gates pass. Use when the user says to
-  auto-merge a named pull request, or when the repository instructions say
-  green pull requests may merge themselves. Never merge a red, draft, or
-  conflicting pull request, and never skip required checks or reviews.
+  Merge one open pull request after its gates pass. Having this skill active
+  is standing permission to auto-merge Green pull requests by default. Never
+  merge a red, draft, or conflicting pull request, and never skip required
+  checks or reviews.
 ---
 
 # Auto pull request merge
 
-Version: 1.3 (2026-12-27)
+Version: 1.4 (2026-12-28)
 
-This skill is the explicit instruction to merge. The `git` skill still refuses to merge when nobody asked. Loading this skill, or a standing line in the repository instructions, is that ask. It applies to one named pull request, or to every open pull request only when the instructions say so in writing.
+This skill is the explicit instruction to merge. The `git` skill still refuses to merge when nobody asked. Having `auto-pr-merge` active is that ask, and it is standing permission to auto-merge Green pull requests by default. No extra per-repository standing line and no extra per-pull-request user reply is needed.
 
 This file is the Auto Pull Request Merge Playbook. Copy the starter templates from `references/` into a consuming repository. Keep the model identifier configurable so the same playbook works in Grok Bot, Cursor, Claude Code, OpenCode, and GitHub Copilot.
 
 Spell the full term first. Continuous Integration (CI) means automated checks that run when code changes. A Pull Request (PR) is the review request that asks to bring a branch into the default branch. Maker-Checker means the agent that wrote the change cannot approve that same change. A Common Vulnerabilities and Exposures (CVE) identifier names a published security flaw. A GitHub Security Advisory (GHSA) identifier names the same kind of published flaw on GitHub.
 
-## Standing permission
+## Default Green auto-merge
 
-A standing line looks like this, in the repository instructions or the user message:
+Having `auto-pr-merge` active is standing permission to auto-merge Green pull requests by default. No extra per-repository standing line and no extra per-pull-request user reply is needed.
 
-`Auto-merge a pull request into the default branch when the gates in auto-pr-merge pass.`
+Never pause to ask the human owner to merge a Green pull request. Merge straight away, or arm `--auto` if checks are still running and `allow_auto_merge` is true. Only Red escalates to the human owner.
 
-Without that line, merge only the pull request the user names in this conversation. "Open the pull request" and "the checks passed" are not permission.
+A repository or user can still opt out per pull request with the `do-not-merge` label, draft status, or an explicit opt-out line in repository instructions. An explicit user instruction in this conversation not to merge also stops the merge.
 
 ## One repository setting
 
@@ -40,7 +40,7 @@ gh api repos/<owner>/<repo> --jq .allow_auto_merge
 
 ## Gates
 
-Every gate has to pass. If one fails, do not merge, and name the failing gate. Version 1.1 gates stay in force. Version 1.2 adds the 7 Good Pull Request criteria, the traffic-light lanes, the two-layer Checker, and time-bound security waivers. Version 1.3 keeps those gates and changes Yellow so the agent auto-checks and resolves it, while Red remains the only lane that flags out to the human owner.
+Every gate has to pass. If one fails, do not merge, and name the failing gate. Version 1.1 gates stay in force. Version 1.2 adds the 7 Good Pull Request criteria, the traffic-light lanes, the two-layer Checker, and time-bound security waivers. Version 1.3 keeps those gates and changes Yellow so the agent auto-checks and resolves it, while Red remains the only lane that flags out to the human owner. Version 1.4 keeps every safety gate and makes Green auto-merge the default when this skill is active.
 
 - The pull request is open and is not a draft.
 - It targets the repository's default branch.
@@ -223,6 +223,7 @@ Leave the pull request open. Do not merge it by hand. Report the failed check an
 
 ## Change log
 
+- 1.4 (2026-12-28): Make Green auto-merge the default when this skill is active. Replace the stale standing-permission section with Default Green auto-merge. Never pause to ask the human owner to merge a Green pull request. Merge straight away, or arm `--auto` when checks are still running and `allow_auto_merge` is true. Only Red escalates to the human owner. A repository or user can still opt out per pull request with the `do-not-merge` label, draft status, or an explicit opt-out line in repository instructions. Keep every safety gate: the three required Continuous Integration categories, the 800-line production diff cap, zero protected Red paths, valid time-bound waivers, Maker-Checker separation, no `--admin`, no force merge, and no pushing directly to the default branch.
 - 1.3 (2026-12-27): Align traffic-light lanes with the Maker-to-Checker merge contract. Green still merges straight away with no Large Language Model Checker loop. Yellow is auto-checked and resolved within the agent, then merged once Green, with no human escalation. Red is the only lane that flags out to the human owner, after `medium` reasoning inspection, and never bypasses a red Continuous Integration check. Detect Yellow from a production diff over 800 lines or a dependency manifest change. Exclude `uv.lock` from the production-line count. Remove the stale solo `checker-review` status check and `checker_uncertainty` leftovers.
 - 1.2 (2026-12-27): Turn this skill into a complete Auto Pull Request Merge Playbook. Add the 7 Good Pull Request criteria, traffic-light merge lanes, a two-layer Maker-Checker, and time-bound security waivers. Default the production diff cap to 800 changed production lines, excluding tests, lockfiles, generated files, and docs. Count that diff from the merge-base. Exclude root-level Markdown files. Match Continuous Integration check names case-insensitively. Fail closed when `.github/auto-merge.yml` is missing. Green means merge straight away with no Large Language Model Checker loop. Red means inspect why, using `medium` reasoning only then, and never bypass a Red check. Yellow means a quick owner check or a split. Add starter templates under `references/`. Keep every version 1.1 gate: standing permission, no `--admin`, no force merge, no merging drafts, conflicts, or `do-not-merge`, the three required CI categories, protected high-risk paths, Maker-Checker separation, and a size cap.
 - 1.1 (2026-12-21): Require a non-empty, verified set of Continuous Integration check categories before auto-merge: code lint and type checks, tests plus test-structure guardrails, and security, secrets, and dependency scans. Block auto-merge on protected high-risk paths unless a human owner explicitly approves and merges. Enforce Maker-Checker separation, so the agent that authored the pull request cannot approve it. Respect any repository pull request size cap. Keep the version 1.0 gates: no `--admin`, no force merge, no merging drafts, conflicts, or `do-not-merge`, and standing permission is still required.

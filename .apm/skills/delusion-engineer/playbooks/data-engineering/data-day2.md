@@ -5,7 +5,7 @@
 This playbook holds no pillar method of its own. It calls the smaller playbooks in order and enforces each pillar gate. Each playbook's steps, verification gate, and output format stay in that playbook. Always strive for **1000x faster, better, trusted, and high-quality data**. Take no shortcuts unless the owner explicitly requests a one-off, and even then log the shortcut, reason, accepted risk, and required future improvement in `work-ledger`.
 
 ## Before you start
-Do not start this playbook until `playbooks/data-engineering/data-init.md` has run for this workspace. If any required `env.md` field is missing, stop, say so in one line, and run `data-init.md` first. Then read `env.md`, `README.md`, `references/core-standards.md`, `references/ready-to-merge.md`, `auto-pr-merge` 1.3, and `references/stacks/data.md`. Use the data tooling and the Execution Adapter recorded in `env.md`. Follow `step-by-step`. Log every pillar in `work-ledger`. Work in the cloud sandbox unless the owner explicitly asked to use their local computer. Never edit production directly. Never push to `main`.
+Do not start this playbook until `playbooks/data-engineering/data-init.md` has run for this workspace. If any required `env.md` field is missing, stop, say so in one line, and run `data-init.md` first. Then read `env.md`, `README.md`, `references/core-standards.md`, `references/ready-to-merge.md`, `auto-pr-merge` 1.4, and `references/stacks/data.md`. Use the data tooling and the Execution Adapter recorded in `env.md`. Follow `step-by-step`. Log every pillar in `work-ledger`. Work in the cloud sandbox unless the owner explicitly asked to use their local computer. Never edit production directly. Never push to `main`.
 
 ## When to use
 The owner says "day 2 data", "operate data pipeline", "data day 2 end to end", or asks to operate, heal, harden, or evolve a live data pipeline as one automatic run.
@@ -41,7 +41,7 @@ If the owner names one pillar only, use that pillar playbook:
 ## Skills used
 - The pillar playbooks named above
 - `delusion-engineer` references: `core-standards.md`, `ready-to-merge.md`, and `references/stacks/data.md`
-- `auto-pr-merge` 1.3, when a Day 2 pull request is opened or merged
+- `auto-pr-merge` 1.4, when a Day 2 pull request is opened or merged
 - `work-ledger`
 - `step-by-step`
 - The skills those pillar playbooks list

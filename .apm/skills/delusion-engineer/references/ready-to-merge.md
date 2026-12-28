@@ -37,7 +37,7 @@ Keep the PR at or under **800 changed production lines**, excluding tests, lockf
 - **Yellow** (for example more than 800 production lines, a new dependency, or an additive schema or public interface change): auto-check and resolve within the agent (split the PR, verify or justify the dependency, run the internal check and fix). Once resolved and Green, merge automatically. Do not escalate Yellow to the human owner.
 - **Red** (protected paths: workflows, linter or security configs, auth, payments, secrets, database migrations; or unresolvable failed CI or a security waiver): inspect why at `medium` reasoning, never bypass red CI, and flag out to the human owner. Red is the only lane that escalates to the human.
 
-Follow `auto-pr-merge` 1.3 for the merge gates after this checklist passes.
+Follow `auto-pr-merge` 1.4 for the merge gates after this checklist passes.
 
 ## Legend
 
