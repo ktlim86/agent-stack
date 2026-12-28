@@ -1,5 +1,16 @@
 # Change log
 
+## v1.10.0 (2026-12-28)
+
+- The package version in `apm.yml` is 1.10.0. Plugin manifests use 1.10.0 as well.
+- `quant-mode` 1.7: a strategy test needs a testable hypothesis or a statistical anomaly. A known cause is optional; if the cause is unknown, label the idea as an unexplained empirical anomaly. Blind magic-number tweaking on noise stays forbidden. Creative in-sample grilling of the full dataset and genuinely different structural angles are allowed, with out-of-sample sealed and every round counted. A failed version 1 quick test is not a drop. An idea is dropped only after grilling the full data and testing multiple genuinely different angles.
+
+| Skill | Version |
+|---|---|
+| quant-mode | 1.7 |
+
+Earlier skills keep the versions from v1.9.0. Agents are unchanged.
+
 ## v1.9.0 (2026-12-27)
 
 - The package version in `apm.yml` is 1.9.0. Plugin manifests use 1.9.0 as well.

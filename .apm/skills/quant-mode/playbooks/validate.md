@@ -39,7 +39,7 @@ Pass levels for every test below come from the locked plan. This playbook sets n
    - Before running: confirm code and parameters are frozen, and write the commit and fingerprint in the ledger.
    - Run the sealed date range one time, after costs, against the locked levels.
    - Report the result whatever it is. **No edit, no retry, no repair after this run.** A miss ends the idea.
-9. **Write why the edge exists.** It must match the cause in the locked hypothesis. A new story fitted to a winner does not count. If you cannot name what stops others from trading the edge away, say so.
+9. **Write why the edge exists.** If the locked hypothesis named a verified cause, this paragraph must match that cause. If the locked hypothesis was labelled an unexplained empirical anomaly, keep that label. A new story fitted to a winner does not count. If you cannot name what stops others from trading the edge away, say so.
 
 Any new test code, including the code that draws the charts, follows `references/core-standards.md` (Code standard).
 
