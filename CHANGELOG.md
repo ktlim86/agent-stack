@@ -1,5 +1,18 @@
 # Change log
 
+## v1.10.1 (2026-12-28)
+
+- The package version in `apm.yml` is 1.10.1. Plugin manifests use 1.10.1 as well.
+- `auto-pr-merge` 1.4: having this skill active is standing permission to auto-merge Green pull requests by default. No extra per-repository standing line or per-pull-request user reply is needed. Never pause to ask the human owner to merge a Green pull request. Merge straight away, or arm `--auto` when checks are still running and `allow_auto_merge` is true. Only Red escalates to the human owner. A repository or user can still opt out with the `do-not-merge` label, draft status, or an explicit opt-out line in repository instructions. Every safety gate stays in force.
+- `delusion-engineer` 1.12: Checker rules, playbooks, and `references/ready-to-merge.md` now name `auto-pr-merge` 1.4. Ship merges a Green pull request straight away instead of waiting for a separate owner merge ask.
+
+| Skill | Version |
+|---|---|
+| auto-pr-merge | 1.4 |
+| delusion-engineer | 1.12 |
+
+Earlier skills keep the versions from v1.10.0. Agents are unchanged.
+
 ## v1.10.0 (2026-12-28)
 
 - The package version in `apm.yml` is 1.10.0. Plugin manifests use 1.10.0 as well.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Layer 1 deterministic Checker for auto-pr-merge 1.3.
+"""Layer 1 deterministic Checker for auto-pr-merge 1.4.
 
 Checks traffic-light paths, the production-line cap, required Continuous
 Integration (CI) categories when a checks JSON file is supplied, waiver
