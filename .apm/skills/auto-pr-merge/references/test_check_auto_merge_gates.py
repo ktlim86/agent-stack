@@ -13,6 +13,7 @@ from pathlib import Path
 
 from check_auto_merge_gates import (
     DEFAULT_EXCLUDES,
+    DEFAULT_REQUIRED_CI_CATEGORIES,
     DEFAULT_YELLOW_MANIFESTS,
     check_ci_categories,
     classify_lane,
@@ -81,27 +82,21 @@ class LaneClassificationTests(unittest.TestCase):
 
     def test_green_when_under_cap_and_no_red_path(self) -> None:
         """Return green for a routine change at the cap."""
-        self.assertEqual(classify_lane(["src/app.py"], 800, 800, False), "green")
+        self.assertEqual(classify_lane(800, 800, False), "green")
 
     def test_yellow_when_over_cap(self) -> None:
         """Return yellow when production lines exceed 800."""
-        self.assertEqual(classify_lane(["src/app.py"], 801, 800, False), "yellow")
+        self.assertEqual(classify_lane(801, 800, False), "yellow")
 
     def test_green_when_workflow_path_changes(self) -> None:
-        """Return green when a workflow file changes and other gates pass."""
-        self.assertEqual(
-            classify_lane([".github/workflows/ci.yml"], 10, 800, False),
-            "green",
-        )
+        """Return green when other gates pass. Path lists are not a lane input."""
+        self.assertEqual(classify_lane(10, 800, False), "green")
 
     def test_yellow_when_dependency_manifest_changes(self) -> None:
         """Return yellow when a dependency manifest changes."""
         yellow_hit = detect_yellow(["package.json"], 10, 800, list(DEFAULT_YELLOW_MANIFESTS))
         self.assertTrue(yellow_hit)
-        self.assertEqual(
-            classify_lane(["package.json"], 10, 800, yellow_hit),
-            "yellow",
-        )
+        self.assertEqual(classify_lane(10, 800, yellow_hit), "yellow")
 
     def test_detect_yellow_from_over_cap_or_requirements_file(self) -> None:
         """Detect Yellow from the line cap or a requirements manifest."""
@@ -189,6 +184,26 @@ class CiAndIdentityTests(unittest.TestCase):
         )
         self.assertEqual(failures, [])
 
+    def test_default_categories_accept_common_check_names(self) -> None:
+        """Map Lint and type-check, Tests, and Security to the three categories."""
+        failures = check_ci_categories(
+            [
+                {"name": "Lint and type-check", "conclusion": "success"},
+                {"name": "Tests", "conclusion": "success"},
+                {"name": "Security", "conclusion": "success"},
+            ],
+            DEFAULT_REQUIRED_CI_CATEGORIES,
+        )
+        self.assertEqual(failures, [])
+
+    def test_alias_list_does_not_require_every_alias(self) -> None:
+        """Pass a category when one alias is present and green."""
+        failures = check_ci_categories(
+            [{"name": "Tests", "conclusion": "success"}],
+            {"tests_and_guardrails": ["guardrails-and-tests", "Tests"]},
+        )
+        self.assertEqual(failures, [])
+
     def test_maker_and_checker_must_differ(self) -> None:
         """Reject a Maker who is also the Checker."""
         self.assertTrue(identities_collide("MakerBot", "makerbot"))
@@ -229,6 +244,45 @@ class CommandLineTests(unittest.TestCase):
             self.assertIn("cap=800", output)
             self.assertNotIn("missing config file", output)
             self.assertNotIn("Traceback", output)
+
+    def test_missing_config_accepts_common_green_check_names(self) -> None:
+        """Keep a missing-config pull request Green when common check names pass."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            checks = root / "checks.json"
+            checks.write_text(
+                "["
+                '{"name":"Lint and type-check","conclusion":"success"},'
+                '{"name":"Tests","conclusion":"success"},'
+                '{"name":"Security","conclusion":"success"}'
+                "]",
+                encoding="utf-8",
+            )
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            "missing-auto-merge.yml",
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--checks-json",
+                            str(checks),
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("lane=green", output)
+            self.assertNotIn("is missing", output)
 
     def test_workflow_change_can_be_green_on_cli(self) -> None:
         """Keep a workflow-only change Green when other gates pass."""
@@ -464,6 +518,23 @@ class WorkflowTemplateTests(unittest.TestCase):
         self.assertIn("vars.AUTO_MERGE_CHECKER_ACTOR", text)
         self.assertIn("github.event.pull_request.user.login", text)
         self.assertIn("--checks-json", text)
+
+
+class SkillMergeRuleTests(unittest.TestCase):
+    """Keep the skill text aligned with the three merge-gap fixes."""
+
+    def test_skill_maps_actual_check_names_and_clears_lasting_yellow(self) -> None:
+        """Require check-name mapping, Yellow merge after the check, and conflict repair."""
+        text = Path(__file__).resolve().parents[1].joinpath("SKILL.md").read_text(encoding="utf-8")
+        lowered = text.lower()
+        self.assertIn("maps the repository's actual check names", lowered)
+        self.assertIn("naming difference is not a missing category", lowered)
+        self.assertIn(
+            "once the agent has done the yellow check and ci is green, the agent merges itself",
+            lowered,
+        )
+        self.assertIn("try to resolve a merge conflict itself first", lowered)
+        self.assertIn("Version: 1.5 (2026-12-28)", text)
 
 
 if __name__ == "__main__":

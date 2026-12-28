@@ -62,9 +62,27 @@ DEFAULT_YELLOW_MANIFESTS = (
     "**/requirements*.txt",
 )
 DEFAULT_REQUIRED_CI_CATEGORIES = {
-    "lint_and_types": ["lint-and-types"],
-    "tests_and_guardrails": ["guardrails-and-tests"],
-    "security": ["security"],
+    "lint_and_types": [
+        "lint-and-types",
+        "Lint and type-check",
+        "lint and type check",
+        "lint",
+        "type-check",
+        "typecheck",
+    ],
+    "tests_and_guardrails": [
+        "guardrails-and-tests",
+        "Tests",
+        "tests",
+        "test",
+        "unit tests",
+    ],
+    "security": [
+        "security",
+        "Security",
+        "secrets",
+        "dependency scan",
+    ],
 }
 
 
@@ -129,13 +147,11 @@ def production_line_count(base_sha: str, head_sha: str, excludes: list[str]) -> 
 
 
 def classify_lane(
-    files: list[str],
     production_lines: int,
     cap: int,
     yellow_hit: bool,
 ) -> str:
     """Return green or yellow. Path changes alone do not make the lane Red."""
-    _ = files
     if yellow_hit:
         return "yellow"
     if cap > 0 and production_lines > cap:
@@ -168,7 +184,9 @@ def detect_yellow(
 def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[str]]) -> list[str]:
     """Return missing or failing CI category problems.
 
-    Check names are matched case-insensitively.
+    Check names are matched case-insensitively. Names listed for one category
+    are accepted aliases: any one present alias can satisfy that category.
+    A naming difference is not a missing category when another alias matches.
     """
     by_name = {
         str(item.get("name") or "").lower(): str(item.get("conclusion") or item.get("state") or "")
@@ -186,7 +204,7 @@ def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[s
         if not present:
             failures.append(f"CI category {category} is missing")
             continue
-        for name in names:
+        for name in present:
             conclusion = by_name.get(name.lower(), "")
             if conclusion.lower() not in {"success", "pass", "passed"}:
                 failures.append(f"CI check {name} in category {category} is {conclusion or 'missing'}")
@@ -308,7 +326,7 @@ def main(argv: list[str] | None = None) -> int:
     files = changed_files(args.base, args.head)
     lines = production_line_count(args.base, args.head, excludes)
     yellow_hit = detect_yellow(files, lines, cap, yellow_manifests_from_config(config))
-    lane = classify_lane(files, lines, cap, yellow_hit)
+    lane = classify_lane(lines, cap, yellow_hit)
 
     failures: list[str] = []
     if identities_collide(args.maker, args.checker):

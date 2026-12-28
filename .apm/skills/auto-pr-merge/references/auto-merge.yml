@@ -31,12 +31,20 @@ exclude_from_production_count:
   - "go.sum"
 
 required_ci_categories:
+  # Names in one category are aliases. Map the repository's real check names
+  # to these categories. A naming difference is not a missing category.
   lint_and_types:
     - lint-and-types
+    - Lint and type-check
+    - lint
+    - type-check
   tests_and_guardrails:
     - guardrails-and-tests
+    - Tests
+    - tests
   security:
     - security
+    - Security
 
 # Path changes alone do not make a pull request Red.
 # Touching a workflow, CODEOWNERS, config, security, guardrail, migration,
