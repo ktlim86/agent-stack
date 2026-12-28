@@ -1,4 +1,4 @@
-# Starter GitHub Actions triage workflow for auto-pr-merge 1.4.
+# Starter GitHub Actions triage workflow for auto-pr-merge 1.5.
 # Copy to .github/workflows/pr-triage.yml.
 # This workflow labels merge:green, merge:yellow, or merge:red.
 # It does not merge. auto-pr-merge still applies every gate.

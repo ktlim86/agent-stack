@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Layer 1 deterministic Checker for auto-pr-merge 1.4.
+"""Layer 1 deterministic Checker for auto-pr-merge 1.5.
 
-Checks traffic-light paths, the production-line cap, required Continuous
-Integration (CI) categories when a checks JSON file is supplied, waiver
-validity, and Maker is not Checker. Copy this starter into the consuming
-repository as scripts/check_auto_merge_gates.py.
+Checks the production-line cap, required Continuous Integration (CI)
+categories when a checks JSON file is supplied, waiver validity, and
+Maker is not Checker. A missing config file uses defaults. A changed
+workflow, CODEOWNERS, config, security, guardrail, migration, or trading
+file does not by itself make the lane Red. Copy this starter into the
+consuming repository as scripts/check_auto_merge_gates.py.
 """
 
 from __future__ import annotations
@@ -59,6 +61,11 @@ DEFAULT_YELLOW_MANIFESTS = (
     "requirements*.txt",
     "**/requirements*.txt",
 )
+DEFAULT_REQUIRED_CI_CATEGORIES = {
+    "lint_and_types": ["lint-and-types"],
+    "tests_and_guardrails": ["guardrails-and-tests"],
+    "security": ["security"],
+}
 
 
 def git(*args: str) -> str:
@@ -125,12 +132,10 @@ def classify_lane(
     files: list[str],
     production_lines: int,
     cap: int,
-    red_paths: list[str],
     yellow_hit: bool,
 ) -> str:
-    """Return green, yellow, or red."""
-    if any(path_matches(path, red_paths) for path in files):
-        return "red"
+    """Return green or yellow. Path changes alone do not make the lane Red."""
+    _ = files
     if yellow_hit:
         return "yellow"
     if cap > 0 and production_lines > cap:
@@ -290,20 +295,20 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     config_path = Path(args.config)
-    if not config_path.exists():
-        return emit_red(f"missing config file {args.config}")
-
-    try:
-        config = load_yaml(config_path)
-        cap = read_cap(config)
-    except (OSError, SystemExit, ValueError, TypeError) as exc:
-        return emit_red(f"could not read config file {args.config}: {exc}")
+    if config_path.exists():
+        try:
+            config = load_yaml(config_path)
+            cap = read_cap(config)
+        except (OSError, SystemExit, ValueError, TypeError) as exc:
+            return emit_red(f"could not read config file {args.config}: {exc}")
+    else:
+        config = {}
+        cap = DEFAULT_CAP
     excludes = list(config.get("exclude_from_production_count") or DEFAULT_EXCLUDES)
-    red_paths = list(config.get("red_paths") or [])
     files = changed_files(args.base, args.head)
     lines = production_line_count(args.base, args.head, excludes)
     yellow_hit = detect_yellow(files, lines, cap, yellow_manifests_from_config(config))
-    lane = classify_lane(files, lines, cap, red_paths, yellow_hit)
+    lane = classify_lane(files, lines, cap, yellow_hit)
 
     failures: list[str] = []
     if identities_collide(args.maker, args.checker):
@@ -325,7 +330,8 @@ def main(argv: list[str] | None = None) -> int:
             checks = load_checks(Path(args.checks_json))
         except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
             return emit_red(f"could not read checks JSON {args.checks_json}: {exc}", cap)
-        ci_failures = check_ci_categories(checks, config.get("required_ci_categories") or {})
+        required = config.get("required_ci_categories") or DEFAULT_REQUIRED_CI_CATEGORIES
+        ci_failures = check_ci_categories(checks, required)
         failures.extend(ci_failures)
         if ci_failures:
             lane = "red"

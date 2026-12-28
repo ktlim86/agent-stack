@@ -1,6 +1,6 @@
 # Playbook: ship
 
-Prepare a verified change for review and release. Stop at a pull request ready for the owner. Do not deploy to production without the owner's explicit approval.
+Prepare a verified change for review and release. If the pull request is Green, the owning agent merges it. Do not deploy to production without the owner's explicit approval.
 
 ## Before you start
 Do not start this playbook until `verify` has passed on the artifact being shipped. If verification is missing or failed, run `playbooks/software-engineering/verify.md` or `playbooks/software-engineering/debug.md` first. Read `references/core-standards.md` and `references/ready-to-merge.md`. Work on a feature branch. Never push to `main`.
@@ -18,7 +18,7 @@ The owner says "ship it", "open the pull request", "ready for release", or `veri
 2. **Staging or preview verification.** Deploy or open the preview only in a non-production environment the project already uses. Re-run the end-to-end path there. Record the command and the real result. If the project has no staging or preview, say so.
 3. **Observability.** Confirm logging, metrics and alerts that the specification requires. If they are missing, list them. Do not invent a dashboard number.
 4. **Rollback plan.** Write the exact steps to undo the change. Test the rollback in staging or preview when that environment exists. Record the result.
-5. **Pull request hygiene.** Follow `git`: feature branch, commit, push that branch, open or update the pull request against `main`. Fill the repository's pull request template, including what changed, why, exact verification commands and test counts, and user-facing or configuration impact. Confirm the production diff is at or under 800 changed production lines, excluding tests, lockfiles including `uv.lock`, generated files, and docs. Run the Maker pre-flight checklist in `references/ready-to-merge.md`. If the pull request is Green, `auto-pr-merge` 1.4 merges straight away. Only Red escalates to the human owner. This playbook does not treat "ship" as a production deploy.
+5. **Pull request hygiene.** Follow `git`: feature branch, commit, push that branch, open or update the pull request against `main`. Fill the repository's pull request template, including what changed, why, exact verification commands and test counts, and user-facing or configuration impact. Confirm the production diff is at or under 800 changed production lines, excluding tests, lockfiles including `uv.lock`, generated files, and docs. Run the Maker pre-flight checklist in `references/ready-to-merge.md`. If the pull request is Green, `auto-pr-merge` 1.5 merges straight away. If Continuous Integration is not green, the owning agent fixes the real cause when capable, waits for Green, and merges. Only Red escalates to the human owner. This playbook does not treat "ship" as a production deploy.
 6. **Owner approval gate.** Stop. Production deploy waits for the owner's explicit approval. Never deploy to production from this playbook without that approval.
 
 ## Skills used
@@ -26,7 +26,7 @@ The owner says "ship it", "open the pull request", "ready for release", or `veri
 - `work-ledger`
 - `step-by-step`
 - `git`
-- `auto-pr-merge` 1.4, to merge a Green pull request after its gates pass
+- `auto-pr-merge` 1.5, to merge a Green pull request after its gates pass
 - `deep-review`
 - `github-actions`, when the continuous integration (CI) workflow is in scope
 - `cloud-security`, when cloud or deploy is in scope

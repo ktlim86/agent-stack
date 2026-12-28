@@ -1,5 +1,22 @@
 # Change log
 
+## v1.11.0 (2026-12-28)
+
+- The package version in `apm.yml` is 1.11.0. Plugin manifests use 1.11.0 as well.
+- `auto-pr-merge` 1.5: a Green pull request merges even when it touches a workflow, `CODEOWNERS`, config, security, guardrail, migration, or trading file. A missing `.github/auto-merge.yml` no longer fails closed as Red. If Continuous Integration is not green, the owning agent fixes the real cause when capable, waits for Green, and merges itself. An unfixable security advisory still needs owner waiver approval; after approval the agent records the waiver and merges when Continuous Integration is green. Red remains the lane that stops for genuine doubt, waiver approval, or a safeguard stop. After owner guidance and Green Continuous Integration, the owning agent merges itself.
+- `delusion-engineer` 1.13: Checker rules, playbooks, and `references/ready-to-merge.md` now name `auto-pr-merge` 1.5. Database migrations are no longer Red solely because that path changed.
+- `delegate-coding-cursor` 1.1: the delegating agent owns the merge and follows `auto-pr-merge`. The coding agent still does not merge.
+- `git` 1.2: when `auto-pr-merge` is active, the owning agent merges a Green pull request itself.
+
+| Skill | Version |
+|---|---|
+| auto-pr-merge | 1.5 |
+| delusion-engineer | 1.13 |
+| delegate-coding-cursor | 1.1 |
+| git | 1.2 |
+
+Earlier skills keep the versions from v1.10.1. Agents are unchanged.
+
 ## v1.10.1 (2026-12-28)
 
 - The package version in `apm.yml` is 1.10.1. Plugin manifests use 1.10.1 as well.

@@ -24,9 +24,6 @@ from check_auto_merge_gates import (
 )
 
 
-RED_PATHS = [".github/workflows/**", ".github/auto-merge.yml"]
-
-
 def run_git(cwd: Path, *args: str) -> str:
     """Run git in a temporary repository.
 
@@ -84,17 +81,17 @@ class LaneClassificationTests(unittest.TestCase):
 
     def test_green_when_under_cap_and_no_red_path(self) -> None:
         """Return green for a routine change at the cap."""
-        self.assertEqual(classify_lane(["src/app.py"], 800, 800, RED_PATHS, False), "green")
+        self.assertEqual(classify_lane(["src/app.py"], 800, 800, False), "green")
 
     def test_yellow_when_over_cap(self) -> None:
         """Return yellow when production lines exceed 800."""
-        self.assertEqual(classify_lane(["src/app.py"], 801, 800, RED_PATHS, False), "yellow")
+        self.assertEqual(classify_lane(["src/app.py"], 801, 800, False), "yellow")
 
-    def test_red_when_protected_path_changes(self) -> None:
-        """Return red when a workflow file changes."""
+    def test_green_when_workflow_path_changes(self) -> None:
+        """Return green when a workflow file changes and other gates pass."""
         self.assertEqual(
-            classify_lane([".github/workflows/ci.yml"], 10, 800, RED_PATHS, False),
-            "red",
+            classify_lane([".github/workflows/ci.yml"], 10, 800, False),
+            "green",
         )
 
     def test_yellow_when_dependency_manifest_changes(self) -> None:
@@ -102,7 +99,7 @@ class LaneClassificationTests(unittest.TestCase):
         yellow_hit = detect_yellow(["package.json"], 10, 800, list(DEFAULT_YELLOW_MANIFESTS))
         self.assertTrue(yellow_hit)
         self.assertEqual(
-            classify_lane(["package.json"], 10, 800, RED_PATHS, yellow_hit),
+            classify_lane(["package.json"], 10, 800, yellow_hit),
             "yellow",
         )
 
@@ -203,16 +200,68 @@ class CiAndIdentityTests(unittest.TestCase):
 class CommandLineTests(unittest.TestCase):
     """Drive the gate script through its command line."""
 
-    def test_missing_config_returns_structured_red(self) -> None:
-        """Fail closed with a Red lane when auto-merge.yml is missing."""
-        buffer = io.StringIO()
-        with redirect_stdout(buffer):
-            code = main(["--config", "missing-auto-merge.yml", "--base", "HEAD", "--head", "HEAD"])
-        output = buffer.getvalue()
-        self.assertEqual(code, 1)
-        self.assertIn("lane=red", output)
-        self.assertIn("missing config file", output)
-        self.assertNotIn("Traceback", output)
+    def test_missing_config_uses_defaults_and_can_be_green(self) -> None:
+        """Use defaults when auto-merge.yml is missing, and do not force Red."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            "missing-auto-merge.yml",
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("lane=green", output)
+            self.assertIn("cap=800", output)
+            self.assertNotIn("missing config file", output)
+            self.assertNotIn("Traceback", output)
+
+    def test_workflow_change_can_be_green_on_cli(self) -> None:
+        """Keep a workflow-only change Green when other gates pass."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            run_git(root, "checkout", "-b", "feature")
+            write_commit(root, ".github/workflows/ci.yml", "name: ci\n", "workflow")
+            feature = run_git(root, "rev-parse", "HEAD")
+            base = run_git(root, "rev-parse", "main")
+            config = root / "auto-merge.yml"
+            config.write_text("max_prod_changed_lines: 800\n", encoding="utf-8")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            str(config),
+                            "--base",
+                            base,
+                            "--head",
+                            feature,
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("lane=green", output)
 
     def test_maker_equals_checker_fails_on_cli(self) -> None:
         """Return Red when CLI Maker and Checker identities match."""
@@ -221,7 +270,7 @@ class CommandLineTests(unittest.TestCase):
             init_repo(root)
             write_commit(root, "src/app.py", "print('ok')\n", "base")
             config = root / "auto-merge.yml"
-            config.write_text("max_prod_changed_lines: 800\nred_paths: []\n", encoding="utf-8")
+            config.write_text("max_prod_changed_lines: 800\n", encoding="utf-8")
             previous = Path.cwd()
             os.chdir(root)
             buffer = io.StringIO()
@@ -254,7 +303,7 @@ class CommandLineTests(unittest.TestCase):
             init_repo(root)
             write_commit(root, "src/app.py", "print('ok')\n", "base")
             config = root / "auto-merge.yml"
-            config.write_text("max_prod_changed_lines: 800\nred_paths: []\n", encoding="utf-8")
+            config.write_text("max_prod_changed_lines: 800\n", encoding="utf-8")
             previous = Path.cwd()
             os.chdir(root)
             buffer = io.StringIO()
@@ -287,7 +336,7 @@ class CommandLineTests(unittest.TestCase):
             write_commit(root, "src/app.py", "print('ok')\n", "base")
             config = root / "auto-merge.yml"
             checks = root / "checks.json"
-            config.write_text("max_prod_changed_lines: 750\nred_paths: []\n", encoding="utf-8")
+            config.write_text("max_prod_changed_lines: 750\n", encoding="utf-8")
             checks.write_text("{not-json", encoding="utf-8")
             previous = Path.cwd()
             os.chdir(root)
@@ -321,7 +370,7 @@ class CommandLineTests(unittest.TestCase):
             init_repo(root)
             write_commit(root, "src/app.py", "print('ok')\n", "base")
             config = root / "auto-merge.yml"
-            config.write_text("max_changed_lines: 800\nred_paths: []\n", encoding="utf-8")
+            config.write_text("max_changed_lines: 800\n", encoding="utf-8")
             previous = Path.cwd()
             os.chdir(root)
             buffer = io.StringIO()
@@ -348,7 +397,7 @@ class CommandLineTests(unittest.TestCase):
             feature = run_git(root, "rev-parse", "HEAD")
             base = run_git(root, "rev-parse", "main")
             config = root / "auto-merge.yml"
-            config.write_text("max_prod_changed_lines: 800\nred_paths: []\n", encoding="utf-8")
+            config.write_text("max_prod_changed_lines: 800\n", encoding="utf-8")
             previous = Path.cwd()
             os.chdir(root)
             buffer = io.StringIO()
@@ -382,7 +431,7 @@ class CommandLineTests(unittest.TestCase):
             feature = run_git(root, "rev-parse", "HEAD")
             base = run_git(root, "rev-parse", "main")
             config = root / "auto-merge.yml"
-            config.write_text("max_prod_changed_lines: 10\nred_paths: []\n", encoding="utf-8")
+            config.write_text("max_prod_changed_lines: 10\n", encoding="utf-8")
             previous = Path.cwd()
             os.chdir(root)
             buffer = io.StringIO()
