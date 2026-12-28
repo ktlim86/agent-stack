@@ -1,7 +1,8 @@
-# Starter .security/waivers.yml for auto-pr-merge 1.4.
+# Starter .security/waivers.yml for auto-pr-merge 1.5.
 # Copy this file to .security/waivers.yml in the consuming repository.
-# This path is Red: an agent may propose a waiver pull request.
-# Only a human owner approves and merges it.
+# An agent may propose a waiver. Only a human owner approves it.
+# The agent does not approve its own waiver.
+# After the owner approves, the agent records the waiver and merges when CI is green.
 # expires_at is mandatory. A waiver is never permanent.
 # critical/high: 14 days maximum. medium/low: 30 days maximum. Default: 30 days.
 # Leave waivers empty until a human owner approves a real advisory.

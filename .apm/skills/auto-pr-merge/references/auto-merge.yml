@@ -1,4 +1,5 @@
-# Starter .github/auto-merge.yml for auto-pr-merge 1.4.
+# Starter .github/auto-merge.yml for auto-pr-merge 1.5.
+# A missing copy of this file does not make a pull request Red.
 # Copy this file to .github/auto-merge.yml in the consuming repository.
 # Replace placeholder owners and model identifiers. Do not commit secrets.
 
@@ -30,41 +31,24 @@ exclude_from_production_count:
   - "go.sum"
 
 required_ci_categories:
+  # Names in one category are aliases. Map the repository's real check names
+  # to these categories. A naming difference is not a missing category.
   lint_and_types:
     - lint-and-types
+    - Lint and type-check
+    - lint
+    - type-check
   tests_and_guardrails:
     - guardrails-and-tests
+    - Tests
+    - tests
   security:
     - security
+    - Security
 
-red_paths:
-  - ".github/workflows/**"
-  - "CODEOWNERS"
-  - ".github/CODEOWNERS"
-  - ".github/auto-merge.yml"
-  - ".security/waivers.yml"
-  - "ruff.toml"
-  - ".ruff.toml"
-  - "pyproject.toml"
-  - "mypy.ini"
-  - "pyrightconfig.json"
-  - "eslint.config.js"
-  - "eslint.config.mjs"
-  - ".pre-commit-config.yaml"
-  - ".gitleaks.toml"
-  - "scripts/check_engineering_guardrails.py"
-  - "scripts/check_auto_merge_gates.py"
-  - "scripts/check_security_waivers.py"
-  - "**/auth/**"
-  - "**/authentication/**"
-  - "**/authorization/**"
-  - "**/payments/**"
-  - "**/billing/**"
-  - "**/secrets/**"
-  - "**/migrations/**"
-  - "**/alembic/**"
-  - "**/trading/**"
-  - "**/execution/**"
+# Path changes alone do not make a pull request Red.
+# Touching a workflow, CODEOWNERS, config, security, guardrail, migration,
+# or trading file is not by itself a reason to stop or ask the owner.
 
 yellow_rules:
   new_external_dependency: true

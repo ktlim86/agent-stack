@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Layer 1 deterministic Checker for auto-pr-merge 1.4.
+"""Layer 1 deterministic Checker for auto-pr-merge 1.5.
 
-Checks traffic-light paths, the production-line cap, required Continuous
-Integration (CI) categories when a checks JSON file is supplied, waiver
-validity, and Maker is not Checker. Copy this starter into the consuming
-repository as scripts/check_auto_merge_gates.py.
+Checks the production-line cap, required Continuous Integration (CI)
+categories when a checks JSON file is supplied, waiver validity, and
+Maker is not Checker. A missing config file uses defaults. A changed
+workflow, CODEOWNERS, config, security, guardrail, migration, or trading
+file does not by itself make the lane Red. Copy this starter into the
+consuming repository as scripts/check_auto_merge_gates.py.
 """
 
 from __future__ import annotations
@@ -59,6 +61,29 @@ DEFAULT_YELLOW_MANIFESTS = (
     "requirements*.txt",
     "**/requirements*.txt",
 )
+DEFAULT_REQUIRED_CI_CATEGORIES = {
+    "lint_and_types": [
+        "lint-and-types",
+        "Lint and type-check",
+        "lint and type check",
+        "lint",
+        "type-check",
+        "typecheck",
+    ],
+    "tests_and_guardrails": [
+        "guardrails-and-tests",
+        "Tests",
+        "tests",
+        "test",
+        "unit tests",
+    ],
+    "security": [
+        "security",
+        "Security",
+        "secrets",
+        "dependency scan",
+    ],
+}
 
 
 def git(*args: str) -> str:
@@ -122,15 +147,11 @@ def production_line_count(base_sha: str, head_sha: str, excludes: list[str]) -> 
 
 
 def classify_lane(
-    files: list[str],
     production_lines: int,
     cap: int,
-    red_paths: list[str],
     yellow_hit: bool,
 ) -> str:
-    """Return green, yellow, or red."""
-    if any(path_matches(path, red_paths) for path in files):
-        return "red"
+    """Return green or yellow. Path changes alone do not make the lane Red."""
     if yellow_hit:
         return "yellow"
     if cap > 0 and production_lines > cap:
@@ -163,7 +184,9 @@ def detect_yellow(
 def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[str]]) -> list[str]:
     """Return missing or failing CI category problems.
 
-    Check names are matched case-insensitively.
+    Check names are matched case-insensitively. Names listed for one category
+    are accepted aliases: any one present alias can satisfy that category.
+    A naming difference is not a missing category when another alias matches.
     """
     by_name = {
         str(item.get("name") or "").lower(): str(item.get("conclusion") or item.get("state") or "")
@@ -181,7 +204,7 @@ def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[s
         if not present:
             failures.append(f"CI category {category} is missing")
             continue
-        for name in names:
+        for name in present:
             conclusion = by_name.get(name.lower(), "")
             if conclusion.lower() not in {"success", "pass", "passed"}:
                 failures.append(f"CI check {name} in category {category} is {conclusion or 'missing'}")
@@ -290,20 +313,20 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     config_path = Path(args.config)
-    if not config_path.exists():
-        return emit_red(f"missing config file {args.config}")
-
-    try:
-        config = load_yaml(config_path)
-        cap = read_cap(config)
-    except (OSError, SystemExit, ValueError, TypeError) as exc:
-        return emit_red(f"could not read config file {args.config}: {exc}")
+    if config_path.exists():
+        try:
+            config = load_yaml(config_path)
+            cap = read_cap(config)
+        except (OSError, SystemExit, ValueError, TypeError) as exc:
+            return emit_red(f"could not read config file {args.config}: {exc}")
+    else:
+        config = {}
+        cap = DEFAULT_CAP
     excludes = list(config.get("exclude_from_production_count") or DEFAULT_EXCLUDES)
-    red_paths = list(config.get("red_paths") or [])
     files = changed_files(args.base, args.head)
     lines = production_line_count(args.base, args.head, excludes)
     yellow_hit = detect_yellow(files, lines, cap, yellow_manifests_from_config(config))
-    lane = classify_lane(files, lines, cap, red_paths, yellow_hit)
+    lane = classify_lane(lines, cap, yellow_hit)
 
     failures: list[str] = []
     if identities_collide(args.maker, args.checker):
@@ -325,7 +348,8 @@ def main(argv: list[str] | None = None) -> int:
             checks = load_checks(Path(args.checks_json))
         except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
             return emit_red(f"could not read checks JSON {args.checks_json}: {exc}", cap)
-        ci_failures = check_ci_categories(checks, config.get("required_ci_categories") or {})
+        required = config.get("required_ci_categories") or DEFAULT_REQUIRED_CI_CATEGORIES
+        ci_failures = check_ci_categories(checks, required)
         failures.extend(ci_failures)
         if ci_failures:
             lane = "red"

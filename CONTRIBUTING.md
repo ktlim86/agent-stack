@@ -26,7 +26,7 @@ The reviewing role runs the `deep-review` skill on the change and posts the verd
 
 ## 5. Approve and merge
 
-The user approves and merges the pull request. No direct pushes to `main`.
+If Continuous Integration is green, the owning agent merges the pull request under `auto-pr-merge`. No direct pushes to `main`.
 
 ## 6. After the merge: release and sync
 

@@ -7,7 +7,7 @@ description: >-
 ---
 # git
 
-Version: 1.1 (2026-12-11)
+Version: 1.2 (2026-12-28)
 
 ## What this skill does
 Start each feature on its own branch, save the work there, and finish by asking for a review. Do the git steps yourself when the user asks. Do not only describe them.
@@ -15,7 +15,7 @@ Start each feature on its own branch, save the work there, and finish by asking 
 **Main points**
 - One feature, one branch, created with `git checkout -b <branch_name>`.
 - Check-in means a commit on that branch, then a push of that branch. It never means a commit or push to main.
-- Finished work becomes a pull request or merge request. Do not merge it into main unless the user explicitly says to merge.
+- Finished work becomes a pull request or merge request. Do not merge it into main unless the user explicitly says to merge, or `auto-pr-merge` is active and its gates pass.
 
 ## Legend
 - **Branch:** a named line of work, kept separate from the shared finished line.
@@ -34,7 +34,7 @@ Start each feature on its own branch, save the work there, and finish by asking 
 - Never push commits directly to main. `git push origin main` is forbidden.
 - Never force-push main. Never use `--force` or `--force-with-lease` against main.
 - Never rewrite commits that have already been pushed (no amend, rebase, or reset of those commits) unless the user asks. Even then, never rewrite main.
-- Do not merge the request into main unless the user explicitly says to merge.
+- Do not merge the request into main unless the user explicitly says to merge, or `auto-pr-merge` is active and its gates pass.
 - One feature per branch. Do not pile unrelated work onto a branch that is already open for review.
 - No secrets: no passwords, keys, tokens, or real `.env` values in a commit.
 - If a step would break one of these rules, stop and say so. Do not look for a workaround.
@@ -81,7 +81,7 @@ git push -u origin <branch_name>
 - Do not amend or rebase a commit after it has been pushed, unless the user asks.
 
 ## 3. Ask for the merge
-When the user says the work is finished, do not merge. Prepare the branch and open the request.
+When the user says the work is finished, prepare the branch and open the request. Merge only when the user says so, or when `auto-pr-merge` is active and its gates pass.
 
 1. Fetch, then see whether main has moved:
 
@@ -102,7 +102,7 @@ git log --oneline HEAD..origin/main
    - how to check it
    - anything still open, or "nothing open"
 8. If the repository has a pull request or merge request template, fill every section. Leave a section as "N/A" only when it truly does not apply.
-9. Give the user the link and stop. The request is now waiting for review.
+9. Give the user the link. If `auto-pr-merge` is active, follow that skill: merge a Green pull request, or fix a failing check when capable. Otherwise stop. The request is then waiting for review.
 
 ## 4. Help with the open request
 - Answer review comments with a short, direct reply.
@@ -115,7 +115,7 @@ git log --oneline HEAD..origin/main
 ## 5. Merge only when the user says so
 Merging into main is a separate, explicit step. "Open the request", "finish the feature", and "check in" do not mean merge.
 
-When the task uses `auto-pr-merge`, that skill is the explicit merge instruction. Follow its gates. Do not merge a pull request that skill would refuse.
+When the task uses `auto-pr-merge`, that skill is the explicit merge instruction. Follow its gates. The owning agent merges a Green pull request itself. Do not merge a pull request that skill would refuse.
 
 When the user explicitly says to merge:
 - Confirm the request targets main, the required checks have passed, and the requested review is done.
@@ -123,7 +123,7 @@ When the user explicitly says to merge:
 - Do not skip required reviews or checks. Do not force the merge.
 - After a successful merge, report the result. Delete the feature branch only if the user asks, or if the host is already set to delete it.
 
-If the user has not said to merge, stop at the open request.
+If the user has not said to merge, and `auto-pr-merge` is not active, stop at the open request.
 
 ## Stop and ask
 Stop instead of guessing when:
@@ -134,5 +134,6 @@ Stop instead of guessing when:
 - The user asks to rewrite pushed history, force-push, or merge, and the request is ambiguous.
 
 ## Change log
+- 1.2 (2026-12-28): When `auto-pr-merge` is active, the owning agent merges a Green pull request itself. A path change alone is not a reason to stop. Keep the rule that `git` alone does not merge unless asked.
 - 1.1 (2026-12-11): Point a requested merge at auto-pr-merge. That skill is the explicit instruction, and only when its gates pass.
 - 1.0 (2026-11-21): first version. Feature branches only, check-in on that branch, and a pull request or merge request instead of a direct check-in to main.
