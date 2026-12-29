@@ -71,6 +71,7 @@ labels:
   green: merge:green
   yellow: merge:yellow
   red: merge:red
+  pending: merge:pending
   do_not_merge: do-not-merge
 
 checker:

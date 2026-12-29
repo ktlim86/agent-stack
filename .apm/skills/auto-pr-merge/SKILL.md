@@ -61,6 +61,7 @@ Every gate has to pass. If one fails, do not merge, and name the failing gate. V
 - Nobody has requested changes. An approving review is required when branch protection requires one.
 - Before merging, the Checker reads the full diff and confirms it matches the agreed scope. It sends problems back to the Maker. The Maker never submits an approving review on its own pull request, and branch-protection reviews still apply.
 - Every check that runs on the pull request is green, and at least one check exists. A check that is still running may wait under `--auto` when auto-merge is allowed. Only the Checker arms `--auto`.
+- Skipped or neutral checks do not fail the gate, but at least one check must have succeeded; a check that is still running is pending, not Red.
 - You can see the check names and conclusions. A missing check list is a failed gate.
 - The merge method is the one the repository already uses. If it has no stated method, use squash.
 - A missing CI category is not a stop and does not make the lane Red. The Checker instead does what that missing check would have covered where it can (for example, runs the tests or scans the diff for secrets), and names the missing category in its report. The expected categories are lint and types, tests, and security. Map the repository's actual check names to these categories. A naming difference is not a missing category. A repository with zero checks is still a stop. A check that exists and is failing, missing its result, or required by branch protection is never bypassed.
@@ -91,7 +92,7 @@ A GitHub Actions triage workflow reads `.github/auto-merge.yml` when that file e
 
 The Checker merges straight away. Do not run a Large Language Model (LLM) Checker review loop on a Green pull request. All of these must be true:
 
-- Every CI check that ran is green, and at least one check exists.
+- Every CI check that finished is success, skipped, or neutral, at least one check succeeded, and none are still running.
 - Deterministic Layer 1 checks pass.
 - The production diff is at most 800 lines, unless the configured cap is `0`.
 - Waivers are valid.

@@ -1,8 +1,10 @@
 # Starter GitHub Actions triage workflow for auto-pr-merge 1.6.
 # A missing CI category is reported and does not make the lane Red.
 # Zero checks, or a check that is failing or missing its result, is Red.
+# Skipped and neutral checks do not fail. A still-running check is pending, not Red.
+# The triage job ignores its own check run and re-runs when other checks finish.
 # Copy to .github/workflows/pr-triage.yml.
-# This workflow labels merge:green, merge:yellow, or merge:red.
+# This workflow labels merge:green, merge:yellow, merge:red, or merge:pending.
 # It does not merge. auto-pr-merge still applies every gate.
 #
 # CHECKER identity:
@@ -22,6 +24,8 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
   pull_request_review:
     types: [submitted]
+  check_run:
+    types: [completed]
   workflow_dispatch:
     inputs:
       checker_actor:
@@ -36,7 +40,11 @@ permissions:
 
 jobs:
   triage:
-    if: github.event.pull_request.draft == false
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'pull_request_review' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false) ||
+      (github.event_name == 'check_run' && github.event.check_run.name != 'triage' && github.event.check_run.pull_requests[0] != null)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,22 +55,42 @@ jobs:
           python-version: "3.12"
       - name: Install PyYAML
         run: pip install pyyaml
+      - name: Resolve pull request SHAs
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.check_run.pull_requests[0].number }}
+        run: |
+          gh pr view "$PR_NUMBER" --json baseRefOid,headRefOid,isDraft,number > pr.json
+          python - << 'PY'
+          import json
+          from pathlib import Path
+          payload = json.loads(Path("pr.json").read_text(encoding="utf-8"))
+          if payload.get("isDraft"):
+              raise SystemExit("draft pull request")
+          Path("pr.env").write_text(
+              f"PR_NUMBER={payload['number']}\n"
+              f"BASE_SHA={payload['baseRefOid']}\n"
+              f"HEAD_SHA={payload['headRefOid']}\n",
+              encoding="utf-8",
+          )
+          PY
+          cat pr.env >> "$GITHUB_ENV"
       - name: Fetch commit check runs
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/check-runs" > checks.json
       - name: Deterministic Checker and traffic-light label
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
-          MAKER: ${{ github.event.pull_request.user.login }}
+          MAKER: ${{ github.event.pull_request.user.login || github.event.check_run.pull_requests[0].user.login || '' }}
           CHECKER: ${{ inputs.checker_actor || github.event.review.user.login || vars.AUTO_MERGE_CHECKER_ACTOR || '' }}
+          OWN_CHECK_NAME: ${{ github.job }}
         run: >
           python scripts/check_auto_merge_gates.py
           --apply-label
           --maker "$MAKER"
           --checker "$CHECKER"
+          --own-check-name "$OWN_CHECK_NAME"
           --checks-json checks.json
