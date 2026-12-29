@@ -19,17 +19,17 @@ Example: `skill/deep-review-premortem-wording`
 
 ## 3. Open a pull request
 
-Open a pull request against `main` and fill in every item on the pull request template.
+The Maker opens a pull request against `main` and fills in every item on the pull request template. The Maker never merges, never arms auto-merge, and never approves.
 
 ## 4. Review
 
-The owning agent reads the full diff and confirms it matches the agreed scope. It fixes problems itself. The reviewing role may still run the `deep-review` skill and post the verdict on the pull request. An agent never submits an approving review on its own pull request. Branch-protection reviews still apply.
+The Checker is the owning bot, a different agent from the Maker. It reads the full diff and confirms it matches the agreed scope. It sends problems back to the Maker. The reviewing role may still run the `deep-review` skill and post the verdict on the pull request. The Maker never submits an approving review on its own pull request. Branch-protection reviews still apply. If the same agent wrote the change and owns the pull request, hand the check and merge to a different owning bot. If no other bot is available, ask the owner.
 
 ## 5. Merge
 
-If every check that ran is green and at least one check exists, the owning agent merges the pull request under `auto-pr-merge`. A missing check category is not a stop. No direct pushes to `main`.
+If every check that ran is green and at least one check exists, the Checker merges the pull request under `auto-pr-merge`. A missing check category is not a stop. No direct pushes to `main`.
 
 ## 6. After the merge: release and sync
 
-1. After a merge that changes the package version, the owning agent tags the merge commit and publishes the release from the changelog, following `auto-pr-merge`. Do not tag individual skills. Never move or overwrite a tag.
+1. After a merge that changes the package version, the Checker tags the merge commit and publishes the release from the changelog, following `auto-pr-merge`. If the Checker has no tag tool, it may ask a coding agent to create exactly that one tag and release on the named merge commit. Do not tag individual skills. Never move or overwrite a tag.
 2. Sync the changed skill into the Grok Bot skill library from this repository. This repository is the master copy.

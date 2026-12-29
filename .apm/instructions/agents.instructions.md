@@ -117,7 +117,7 @@ agents write files and update story cards and never run git commands.
   merge order.
 - **Integrate upstream by merging, never rebasing a pushed branch** (the Golden
   Rule of Rebasing — never rewrite history others may have). Never force-push.
-- **The owning agent reviews, merges, and tags.** Follow `auto-pr-merge`: read the full diff, merge when every check that ran is green and at least one check exists, and tag after a version-changing merge. A missing CI category is not a stop. Flag the owner only for a security waiver, an unfixable failure or conflict, genuine doubt, or a safeguard stop.
+- **The Checker reviews, merges, and tags.** Follow `auto-pr-merge`: read the full diff, merge when every check that ran is green and at least one check exists, and tag after a version-changing merge. A missing CI category is not a stop. Flag the owner only for a security waiver, an unfixable failure or conflict, genuine doubt, or a safeguard stop.
 
 ### Platform auto-detection
 
@@ -177,7 +177,7 @@ gh pr create --base main --head prd/prd-XXXX-<slug> --title "prd-XXXX: <title>" 
 glab mr create --source-branch prd/prd-XXXX-<slug> --target-branch main \
   --squash-before-merge --remove-source-branch --title "prd-XXXX: <title>" --description-file <body>
 ```
-Report the MR/PR URL. The owning agent then follows `auto-pr-merge`: read the full diff, merge a Green pull request, and tag after a version-changing merge.
+Report the MR/PR URL. The Checker then follows `auto-pr-merge`: read the full diff, merge a Green pull request, and tag after a version-changing merge.
 
 **5. After the merge — clean up the worktree and branch:**
 ```bash
@@ -748,7 +748,7 @@ team). This keeps the roadmap view populated with sprint-sized windows.
   the patch from `main`:
   1. `git worktree add ../worktrees/hotfix-<slug> -b hotfix/<slug> origin/main`
   2. Fix in the worktree, commit `fix(story-XXXX): ...`, push, open MR/PR.
-  3. The owning agent merges under `auto-pr-merge`.
+  3. The Checker merges under `auto-pr-merge`.
   4. From updated `main`: `git tag -a v1.7.1 -m "release(prd-0007): v1.7.1"` →
      `git push origin v1.7.1`.
   5. For an **old, diverged** release line, patch a maintenance branch cut from
@@ -1165,11 +1165,11 @@ PRD → SA (auto) → Development → Testing → Review → [User verifies]
 ### Step 5 — git-agent: Open MR/PR → auto-pr-merge → Tag & Release
 
 - **Trigger**: user confirms the application works, the Release Manager has updated `README.md`/`RELEASES_NOTES.MD`/package metadata, and the Lead Reviewer explicitly approves the release changes.
-- **Task**: in the PRD's worktree, bring the branch up to date and open the MR/PR; follow `auto-pr-merge` to review the full diff and merge a Green pull request; after a version-changing merge, tag the release from `main` and create the GitHub/GitLab Release; finally remove the worktree and branch. **No direct commits to `main`.**
+- **Task**: in the PRD's worktree, bring the branch up to date and open the MR/PR as the Maker; the Checker follows `auto-pr-merge` to review the full diff and merge a Green pull request; after a version-changing merge, the Checker owns the tag and release decision; finally remove the worktree and branch. **No direct commits to `main`.**
 
 Follow `## Git Workflow` Steps 3–5 exactly:
   1. `git fetch origin`; `git merge origin/main` into the branch; resolve conflicts locally; **re-run unit tests**; `git push` (never `--force`).
-  2. Open the MR/PR (squash). The owning agent reads the full diff and merges under `auto-pr-merge`.
+  2. Open the MR/PR (squash). The Checker reads the full diff and merges under `auto-pr-merge`.
   3. After merge: sync `main`, cut the annotated tag `vX.Y.Z` from `main`, push the tag, create the release from `RELEASES_NOTES.MD`. Confirm the version matches and the tag does not already exist. Never move or overwrite a tag.
   4. Remove the worktree and delete the local + remote branch.
 
@@ -1298,7 +1298,7 @@ The orchestrator drives all agent work forward automatically once stories are ap
 ### Human gates
 
 The core pipeline is automatic from PRD through merge under `auto-pr-merge`.
-The owning agent reads the full diff and merges when every check that ran is
+The Checker reads the full diff and merges when every check that ran is
 green and at least one check exists. Owner contact stays for a security waiver,
 an unfixable failure or conflict, genuine doubt, or a safeguard stop.
 

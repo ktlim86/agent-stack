@@ -9,8 +9,10 @@
 # - Set repository variable AUTO_MERGE_CHECKER_ACTOR to the Checker login.
 # - On workflow_dispatch, pass checker_actor.
 # - On pull_request_review, a consuming repo can use github.event.review.user.login.
-# Do not hardcode a bot login as CHECKER. Layer 1 compares MAKER and CHECKER
-# only when both values are non-empty.
+# Do not hardcode a bot login as CHECKER. GitHub may show the same account as
+# author and merger for both agents, so a matching GitHub login alone is not a
+# Maker-Checker failure. Pass MAKER_AGENT and CHECKER_AGENT only when the host
+# can name the two agents.
 
 name: pr-triage
 

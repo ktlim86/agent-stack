@@ -12,7 +12,7 @@
 - [ ] Related skills, playbooks, or CONTRIBUTING that would otherwise contradict the change were updated
 - [ ] `CHANGELOG.md`, `apm.yml`, and the synced plugin manifests were updated in this pull request
 - [ ] No personal information, email addresses or secrets
-- [ ] The owning agent read the full diff against the agreed scope
+- [ ] The Checker read the full diff against the agreed scope
 - [ ] The reviewing role ran `deep-review` and posted the verdict below
 
 ## deep-review verdict

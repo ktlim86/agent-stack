@@ -27,15 +27,15 @@ Apply these extra checks when the PR changes a pipeline, contract, schema, SQL, 
 - No unpartitioned full-table scans or N+1 lookups.
 - Masked fixtures for confidential or restricted data.
 - Day 1 observability: logging and alerting checks before certification.
-- Schema or contract changes are Yellow (the agent auto-checks and resolves). A database migration is not Red solely because that path changed. If Continuous Integration is green, the owning agent merges.
+- Schema or contract changes are Yellow (the agent auto-checks and resolves). A database migration is not Red solely because that path changed. If Continuous Integration is green, the Checker merges.
 
 ## Traffic-light merge alignment
 
 Keep the PR at or under **800 changed production lines**, excluding tests, lockfiles including `uv.lock`, generated files, and docs.
 
-- **Green** (every CI check that ran is green, at least one check exists, and deterministic Layer 1 checks pass): the owning agent reads the full diff, then merges straight away. No Large Language Model (LLM) Checker loop. A workflow, `CODEOWNERS`, config, security, guardrail, migration, or trading file change can still be Green. A missing CI category can still be Green; cover that gap where you can and name it in the report.
-- **Yellow** (for example more than 800 production lines, a new dependency, or an additive schema or public interface change): auto-check and resolve within the agent (split the PR, verify or justify the dependency, run the internal check and fix). Once the agent has done the Yellow check and CI is green, the agent merges itself, even if the dependency, schema, or interface file stays in the diff. An over-cap Yellow still needs a split first. Do not escalate Yellow to the human owner.
-- **Red** (genuine doubt, a security waiver that still needs owner approval, a leaked secret, zero CI checks, or another safeguard stop; or failed CI the agent cannot fix): inspect why at `medium` reasoning, never bypass red CI, and flag out to the human owner with the PR link, the exact question, and a recommendation. Red is the only lane that escalates to the human. After the owner gives guidance and CI is green, the owning agent merges itself.
+- **Green** (every CI check that ran is green, at least one check exists, and deterministic Layer 1 checks pass): the Checker reads the full diff, then merges straight away. No Large Language Model (LLM) Checker loop. A workflow, `CODEOWNERS`, config, security, guardrail, migration, or trading file change can still be Green. A missing CI category can still be Green; cover that gap where you can and name it in the report.
+- **Yellow** (for example more than 800 production lines, a new dependency, or an additive schema or public interface change): auto-check and resolve within the agent (split the PR, verify or justify the dependency, run the internal check and fix). Once the Yellow check is done and CI is green, the Checker merges, even if the dependency, schema, or interface file stays in the diff. An over-cap Yellow still needs a split first. Do not escalate Yellow to the human owner.
+- **Red** (genuine doubt, a security waiver that still needs owner approval, a leaked secret, zero CI checks, or another safeguard stop; or failed CI the agent cannot fix): inspect why at `medium` reasoning, never bypass red CI, and flag out to the human owner with the PR link, the exact question, and a recommendation. Red is the only lane that escalates to the human. After the owner gives guidance and CI is green, the Checker merges.
 
 Follow `auto-pr-merge` 1.6 for the merge gates after this checklist passes. A missing `.github/auto-merge.yml` does not make the lane Red. After a version-changing merge, tag and publish the release under that skill.
 

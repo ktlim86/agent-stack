@@ -231,8 +231,8 @@ class CiAndIdentityTests(unittest.TestCase):
             ["CI check Tests is missing"],
         )
 
-    def test_maker_and_checker_must_differ(self) -> None:
-        """Reject a Maker who is also the Checker."""
+    def test_matching_agent_identities_collide(self) -> None:
+        """Reject a Maker agent who is also the Checker agent."""
         self.assertTrue(identities_collide("MakerBot", "makerbot"))
         self.assertFalse(identities_collide("maker", "reviewer"))
         self.assertFalse(identities_collide("maker", ""))
@@ -447,8 +447,8 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertIn("lane=green", output)
 
-    def test_maker_equals_checker_fails_on_cli(self) -> None:
-        """Return Red when CLI Maker and Checker identities match."""
+    def test_matching_github_logins_do_not_fail_identity_gate(self) -> None:
+        """Keep Green when GitHub logins match, because that is not agent identity."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             init_repo(root)
@@ -469,8 +469,43 @@ class CommandLineTests(unittest.TestCase):
                             "--head",
                             "HEAD",
                             "--maker",
-                            "same-agent",
+                            "same-account",
                             "--checker",
+                            "same-account",
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("lane=green", output)
+            self.assertIn("github_login_match=true", output)
+            self.assertNotIn("Maker-Checker violation", output)
+
+    def test_matching_agent_identities_fail_on_cli(self) -> None:
+        """Return Red when Maker agent and Checker agent identities match."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            config = root / "auto-merge.yml"
+            config.write_text("max_prod_changed_lines: 800\n", encoding="utf-8")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            str(config),
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--maker-agent",
+                            "same-agent",
+                            "--checker-agent",
                             "same-agent",
                         ]
                     )
@@ -660,14 +695,16 @@ class SkillMergeRuleTests(unittest.TestCase):
         self.assertIn("maps the repository's actual check names", lowered)
         self.assertIn("naming difference is not a missing category", lowered)
         self.assertIn(
-            "once the agent has done the yellow check and ci is green, the agent merges itself",
+            "once the yellow check is done and ci is green, the checker merges",
             lowered,
         )
-        self.assertIn("try to resolve a merge conflict itself first", lowered)
+        self.assertIn("send it back to the maker to resolve", lowered)
         self.assertIn("a missing ci category is not a stop", lowered)
         self.assertIn("reads the full diff", lowered)
-        self.assertIn("creates the matching version tag", lowered)
+        self.assertIn("matching version tag", lowered)
         self.assertIn("never move or overwrite a tag", lowered)
+        self.assertIn("matching github login alone is not proof", lowered)
+        self.assertIn("the maker never merges", lowered)
         self.assertIn("Version: 1.6 (2026-12-29)", text)
 
 

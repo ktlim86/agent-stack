@@ -22,7 +22,7 @@ The owner says "schema drift", "broken pipeline", "drift repair", or asks for Da
 3. **Verify upstream behaviour** against official documentation. Never guess.
 4. **Write a failing regression test, then fix on a branch.** Use the coding path recorded in `env.md`.
 5. **Verify on staging.** Confirm the repaired run and the contract checks pass on a non-production target.
-6. **Ready to merge.** Run `references/ready-to-merge.md`, including the data engineering additions, then open a pull request. Schema or contract changes are Yellow: auto-check and resolve within the agent. A database migration is not Red solely because that path changed. If Continuous Integration is green, the owning agent merges. Follow `auto-pr-merge` 1.6.
+6. **Ready to merge.** Run `references/ready-to-merge.md`, including the data engineering additions, then open a pull request. Schema or contract changes are Yellow: auto-check and resolve within the agent. A database migration is not Red solely because that path changed. If Continuous Integration is green, the Checker merges. Follow `auto-pr-merge` 1.6.
 7. **Carry out the numbered steps in order.** Mark a step done only when its check passes.
 
 ## Skills used

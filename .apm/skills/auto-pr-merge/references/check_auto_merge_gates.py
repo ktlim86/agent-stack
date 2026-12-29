@@ -2,7 +2,9 @@
 """Layer 1 deterministic Checker for auto-pr-merge 1.6.
 
 Checks the production-line cap, Continuous Integration (CI) results when a
-checks JSON file is supplied, waiver validity, and Maker is not Checker.
+checks JSON file is supplied, waiver validity, and Maker agent is not Checker
+agent when both agent identities are supplied. A matching GitHub login alone
+is not proof that Maker and Checker are the same agent.
 At least one check must exist, and every check that ran must be green.
 A missing CI category is reported and does not make the lane Red. A
 missing config file uses defaults. A changed workflow, CODEOWNERS, config,
@@ -235,10 +237,19 @@ def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[s
 
 
 def identities_collide(maker: str, checker: str) -> bool:
-    """Return True when Maker and Checker are the same identity."""
+    """Return True when two supplied agent identities are the same.
+
+    GitHub logins are not agent identities. A matching GitHub login alone is
+    not proof that Maker and Checker are the same agent.
+    """
     left = maker.strip().lower()
     right = checker.strip().lower()
     return bool(left) and bool(right) and left == right
+
+
+def github_logins_match(maker: str, checker: str) -> bool:
+    """Return True when GitHub logins match. This is not a Maker-Checker failure."""
+    return identities_collide(maker, checker)
 
 
 KNOWN_CAP_KEYS = ("max_prod_changed_lines", "production_line_cap")
@@ -327,6 +338,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--checks-json", default=None)
     parser.add_argument("--maker", default=os.environ.get("MAKER", ""))
     parser.add_argument("--checker", default=os.environ.get("CHECKER", ""))
+    parser.add_argument("--maker-agent", default=os.environ.get("MAKER_AGENT", ""))
+    parser.add_argument("--checker-agent", default=os.environ.get("CHECKER_AGENT", ""))
     parser.add_argument("--apply-label", action="store_true")
     parser.add_argument("--today", default=None)
     args = parser.parse_args(argv)
@@ -352,8 +365,8 @@ def main(argv: list[str] | None = None) -> int:
     lane = classify_lane(lines, cap, yellow_hit)
 
     failures: list[str] = []
-    if identities_collide(args.maker, args.checker):
-        failures.append("Maker-Checker violation: Maker and Checker are the same")
+    if identities_collide(args.maker_agent, args.checker_agent):
+        failures.append("Maker-Checker violation: Maker agent and Checker agent are the same")
         lane = "red"
 
     waiver_file = Path(str((config.get("waivers") or {}).get("file") or ".security/waivers.yml"))
@@ -383,6 +396,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"production_lines={lines}")
     print(f"cap={cap}")
     print(f"lane={lane}")
+    if github_logins_match(args.maker, args.checker):
+        print("github_login_match=true")
+        print("matching GitHub login is not proof that Maker and Checker are the same agent")
     if args.checks_json:
         print(f"missing_ci_categories={','.join(missing)}")
         for category in missing:
