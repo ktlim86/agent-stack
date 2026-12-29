@@ -31,5 +31,5 @@ If every check that ran is green and at least one check exists, the Checker merg
 
 ## 6. After the merge: release and sync
 
-1. After a merge that changes the package version, the Checker tags the merge commit and publishes the release from the changelog, following `auto-pr-merge`. If the Checker has no tag tool, it may ask a coding agent to create exactly that one tag and release on the named merge commit. Do not tag individual skills. Never move or overwrite a tag.
+1. After a merge that changes the package version, GitHub creates the tag and release from the changelog. The Checker confirms that the tag and release appeared on the merge commit. A merge that leaves the version alone creates no tag. If the release workflow is missing or failed, the Checker may ask a coding agent to create exactly that one tag and release on the named merge commit. Do not tag individual skills. Never move or overwrite a tag.
 2. Sync the changed skill into the Grok Bot skill library from this repository. This repository is the master copy.

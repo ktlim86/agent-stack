@@ -21,3 +21,20 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.sha }}
         run: python3 .github/scripts/skill-check.py
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v4
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Run release planner tests
+        working-directory: .github/scripts
+        run: python3 -m unittest test_release_on_version_change.py test_release_script_drift.py
+
+      - name: Run auto-pr-merge reference tests
+        working-directory: .apm/skills/auto-pr-merge/references
+        run: python3 -m unittest test_check_auto_merge_gates.py test_check_security_waivers.py

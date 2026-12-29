@@ -37,7 +37,7 @@ Keep the PR at or under **800 changed production lines**, excluding tests, lockf
 - **Yellow** (for example more than 800 production lines, a new dependency, or an additive schema or public interface change): auto-check and resolve within the agent (split the PR, verify or justify the dependency, run the internal check and fix). Once the Yellow check is done and CI is green, the Checker merges, even if the dependency, schema, or interface file stays in the diff. An over-cap Yellow still needs a split first. Do not escalate Yellow to the human owner.
 - **Red** (genuine doubt, a security waiver that still needs owner approval, a leaked secret, zero CI checks, or another safeguard stop; or failed CI the agent cannot fix): inspect why at `medium` reasoning, never bypass red CI, and flag out to the human owner with the PR link, the exact question, and a recommendation. Red is the only lane that escalates to the human. After the owner gives guidance and CI is green, the Checker merges.
 
-Follow `auto-pr-merge` 1.6 for the merge gates after this checklist passes. A missing `.github/auto-merge.yml` does not make the lane Red. After a version-changing merge, tag and publish the release under that skill.
+Follow `auto-pr-merge` 1.7 for the merge gates after this checklist passes. A missing `.github/auto-merge.yml` does not make the lane Red. After a version-changing merge, the Checker confirms the tag and release created by the release workflow.
 
 ## Legend
 

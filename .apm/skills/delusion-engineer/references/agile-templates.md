@@ -235,7 +235,7 @@ Use this block only for a data project. Leave it out of a general software proje
 
 Story points use the Fibonacci scale `1, 2, 3, 5, 8`. If a card is larger than 8, split it before building. `owned_paths` must not overlap another story card in the same sprint.
 
-Each story card is also sized so its pull request stays at or under **800 changed production lines**, excluding tests, lockfiles, generated files, and docs. That is the `auto-pr-merge` 1.6 Green-lane default. If a feature would exceed the cap, split it into smaller story-point slices before build starts. One story card is one pull request. Do not bundle unrelated stories onto one oversized pull request.
+Each story card is also sized so its pull request stays at or under **800 changed production lines**, excluding tests, lockfiles, generated files, and docs. That is the `auto-pr-merge` 1.7 Green-lane default. If a feature would exceed the cap, split it into smaller story-point slices before build starts. One story card is one pull request. Do not bundle unrelated stories onto one oversized pull request.
 
 ### Filled-in example (example data only)
 

@@ -38,7 +38,7 @@ If the owner names one stage only, use that stage playbook:
 6. **Stage 5 — `playbooks/data-engineering/data-spec.md`.** The Data Product Requirements Document, story cards, and Feature Map must exist before build fan-out.
 7. **Stage 6 — `playbooks/data-engineering/data-build.md`.** The pipeline, incremental load, and callable script must pass. Any code, Structured Query Language (SQL), or configuration pull request runs `references/ready-to-merge.md`.
 8. **Stage 7 — `playbooks/data-engineering/data-verify.md`.** This stage includes the pass/fail **Data-Quality Check**: freshness, null rates, uniqueness / primary keys, value ranges / referential integrity, and source-to-target reconciliation, plus contract validation, backfill, idempotency, and Day 1 observability. A failed Data-Quality Check fails Stage 7. Do not certify.
-9. **Stage 8 — `playbooks/data-engineering/data-certify.md`.** Certify only after Stage 7 passed. Stage 8 runs the Maker-Checker gate again, `references/ready-to-merge.md`, and `auto-pr-merge` 1.6, then tags `certified` / `production-ready`.
+9. **Stage 8 — `playbooks/data-engineering/data-certify.md`.** Certify only after Stage 7 passed. Stage 8 runs the Maker-Checker gate again, `references/ready-to-merge.md`, and `auto-pr-merge` 1.7, then tags `certified` / `production-ready`.
 10. **Carry out the numbered steps in order.** Mark a step done only when that stage's verification gate passes. Do not copy stage instructions into this file. If a stage playbook and this orchestrator disagree, that stage playbook and `references/core-standards.md` win.
 
 ## Skills used

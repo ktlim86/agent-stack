@@ -10,7 +10,7 @@ description: >
 
 # Auto pull request merge
 
-Version: 1.6 (2026-12-29)
+Version: 1.7 (2026-12-29)
 
 This skill is the explicit instruction for the Checker to merge and, after a version-changing merge, to tag. The `git` skill still refuses to merge when nobody asked. Having `auto-pr-merge` active is that ask for the Checker. No extra per-repository standing line and no extra per-pull-request user reply is needed.
 
@@ -21,9 +21,9 @@ Spell the full term first. Continuous Integration (CI) means automated checks th
 ## Roles
 
 - **Maker:** the coding agent. It writes the code, opens the pull request, and fixes what the Checker finds. It never merges, never arms auto-merge, and never approves.
-- **Checker:** the owning bot that delegated the work. It is a different agent from the Maker. It reads the full diff against the agreed scope, confirms CI is green, sends problems back to the Maker, and is the only one that merges. The Checker also owns the decision to tag and release after its merge.
+- **Checker:** the owning bot that delegated the work. It is a different agent from the Maker. It reads the full diff against the agreed scope, confirms CI is green, sends problems back to the Maker, and is the only one that merges. After a version-changing merge, the Checker confirms that the tag and release appeared on the merge commit.
 - If the same agent wrote the code and owns the pull request, there is no Maker-Checker split. Hand the check and merge to a different owning bot instead of merging its own work. If no other bot is available, ask the owner.
-- If the Checker has no tool that can create a tag or release, it may ask a coding agent to create exactly that one tag and release on the exact merge commit it names. That is a mechanical step. It includes no merge and no code change.
+- If the release workflow is missing or failed, the Checker may ask a coding agent to create exactly that one tag and release on the exact merge commit it names. That is a mechanical fallback. It includes no merge and no code change.
 
 GitHub may show the same account as author and merger for both agents. A matching GitHub login alone is not proof that Maker and Checker are the same agent.
 
@@ -191,7 +191,13 @@ A weekly recheck cron runs the same wrapper. Copy these starters:
 
 ## Tag after a version-changing merge
 
-After the Checker merges a pull request that changes the repository's package version, the Checker owns the decision to create the matching version tag on the merge commit and publish the release using the changelog entry, following the repository's existing format, without asking. First confirm the version on that commit matches the tag and that the tag does not already exist. Never move or overwrite a tag. If the Checker has no tool that can create a tag or release, it may ask a coding agent to create exactly that one tag and release on the exact merge commit it names. That is a mechanical step. It includes no merge and no code change. If pushing a tag triggers a production deploy or live trading, the owner's explicit approval is still required first.
+Owner rule, for every repository the owner owns: GitHub itself creates the version tag and release when a merge to the default branch changes the package version. A merge that leaves the version alone creates no tag. The Maker sets the new version and changelog entry in the pull request when the change deserves a release. The Checker confirms the version before merging, then confirms after the merge that the tag and release appeared on the merge commit.
+
+A repository that declares a package version but has no release workflow gets one. The Maker adds it in its next pull request there, or in its own small pull request. A repository with no package version gets no tags. Do not invent a version for it.
+
+Copy `references/release.yml` and `references/release_on_version_change.py` into the consuming repository. The version file and the optional manifest list are configurable. Supported version files include `apm.yml`, `pyproject.toml`, and `package.json`. Before adding the workflow, check for workflows triggered by tags or releases. If a tag or release would start a production deploy or live trading, do not add it without the owner's explicit approval. Tags and releases created with `GITHUB_TOKEN` do not start other workflows, so a repository that publishes from a tag needs that considered explicitly.
+
+Never move or overwrite a tag. If the release workflow is missing or failed, the existing coding-agent tagging step stays as the fallback: the Checker may ask a coding agent to create exactly that one tag and release on the exact merge commit it names. That is a mechanical step. It includes no merge and no code change. If pushing a tag triggers a production deploy or live trading, the owner's explicit approval is still required first.
 
 ## Steps
 
@@ -214,7 +220,7 @@ gh pr merge <number> --squash --auto
 
 Replace `--squash` when the repository's stated method is merge or rebase. Only the Checker runs these commands.
 
-5. After the merge, if the pull request changed the package version, the Checker tags and publishes the release as described above.
+5. After the merge, if the pull request changed the package version, the Checker confirms that the release workflow created the tag and release on the merge commit. Use the coding-agent fallback only when that workflow is missing or failed.
 6. Report the pull request URL, the merge commit, the method, the checks that were green, any missing CI category, and the tag when one was created. If auto-merge was armed, say that GitHub will merge it when the required checks pass, and watch that pull request until it merges or a check fails.
 7. Delete the head branch only when the user asked, or when the repository already deletes head branches on merge.
 
@@ -230,9 +236,12 @@ Leave the pull request open. Do not merge it by hand while the check is red. The
 - `references/waiver-recheck.yml`: weekly recheck cron workflow.
 - `references/pr-triage.yml`: GitHub Actions triage that applies `merge:green`, `merge:yellow`, or `merge:red`.
 - `references/check_auto_merge_gates.py`: Layer 1 deterministic Checker.
+- `references/release.yml`: release workflow that tags only when the package version changed.
+- `references/release_on_version_change.py`: standard-library release planner and publisher.
 
 ## Change log
 
+- 1.7 (2026-12-29): GitHub creates the version tag and release when a merge to the default branch changes the package version. A merge that leaves the version alone creates no tag. The Maker sets the new version and changelog entry when the change deserves a release. The Checker confirms the version before merging and confirms the tag and release after the merge. A repository with a package version and no release workflow gets one. A repository with no package version gets no tags. The coding-agent tagging step remains only as the fallback when the workflow is missing or failed.
 - 1.6 (2026-12-29): The Maker writes the code, opens the pull request, and fixes what the Checker finds. The Maker never merges, never arms auto-merge, and never approves. The Checker is the owning bot that delegated the work, a different agent from the Maker. The Checker reads the full diff, confirms CI is green, sends problems back to the Maker, and is the only one that merges. The Checker owns the tag and release decision after its merge. If the same agent wrote the code and owns the pull request, hand the check and merge to a different owning bot; if none is available, ask the owner. If the Checker has no tag tool, it may ask a coding agent to create exactly that one tag and release on the named merge commit, with no merge and no code change. A matching GitHub login alone is not proof that Maker and Checker are the same agent. When every check that runs is green and at least one check exists, the Checker merges. A missing CI category is no longer a stop and does not make the lane Red. Zero checks is still a stop. Never move or overwrite a tag. A tag that would trigger production deploy or live trading still needs owner approval.
 - 1.5 (2026-12-28): Merge a Green pull request even when it touches a workflow, `CODEOWNERS`, config, security, guardrail, migration, or trading file. A missing `.github/auto-merge.yml` no longer fails closed as Red. Default CI categories accept common check names such as `Lint and type-check`, `Tests`, and `Security`. The agent maps the repository's actual check names to the categories; a naming difference is not a missing category. If CI is not green, the owning agent fixes the real cause when capable, waits for Green, and merges itself. Once the agent has done the Yellow check and CI is green, the agent merges itself, even when a dependency manifest, public interface, or additive schema file remains in the diff. Try to resolve a merge conflict itself first, and escalate only when it cannot. An unfixable security advisory still needs owner waiver approval; the agent does not approve its own waiver, and after approval it records the waiver and merges when CI is green. Flag the owner only for genuine doubt, waiver approval, or a safeguard stop, with the pull request link, the exact question, and a recommendation. After owner guidance and Green CI, the owning agent merges itself. When coding was delegated, the delegating agent owns the merge. Keep draft, `do-not-merge`, leaked-secret, no-`--admin`, live-trading, and production-deploy stops. Keep the 800-line cap and Maker-Checker, resolved by the agent where possible. Red remains the lane that stops and asks the owner.
 - 1.4 (2026-12-28): Make Green auto-merge the default when this skill is active. Replace the stale standing-permission section with Default Green auto-merge. Never pause to ask the human owner to merge a Green pull request. Merge straight away, or arm `--auto` when checks are still running and `allow_auto_merge` is true. Only Red escalates to the human owner. A repository or user can still opt out per pull request with the `do-not-merge` label, draft status, or an explicit opt-out line in repository instructions. Keep every safety gate: the three required Continuous Integration categories, the 800-line production diff cap, zero protected Red paths, valid time-bound waivers, Maker-Checker separation, no `--admin`, no force merge, and no pushing directly to the default branch.
