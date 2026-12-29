@@ -1,6 +1,6 @@
 {
   "name": "agent-stack",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Shared skills, agents and instructions for an AI agent team. Gemini CLI and Antigravity load the skills from .apm/skills/. OpenCode, Grok Bot, and other Agent Skills hosts use that same directory.",
   "skillsDir": ".apm/skills"
 }

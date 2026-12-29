@@ -1,5 +1,16 @@
 # Change log
 
+## v1.12.0 (2026-12-29)
+
+- The package version in `apm.yml` is 1.12.0. Plugin manifests use 1.12.0 as well.
+- `quant-mode` 1.8: start small, always. Before any full run, build or fix, try the smallest slice that could prove it wrong, grow in steps, and measure time and peak memory. A small run checks code and logic. It is not evidence that a strategy works, and it never uses the sealed out-of-sample range. Claims match their evidence. A status or timing claim names what was checked, or it is labelled unverified. `quick-test` reproduces or ports an earlier study from the original code, data and trade list.
+
+| Skill | Version |
+|---|---|
+| quant-mode | 1.8 |
+
+Earlier skills keep the versions from v1.11.0. Agents are unchanged.
+
 ## v1.11.0 (2026-12-28)
 
 - The package version in `apm.yml` is 1.11.0. Plugin manifests use 1.11.0 as well.

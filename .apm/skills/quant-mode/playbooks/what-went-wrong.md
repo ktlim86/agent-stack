@@ -18,7 +18,7 @@ Do not start this playbook until `init` has run for this workspace: `env.md` and
 1. **State the symptom exactly.** What was expected, what happened, and the size of the gap. Include the source of each number.
 2. **Replay the bad trades first.** Run `chart-replay` on the worst trades, the best trades, the trades that differ from the specification, and a few at random. Use its selection rules. Look at the charts before forming a theory. Compare the trades or stocks that worked with the ones that failed. State what separates them, with evidence from the data, and explain the reason behind the difference.
 3. **List possible causes.** At least these: a code bug, wrong or missing data, look-ahead bias, survivorship bias, costs or slippage left out, an unclear or wrong specification, a regime change, and plain luck. Rank them by how well the charts fit.
-4. **Test each cause with the smallest check that could rule it out.** One check per cause. Write what you expect before each run. Log passes and fails.
+4. **Test each cause with the smallest check that could rule it out.** Follow **Start small, always** in `references/core-standards.md`. One check per cause. Write what you expect before each run. Log passes and fails.
 5. **Find the root cause.** Ask "why" until the answer is something you can fix once. A symptom ("the Sharpe ratio is high") is not a cause. A cause is something like "the signal uses the same day's close and fills at that close".
 6. **Fix at the root, through the right route:**
    - Code wrong: send the failing case back to the coding agent through `delegate-coding-cursor`.
@@ -45,6 +45,7 @@ Do not start this playbook until `init` has run for this workspace: `env.md` and
 - Every other listed cause was tested and ruled out, or is marked untested with a reason.
 - A guard exists and was shown to fail on the old behaviour.
 - After the fix, the symptom is gone and no new gap appeared.
+- The small step passed before the full run.
 - No fail verdict is reported without the comparison between winners and losers and the reason for the difference.
 - Code met the Code standard (tests passed before the run).
 

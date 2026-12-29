@@ -10,7 +10,7 @@ description: >-
 
 # quant-mode
 
-Version: 1.7 (2026-12-28)
+Version: 1.8 (2026-12-29)
 
 One skill, eleven playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -76,3 +76,4 @@ When the owner says `/research` or "run it end to end", use `playbooks/auto-end-
 - 1.5 (2026-12-20): core standards add a high bar. For all algo trading strategies, returns should be at least 1000x, without margin. The aim sets the direction of the search and is not a pass mark for one idea. Removed "do not keep repeating them" from the portfolio-wide goals line.
 - 1.6 (2026-12-21): core standards broaden "Never invent numbers" to cover explanations and provider/tool behaviour (verify against official documentation, code, or data, and label any unverified inference plainly), and add a default rule to use the cloud sandbox unless the owner explicitly asks to use their local computer.
 - 1.7 (2026-12-28): a strategy test needs a testable hypothesis or a statistical anomaly. A known cause is optional; if the cause is unknown, label the idea as an unexplained empirical anomaly and do not invent a story. Blind magic-number tweaking on noise stays forbidden. Creative in-sample grilling of the full dataset and genuinely different structural angles are allowed, with out-of-sample sealed and every round counted. A failed version 1 quick test is not a drop. `iterate` drops an idea only after grilling the full data and testing multiple genuinely different angles.
+- 1.8 (2026-12-29): core standards add start small, always: try the smallest slice that could prove a run, build or fix wrong, grow in steps, and measure time and peak memory before a full run. A small run checks code and logic; it is not evidence that a strategy works, and it never uses the sealed out-of-sample range. Claims match their evidence. A status or timing claim names what was checked, or it is labelled unverified. `quick-test` reproduces or ports an earlier study from the original code, data and trade list, not a prose summary.
