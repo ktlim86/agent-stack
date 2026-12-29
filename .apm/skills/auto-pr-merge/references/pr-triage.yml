@@ -1,4 +1,6 @@
-# Starter GitHub Actions triage workflow for auto-pr-merge 1.5.
+# Starter GitHub Actions triage workflow for auto-pr-merge 1.6.
+# A missing CI category is reported and does not make the lane Red.
+# Zero checks, or a check that is failing or missing its result, is Red.
 # Copy to .github/workflows/pr-triage.yml.
 # This workflow labels merge:green, merge:yellow, or merge:red.
 # It does not merge. auto-pr-merge still applies every gate.

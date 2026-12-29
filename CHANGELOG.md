@@ -1,5 +1,25 @@
 # Change log
 
+## v1.13.0 (2026-12-29)
+
+- The package version in `apm.yml` is 1.13.0. Plugin manifests use 1.13.0 as well.
+- `auto-pr-merge` 1.6: before merging, the owning agent reads the full diff and confirms it matches the agreed scope. Maker-Checker still holds. When every check that runs is green and at least one check exists, the agent merges. A missing Continuous Integration category is no longer a stop and does not make the lane Red; the agent covers that gap where it can and names the missing category in its report. Zero checks is still a stop. After a version-changing merge, the owning agent tags the merge commit and publishes the release from the changelog without asking, after confirming the version matches and the tag does not already exist. Never move or overwrite a tag. A tag that would trigger production deploy or live trading still needs owner approval.
+- `delusion-engineer` 1.14: Checker rules, playbooks, and `references/ready-to-merge.md` now name `auto-pr-merge` 1.6.
+- `delegate-coding-cursor` 1.2: the delegating agent reviews the full diff, merges under `auto-pr-merge` 1.6, and tags after a version-changing merge.
+- `git` 1.3: when `auto-pr-merge` is active, the owning agent reviews, merges, and tags under that skill.
+- `reflect-and-improve` 1.1: a reflection pull request follows `auto-pr-merge` when that skill is active.
+- `CONTRIBUTING.md` allows the package version bump and changelog in the same pull request as the skill change.
+
+| Skill | Version |
+|---|---|
+| auto-pr-merge | 1.6 |
+| delusion-engineer | 1.14 |
+| delegate-coding-cursor | 1.2 |
+| git | 1.3 |
+| reflect-and-improve | 1.1 |
+
+Earlier skills keep the versions from v1.12.0. Agents are unchanged except where merge and tag instructions now follow `auto-pr-merge`.
+
 ## v1.12.0 (2026-12-29)
 
 - The package version in `apm.yml` is 1.12.0. Plugin manifests use 1.12.0 as well.

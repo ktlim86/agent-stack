@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Layer 1 deterministic Checker for auto-pr-merge 1.5.
+"""Layer 1 deterministic Checker for auto-pr-merge 1.6.
 
-Checks the production-line cap, required Continuous Integration (CI)
-categories when a checks JSON file is supplied, waiver validity, and
-Maker is not Checker. A missing config file uses defaults. A changed
-workflow, CODEOWNERS, config, security, guardrail, migration, or trading
-file does not by itself make the lane Red. Copy this starter into the
-consuming repository as scripts/check_auto_merge_gates.py.
+Checks the production-line cap, Continuous Integration (CI) results when a
+checks JSON file is supplied, waiver validity, and Maker is not Checker.
+At least one check must exist, and every check that ran must be green.
+A missing CI category is reported and does not make the lane Red. A
+missing config file uses defaults. A changed workflow, CODEOWNERS, config,
+security, guardrail, migration, or trading file does not by itself make
+the lane Red. Copy this starter into the consuming repository as
+scripts/check_auto_merge_gates.py.
 """
 
 from __future__ import annotations
@@ -181,34 +183,55 @@ def detect_yellow(
     return any(path_matches(path, yellow_manifests) for path in files)
 
 
-def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[str]]) -> list[str]:
-    """Return missing or failing CI category problems.
+GREEN_CONCLUSIONS = {"success", "pass", "passed"}
+
+
+def check_conclusion(name: str, conclusion: str) -> str | None:
+    """Return a failure message when a check is not green."""
+    if conclusion.lower() not in GREEN_CONCLUSIONS:
+        return f"CI check {name or '(unnamed)'} is {conclusion or 'missing'}"
+    return None
+
+
+def missing_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[str]]) -> list[str]:
+    """Return expected CI categories that no check name covers.
 
     Check names are matched case-insensitively. Names listed for one category
-    are accepted aliases: any one present alias can satisfy that category.
-    A naming difference is not a missing category when another alias matches.
+    are accepted aliases. A naming difference is not a missing category.
     """
-    by_name = {
-        str(item.get("name") or "").lower(): str(item.get("conclusion") or item.get("state") or "")
-        for item in checks
-    }
-    failures: list[str] = []
-    if not required:
-        failures.append("required CI categories are empty")
-        return failures
+    by_name = {str(item.get("name") or "").lower() for item in checks}
+    missing: list[str] = []
     for category, names in required.items():
         if not names:
-            failures.append(f"CI category {category} has no check names")
+            missing.append(category)
             continue
-        present = [name for name in names if name.lower() in by_name]
-        if not present:
-            failures.append(f"CI category {category} is missing")
-            continue
-        for name in present:
-            conclusion = by_name.get(name.lower(), "")
-            if conclusion.lower() not in {"success", "pass", "passed"}:
-                failures.append(f"CI check {name} in category {category} is {conclusion or 'missing'}")
+        if not any(name.lower() in by_name for name in names):
+            missing.append(category)
+    return missing
+
+
+def check_ci_runs(checks: list[dict[str, Any]]) -> list[str]:
+    """Return failures when the repository has zero checks or a check is not green."""
+    if not checks:
+        return ["repository has zero CI checks"]
+    failures: list[str] = []
+    for item in checks:
+        name = str(item.get("name") or "")
+        conclusion = str(item.get("conclusion") or item.get("state") or "")
+        problem = check_conclusion(name, conclusion)
+        if problem:
+            failures.append(problem)
     return failures
+
+
+def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[str]]) -> list[str]:
+    """Return CI run failures. Missing categories are not failures.
+
+    Kept so callers can still pass the expected category map. Use
+    missing_ci_categories to name uncovered categories in a report.
+    """
+    del required
+    return check_ci_runs(checks)
 
 
 def identities_collide(maker: str, checker: str) -> bool:
@@ -343,20 +366,27 @@ def main(argv: list[str] | None = None) -> int:
             if waiver_problems:
                 lane = "red"
 
+    missing: list[str] = []
     if args.checks_json:
         try:
             checks = load_checks(Path(args.checks_json))
         except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
             return emit_red(f"could not read checks JSON {args.checks_json}: {exc}", cap)
         required = config.get("required_ci_categories") or DEFAULT_REQUIRED_CI_CATEGORIES
-        ci_failures = check_ci_categories(checks, required)
+        ci_failures = check_ci_runs(checks)
         failures.extend(ci_failures)
         if ci_failures:
             lane = "red"
+        if checks:
+            missing = missing_ci_categories(checks, required)
 
     print(f"production_lines={lines}")
     print(f"cap={cap}")
     print(f"lane={lane}")
+    if args.checks_json:
+        print(f"missing_ci_categories={','.join(missing)}")
+        for category in missing:
+            print(f"missing CI category: {category}")
 
     if args.apply_label:
         pr_number = os.environ.get("PR_NUMBER", "")

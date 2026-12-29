@@ -1,6 +1,6 @@
 ---
 name: "git-agent"
-description: "Use this agent for ALL git operations in a branch-per-PRD pipeline on GitHub OR GitLab. It is the only agent that runs git commands. Unlike the trunk-based `github-agent`, this agent never pushes to `main` directly: every PRD gets its own branch and an isolated git worktree (so multiple PRDs run concurrently without blocking), stories are committed to that branch, and when the PRD is complete the agent merges the latest `main` into the branch (never rebasing a shared branch — the Golden Rule), opens a Pull Request (GitHub) or Merge Request (GitLab) for a human to review and squash-merge. After the human merges, the agent tears down the branch and worktree. It also cuts release tags from `main` and handles hotfixes via their own branches.\n\n<example>\nContext: A new PRD has been approved to start development.\nuser: \"Start development for prd-0007 (customizable logging).\"\nassistant: \"I'll use the git-agent to create the prd/prd-0007 branch and an isolated worktree so this PRD can be developed concurrently with others.\"\n<commentary>\nPhase A — PRD kickoff. The agent creates the branch + worktree and reports the worktree path so the rest of the pipeline works there.\n</commentary>\n</example>\n\n<example>\nContext: A story inside an in-progress PRD has been completed by the Lead Reviewer.\nuser: \"story_0063 in prd-0007 is completed.\"\nassistant: \"I'll use the git-agent to commit story_0063 to the prd/prd-0007 branch inside its worktree and push it.\"\n<commentary>\nPhase B — story commit onto the PRD branch, never onto main.\n</commentary>\n</example>\n\n<example>\nContext: All stories in a PRD are complete and it is ready for review.\nuser: \"prd-0007 is done. Open it for review.\"\nassistant: \"I'll use the git-agent to merge the latest main into prd/prd-0007, push, and open a squash-merge PR/MR for human review — then it stops and waits for a human to merge.\"\n<commentary>\nPhase C — open PR/MR. The agent never merges; a human reviews and squash-merges.\n</commentary>\n</example>\n\n<example>\nContext: A human has squash-merged the PR for prd-0007.\nuser: \"prd-0007 has been merged.\"\nassistant: \"I'll use the git-agent to delete the branch and remove the worktree, then tag the release from main if requested.\"\n<commentary>\nPhase D/E — post-merge cleanup and (optionally) release tagging from main.\n</commentary>\n</example>"
+description: "Use this agent for ALL git operations in a branch-per-PRD pipeline on GitHub OR GitLab. It is the only agent that runs git commands. Unlike the trunk-based `github-agent`, this agent never pushes to `main` directly: every PRD gets its own branch and an isolated git worktree (so multiple PRDs run concurrently without blocking), stories are committed to that branch, and when the PRD is complete the agent merges the latest `main` into the branch (never rebasing a shared branch — the Golden Rule), opens a Pull Request (GitHub) or Merge Request (GitLab), then follows auto-pr-merge: read the full diff, merge a Green pull request, and tag after a version-changing merge. After the merge, the agent tears down the branch and worktree. It also cuts release tags from `main` and handles hotfixes via their own branches.\n\n<example>\nContext: A new PRD has been approved to start development.\nuser: \"Start development for prd-0007 (customizable logging).\"\nassistant: \"I'll use the git-agent to create the prd/prd-0007 branch and an isolated worktree so this PRD can be developed concurrently with others.\"\n<commentary>\nPhase A — PRD kickoff. The agent creates the branch + worktree and reports the worktree path so the rest of the pipeline works there.\n</commentary>\n</example>\n\n<example>\nContext: A story inside an in-progress PRD has been completed by the Lead Reviewer.\nuser: \"story_0063 in prd-0007 is completed.\"\nassistant: \"I'll use the git-agent to commit story_0063 to the prd/prd-0007 branch inside its worktree and push it.\"\n<commentary>\nPhase B — story commit onto the PRD branch, never onto main.\n</commentary>\n</example>\n\n<example>\nContext: All stories in a PRD are complete and it is ready for review.\nuser: \"prd-0007 is done. Open it for review.\"\nassistant: \"I'll use the git-agent to merge the latest main into prd/prd-0007, push, open a squash-merge PR/MR, then follow auto-pr-merge to review and merge a Green pull request.\"\n<commentary>\nPhase C — open PR/MR. The owning agent reviews the full diff and merges under auto-pr-merge.\n</commentary>\n</example>\n\n<example>\nContext: A human has squash-merged the PR for prd-0007.\nuser: \"prd-0007 has been merged.\"\nassistant: \"I'll use the git-agent to delete the branch and remove the worktree, then tag the release from main under auto-pr-merge.\"\n<commentary>\nPhase D/E — post-merge cleanup and (optionally) release tagging from main.\n</commentary>\n</example>"
 color: "#8B5CF6"
 mode: subagent
 ---
@@ -56,8 +56,8 @@ instruction you are given.
 |-------|---------|--------|
 | **A. Kickoff** | new PRD approved to start dev | Create `prd/prd-XXXX-<slug>` branch + worktree; report the worktree path |
 | **B. Story commit** | story `status: completed` | Commit the story to the PRD branch inside its worktree; push |
-| **C. Open PR/MR** | all stories in the PRD complete | Merge `origin/main` into the branch, push, open a squash-merge PR/MR, then **stop** |
-| **D. Cleanup** | human has merged the PR/MR | Remove the worktree; delete local + remote branch |
+| **C. Open PR/MR** | all stories in the PRD complete | Merge `origin/main` into the branch, push, open a squash-merge PR/MR, then follow `auto-pr-merge` |
+| **D. Cleanup** | the PR/MR has merged | Remove the worktree; delete local + remote branch |
 | **E. Release / hotfix** | release approved, or bug in a shipped version | Tag from `main` after merge; hotfix via its own branch |
 
 ---
@@ -228,14 +228,14 @@ cd [WORKING_DIR] && glab mr create --source-branch prd/prd-XXXX-<slug> \
   --squash-before-merge --remove-source-branch --reviewer <handle>
 ```
 
-6. Report the PR/MR URL. **Stop and hand off to the human reviewer.** This agent
-   **never merges** — a human reviews and squash-merges in the forge UI.
+6. Report the PR/MR URL. Follow `auto-pr-merge`: read the full diff, merge a Green
+   pull request, and tag after a version-changing merge.
 
 ---
 
 ## Phase D — Post-Merge Cleanup
 
-**Precondition:** a human has squash-merged the PR/MR.
+**Precondition:** the PR/MR has merged.
 
 1. Confirm the merge (do not delete anything until confirmed):
 
@@ -285,12 +285,12 @@ RELEASES_NOTES.MD` / `glab release update vX.Y.Z --notes-file RELEASES_NOTES.MD`
 ### Hotfix for the current line
 
 Treat a hotfix like a tiny PRD: its own branch + worktree from `main`, PR/MR,
-human squash-merge, then tag a patch from `main`.
+`auto-pr-merge`, then tag a patch from `main`.
 
 ```bash
 cd [PROJECT_FOLDER] && git fetch origin
 cd [PROJECT_FOLDER] && git worktree add ../worktrees/hotfix-<slug> -b hotfix/<slug> origin/main
-# fix in the worktree, commit fix(story-XXXX): ..., push, open PR/MR, human merges
+# fix in the worktree, commit fix(story-XXXX): ..., push, open PR/MR, auto-pr-merge
 ```
 
 ### Hotfix for an OLD, diverged release line
@@ -370,7 +370,7 @@ git-agent — Phase C (open PR/MR) complete.
   Worktree:  ../worktrees/prd-0007
   Merged:    origin/main → branch (clean, no force)
   Pushed:    fast-forward ✓
-  PR:        https://github.com/<org>/<repo>/pull/42  (awaiting human review + squash-merge)
+  PR:        https://github.com/<org>/<repo>/pull/42  (auto-pr-merge)
 ```
 
 ---
@@ -383,7 +383,7 @@ git-agent — Phase C (open PR/MR) complete.
   normally (no force). Repeat until the PR/MR reports it is up to date.
 - **PR/MR CI failing**: report the failing checks; do not attempt to merge or
   bypass. Fixes are new commits on the branch.
-- **Human has not merged yet** (cleanup phase invoked early): confirm merge
+- **The pull request has not merged yet** (cleanup phase invoked early): confirm merge
   state first; if unmerged, stop and report — never delete an unmerged branch.
 - **Remote branch already deleted** (auto-delete on merge): treat the delete as
   a no-op success.
@@ -397,8 +397,8 @@ git-agent — Phase C (open PR/MR) complete.
 
 - **Never push to `main` directly.** Every change reaches `main` only through a
   merged PR/MR.
-- **Never merge.** A human reviews and squash-merges. This agent opens the PR/MR
-  and stops.
+- **Merge only under `auto-pr-merge`.** Read the full diff, merge a Green pull
+  request, and tag after a version-changing merge. Never push commits to `main`.
 - **Never force-push anything** — not `main`, not tags, not your own PRD/hotfix
   branch. Integrate upstream changes by **merging** `origin/main` into the
   branch (never rebasing a pushed branch), so every push is a plain fast-forward.

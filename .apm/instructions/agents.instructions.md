@@ -117,7 +117,7 @@ agents write files and update story cards and never run git commands.
   merge order.
 - **Integrate upstream by merging, never rebasing a pushed branch** (the Golden
   Rule of Rebasing — never rewrite history others may have). Never force-push.
-- **A human reviews and merges.** The agent opens the MR/PR and stops.
+- **The owning agent reviews, merges, and tags.** Follow `auto-pr-merge`: read the full diff, merge when every check that ran is green and at least one check exists, and tag after a version-changing merge. A missing CI category is not a stop. Flag the owner only for a security waiver, an unfixable failure or conflict, genuine doubt, or a safeguard stop.
 
 ### Platform auto-detection
 
@@ -177,9 +177,9 @@ gh pr create --base main --head prd/prd-XXXX-<slug> --title "prd-XXXX: <title>" 
 glab mr create --source-branch prd/prd-XXXX-<slug> --target-branch main \
   --squash-before-merge --remove-source-branch --title "prd-XXXX: <title>" --description-file <body>
 ```
-Report the MR/PR URL and **stop**. A human reviews and squash-merges.
+Report the MR/PR URL. The owning agent then follows `auto-pr-merge`: read the full diff, merge a Green pull request, and tag after a version-changing merge.
 
-**5. After the human merges — clean up the worktree and branch:**
+**5. After the merge — clean up the worktree and branch:**
 ```bash
 git checkout main && git pull origin main
 git worktree remove ../worktrees/prd-XXXX
@@ -744,11 +744,11 @@ team). This keeps the roadmap view populated with sprint-sized windows.
   `release(prd-0007): v1.7.0`. Tags are cut from `main` **after** the PRD's
   MR/PR is merged.
 - **Bugfix release** (`1.7.0` → `1.7.1`): treat the fix like a tiny PRD —
-  its own branch + worktree from `main`, MR/PR, human squash-merge, then tag
+  its own branch + worktree from `main`, MR/PR, `auto-pr-merge`, then tag
   the patch from `main`:
   1. `git worktree add ../worktrees/hotfix-<slug> -b hotfix/<slug> origin/main`
   2. Fix in the worktree, commit `fix(story-XXXX): ...`, push, open MR/PR.
-  3. Human squash-merges to `main`.
+  3. The owning agent merges under `auto-pr-merge`.
   4. From updated `main`: `git tag -a v1.7.1 -m "release(prd-0007): v1.7.1"` →
      `git push origin v1.7.1`.
   5. For an **old, diverged** release line, patch a maintenance branch cut from
@@ -1051,7 +1051,7 @@ Test functions encode the story ID in their name: `test_story_XXXX_*`.
 PRD → SA (auto) → Development → Testing → Review → [User verifies]
                                                      → Release Manager
                                                      → Release Review
-                                                     → git-agent: MR/PR → human merge → tag + release + Project sync
+                                                     → git-agent: MR/PR → auto-pr-merge → tag + release + Project sync
                                                                      ↑
                                     (Optional on user request)        │
                                     Security → DevOps → Infra ────────┘
@@ -1162,19 +1162,19 @@ PRD → SA (auto) → Development → Testing → Review → [User verifies]
 
 ---
 
-### Step 5 — git-agent: Open MR/PR → Human Merge → Tag & Release
+### Step 5 — git-agent: Open MR/PR → auto-pr-merge → Tag & Release
 
 - **Trigger**: user confirms the application works, the Release Manager has updated `README.md`/`RELEASES_NOTES.MD`/package metadata, and the Lead Reviewer explicitly approves the release changes.
-- **Task**: in the PRD's worktree, bring the branch up to date and open the MR/PR for human review; after the human squash-merges, tag the release from `main` and create the GitHub/GitLab Release; finally remove the worktree and branch. **No direct commits to `main`.**
+- **Task**: in the PRD's worktree, bring the branch up to date and open the MR/PR; follow `auto-pr-merge` to review the full diff and merge a Green pull request; after a version-changing merge, tag the release from `main` and create the GitHub/GitLab Release; finally remove the worktree and branch. **No direct commits to `main`.**
 
 Follow `## Git Workflow` Steps 3–5 exactly:
   1. `git fetch origin`; `git merge origin/main` into the branch; resolve conflicts locally; **re-run unit tests**; `git push` (never `--force`).
-  2. Open the MR/PR (squash) and **stop** — a human reviews and merges.
-  3. After merge: sync `main`, cut the annotated tag `vX.Y.Z` from `main`, push the tag, create the release from `RELEASES_NOTES.MD`.
+  2. Open the MR/PR (squash). The owning agent reads the full diff and merges under `auto-pr-merge`.
+  3. After merge: sync `main`, cut the annotated tag `vX.Y.Z` from `main`, push the tag, create the release from `RELEASES_NOTES.MD`. Confirm the version matches and the tag does not already exist. Never move or overwrite a tag.
   4. Remove the worktree and delete the local + remote branch.
 
 **Bugfix patch release**: follow the bugfix flow in `## Release Policy`
-(own branch + worktree, MR/PR, human merge, tag patch from `main`).
+(own branch + worktree, MR/PR, `auto-pr-merge`, tag patch from `main`).
 
 ---
 
@@ -1291,21 +1291,22 @@ The orchestrator drives all agent work forward automatically once stories are ap
 5. Reviewer prints run commands and stops — user verifies the application
 6. User confirms it works → Release Manager updates README, RELEASES_NOTES.MD, and package metadata
 7. Lead Reviewer reviews the release changes against the completed PRD
-8. Release approval → git-agent merges `main` in, opens the MR/PR, and stops for human review
-9. Human squash-merges → git-agent tags, creates the release, and removes the worktree
+8. Release approval → git-agent merges `main` in, opens the MR/PR, reads the full diff, and merges under `auto-pr-merge`
+9. After a version-changing merge → git-agent tags, creates the release, and removes the worktree
 10. Pipeline stops. User requests optional agents if needed.
 
 ### Human gates
 
-The core pipeline is automatic from PRD to **MR/PR creation**. The **merge
-itself is a human gate**: a human reviews and squash-merges every MR/PR before
-anything reaches `main`.
+The core pipeline is automatic from PRD through merge under `auto-pr-merge`.
+The owning agent reads the full diff and merges when every check that ran is
+green and at least one check exists. Owner contact stays for a security waiver,
+an unfixable failure or conflict, genuine doubt, or a safeguard stop.
 
 Optional agents have their own gates when invoked:
 
 | Gate | What the human does | What happens next |
 |------|---------------------|-------------------|
-| **Merge** | Reviews and squash-merges the MR/PR | git-agent tags the release and cleans up |
+| **Merge** | Only for a Red stop under `auto-pr-merge` | git-agent tags the release and cleans up |
 | **Gate A** | Reviews `INFRA-NNNN.md`; sets `status: approved` [optional] | DevOps Agent (staging) begins deployment |
 | **Gate B** | Reviews `SEC-NNNN.md`; sets `status: approved` [optional] | DevOps Agent writes go-live checklist |
 | **Gate C** | Reviews `GOLIVE-NNNN.md`; sets `status: approved` [optional] | DevOps Agent (production) promotes staging image |

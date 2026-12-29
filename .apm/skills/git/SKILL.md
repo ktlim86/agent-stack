@@ -7,7 +7,7 @@ description: >-
 ---
 # git
 
-Version: 1.2 (2026-12-28)
+Version: 1.3 (2026-12-29)
 
 ## What this skill does
 Start each feature on its own branch, save the work there, and finish by asking for a review. Do the git steps yourself when the user asks. Do not only describe them.
@@ -15,7 +15,7 @@ Start each feature on its own branch, save the work there, and finish by asking 
 **Main points**
 - One feature, one branch, created with `git checkout -b <branch_name>`.
 - Check-in means a commit on that branch, then a push of that branch. It never means a commit or push to main.
-- Finished work becomes a pull request or merge request. Do not merge it into main unless the user explicitly says to merge, or `auto-pr-merge` is active and its gates pass.
+- Finished work becomes a pull request or merge request. Do not merge it into main unless the user explicitly says to merge, or `auto-pr-merge` is active and its gates pass. After a merge that changes the package version, follow `auto-pr-merge` to tag and publish the release.
 
 ## Legend
 - **Branch:** a named line of work, kept separate from the shared finished line.
@@ -102,7 +102,7 @@ git log --oneline HEAD..origin/main
    - how to check it
    - anything still open, or "nothing open"
 8. If the repository has a pull request or merge request template, fill every section. Leave a section as "N/A" only when it truly does not apply.
-9. Give the user the link. If `auto-pr-merge` is active, follow that skill: merge a Green pull request, or fix a failing check when capable. Otherwise stop. The request is then waiting for review.
+9. Give the user the link. If `auto-pr-merge` is active, follow that skill: read the full diff, merge a Green pull request, fix a failing check when capable, and tag after a version-changing merge. Otherwise stop. The request is then waiting for review.
 
 ## 4. Help with the open request
 - Answer review comments with a short, direct reply.
@@ -115,13 +115,13 @@ git log --oneline HEAD..origin/main
 ## 5. Merge only when the user says so
 Merging into main is a separate, explicit step. "Open the request", "finish the feature", and "check in" do not mean merge.
 
-When the task uses `auto-pr-merge`, that skill is the explicit merge instruction. Follow its gates. The owning agent merges a Green pull request itself. Do not merge a pull request that skill would refuse.
+When the task uses `auto-pr-merge`, that skill is the explicit merge instruction. Follow its gates. The owning agent reads the full diff, merges a Green pull request itself, and tags after a version-changing merge. Do not merge a pull request that skill would refuse.
 
 When the user explicitly says to merge:
 - Confirm the request targets main, the required checks have passed, and the requested review is done.
 - Use the project's normal merge method. If it has no stated method, prefer a squash merge so main gets one clear commit.
 - Do not skip required reviews or checks. Do not force the merge.
-- After a successful merge, report the result. Delete the feature branch only if the user asks, or if the host is already set to delete it.
+- After a successful merge, report the result. If `auto-pr-merge` is active and the merge changed the package version, tag and publish the release under that skill. Delete the feature branch only if the user asks, or if the host is already set to delete it.
 
 If the user has not said to merge, and `auto-pr-merge` is not active, stop at the open request.
 
@@ -134,6 +134,7 @@ Stop instead of guessing when:
 - The user asks to rewrite pushed history, force-push, or merge, and the request is ambiguous.
 
 ## Change log
+- 1.3 (2026-12-29): When `auto-pr-merge` is active, the owning agent reads the full diff, merges a Green pull request, and tags after a version-changing merge. Keep the rule that `git` alone does not merge unless asked.
 - 1.2 (2026-12-28): When `auto-pr-merge` is active, the owning agent merges a Green pull request itself. A path change alone is not a reason to stop. Keep the rule that `git` alone does not merge unless asked.
 - 1.1 (2026-12-11): Point a requested merge at auto-pr-merge. That skill is the explicit instruction, and only when its gates pass.
 - 1.0 (2026-11-21): first version. Feature branches only, check-in on that branch, and a pull request or merge request instead of a direct check-in to main.

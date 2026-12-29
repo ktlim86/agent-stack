@@ -5,7 +5,7 @@ Day 2 Pillar 3. Repair schema drift and broken pipeline runs on a branch, then v
 This playbook is standalone. For a full Day 2 automatic run, use `playbooks/data-engineering/data-day2.md`.
 
 ## Before you start
-Do not start until `playbooks/data-engineering/data-init.md` has run for this workspace. If the data stack is missing from `env.md`, stop, say so in one line, and run `data-init.md` first. Then read `env.md`, `README.md`, `references/core-standards.md`, `references/ready-to-merge.md`, `auto-pr-merge` 1.5, and `references/stacks/data.md`. Use the Execution Adapter recorded in `env.md`. Follow `step-by-step`. Log every step in `work-ledger`. Work in the cloud sandbox unless the owner explicitly asked to use their local computer. Never edit production directly. Never push to `main`.
+Do not start until `playbooks/data-engineering/data-init.md` has run for this workspace. If the data stack is missing from `env.md`, stop, say so in one line, and run `data-init.md` first. Then read `env.md`, `README.md`, `references/core-standards.md`, `references/ready-to-merge.md`, `auto-pr-merge` 1.6, and `references/stacks/data.md`. Use the Execution Adapter recorded in `env.md`. Follow `step-by-step`. Log every step in `work-ledger`. Work in the cloud sandbox unless the owner explicitly asked to use their local computer. Never edit production directly. Never push to `main`.
 
 ## When to use
 The owner says "schema drift", "broken pipeline", "drift repair", or asks for Day 2 Pillar 3.
@@ -22,12 +22,12 @@ The owner says "schema drift", "broken pipeline", "drift repair", or asks for Da
 3. **Verify upstream behaviour** against official documentation. Never guess.
 4. **Write a failing regression test, then fix on a branch.** Use the coding path recorded in `env.md`.
 5. **Verify on staging.** Confirm the repaired run and the contract checks pass on a non-production target.
-6. **Ready to merge.** Run `references/ready-to-merge.md`, including the data engineering additions, then open a pull request. Schema or contract changes are Yellow: auto-check and resolve within the agent. A database migration is not Red solely because that path changed. If Continuous Integration is green, the owning agent merges. Follow `auto-pr-merge` 1.5.
+6. **Ready to merge.** Run `references/ready-to-merge.md`, including the data engineering additions, then open a pull request. Schema or contract changes are Yellow: auto-check and resolve within the agent. A database migration is not Red solely because that path changed. If Continuous Integration is green, the owning agent merges. Follow `auto-pr-merge` 1.6.
 7. **Carry out the numbered steps in order.** Mark a step done only when its check passes.
 
 ## Skills used
 - `delusion-engineer` references: `core-standards.md`, `ready-to-merge.md`, and `references/stacks/data.md`
-- `auto-pr-merge` 1.5
+- `auto-pr-merge` 1.6
 - `work-ledger`
 - `step-by-step`
 - `hand-off` and `hand-back`

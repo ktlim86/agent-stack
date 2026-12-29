@@ -16,10 +16,12 @@ from check_auto_merge_gates import (
     DEFAULT_REQUIRED_CI_CATEGORIES,
     DEFAULT_YELLOW_MANIFESTS,
     check_ci_categories,
+    check_ci_runs,
     classify_lane,
     detect_yellow,
     identities_collide,
     main,
+    missing_ci_categories,
     path_matches,
     production_line_count,
 )
@@ -204,6 +206,31 @@ class CiAndIdentityTests(unittest.TestCase):
         )
         self.assertEqual(failures, [])
 
+    def test_missing_category_is_reported_not_failed(self) -> None:
+        """Keep a green run when one expected category is absent."""
+        checks = [{"name": "skill-check", "conclusion": "success"}]
+        self.assertEqual(check_ci_runs(checks), [])
+        self.assertEqual(
+            missing_ci_categories(checks, DEFAULT_REQUIRED_CI_CATEGORIES),
+            ["lint_and_types", "tests_and_guardrails", "security"],
+        )
+        self.assertEqual(check_ci_categories(checks, DEFAULT_REQUIRED_CI_CATEGORIES), [])
+
+    def test_zero_checks_fail(self) -> None:
+        """Stop when the repository has no CI checks."""
+        self.assertEqual(check_ci_runs([]), ["repository has zero CI checks"])
+
+    def test_failing_or_unfinished_check_fails(self) -> None:
+        """Stop when a check failed or has no conclusion."""
+        self.assertEqual(
+            check_ci_runs([{"name": "Tests", "conclusion": "failure"}]),
+            ["CI check Tests is failure"],
+        )
+        self.assertEqual(
+            check_ci_runs([{"name": "Tests", "conclusion": ""}]),
+            ["CI check Tests is missing"],
+        )
+
     def test_maker_and_checker_must_differ(self) -> None:
         """Reject a Maker who is also the Checker."""
         self.assertTrue(identities_collide("MakerBot", "makerbot"))
@@ -282,7 +309,110 @@ class CommandLineTests(unittest.TestCase):
             output = buffer.getvalue()
             self.assertEqual(code, 0)
             self.assertIn("lane=green", output)
-            self.assertNotIn("is missing", output)
+            self.assertNotIn("CI category", output)
+
+    def test_one_green_check_stays_green_when_categories_are_missing(self) -> None:
+        """Stay Green with one passing check and name the missing categories."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            checks = root / "checks.json"
+            checks.write_text(
+                '[{"name":"skill-check","conclusion":"success"}]',
+                encoding="utf-8",
+            )
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            "missing-auto-merge.yml",
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--checks-json",
+                            str(checks),
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("lane=green", output)
+            self.assertIn("missing_ci_categories=lint_and_types,tests_and_guardrails,security", output)
+            self.assertIn("missing CI category: security", output)
+
+    def test_zero_checks_json_returns_red(self) -> None:
+        """Return Red when the checks list is empty."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            checks = root / "checks.json"
+            checks.write_text("[]", encoding="utf-8")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            "missing-auto-merge.yml",
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--checks-json",
+                            str(checks),
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 1)
+            self.assertIn("lane=red", output)
+            self.assertIn("repository has zero CI checks", output)
+
+    def test_failing_check_returns_red(self) -> None:
+        """Return Red when a check that ran is not green."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            checks = root / "checks.json"
+            checks.write_text(
+                '[{"name":"skill-check","conclusion":"failure"}]',
+                encoding="utf-8",
+            )
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            "missing-auto-merge.yml",
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--checks-json",
+                            str(checks),
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 1)
+            self.assertIn("lane=red", output)
+            self.assertIn("CI check skill-check is failure", output)
 
     def test_workflow_change_can_be_green_on_cli(self) -> None:
         """Keep a workflow-only change Green when other gates pass."""
@@ -534,7 +664,11 @@ class SkillMergeRuleTests(unittest.TestCase):
             lowered,
         )
         self.assertIn("try to resolve a merge conflict itself first", lowered)
-        self.assertIn("Version: 1.5 (2026-12-28)", text)
+        self.assertIn("a missing ci category is not a stop", lowered)
+        self.assertIn("reads the full diff", lowered)
+        self.assertIn("creates the matching version tag", lowered)
+        self.assertIn("never move or overwrite a tag", lowered)
+        self.assertIn("Version: 1.6 (2026-12-29)", text)
 
 
 if __name__ == "__main__":

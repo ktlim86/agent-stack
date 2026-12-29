@@ -1,4 +1,4 @@
-# Starter .security/waivers.yml for auto-pr-merge 1.5.
+# Starter .security/waivers.yml for auto-pr-merge 1.6.
 # Copy this file to .security/waivers.yml in the consuming repository.
 # An agent may propose a waiver. Only a human owner approves it.
 # The agent does not approve its own waiver.
