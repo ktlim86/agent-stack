@@ -7,7 +7,7 @@ description: >-
 ---
 # git
 
-Version: 1.3 (2026-12-29)
+Version: 1.4 (2026-12-29)
 
 ## What this skill does
 Start each feature on its own branch, save the work there, and finish by asking for a review. Do the git steps yourself when the user asks. Do not only describe them.
@@ -15,7 +15,7 @@ Start each feature on its own branch, save the work there, and finish by asking 
 **Main points**
 - One feature, one branch, created with `git checkout -b <branch_name>`.
 - Check-in means a commit on that branch, then a push of that branch. It never means a commit or push to main.
-- Finished work becomes a pull request or merge request. The Maker opens that request and never merges, never arms auto-merge, and never approves. The Checker merges only under `auto-pr-merge`. After a version-changing merge, the Checker owns the tag and release decision.
+- Finished work becomes a pull request or merge request. The Maker opens that request and never merges, never arms auto-merge, and never approves. The Checker merges only under `auto-pr-merge`. After a version-changing merge, GitHub creates the tag and release when the repository has the release workflow. The Checker confirms that result.
 
 ## Legend
 - **Branch:** a named line of work, kept separate from the shared finished line.
@@ -102,7 +102,7 @@ git log --oneline HEAD..origin/main
    - how to check it
    - anything still open, or "nothing open"
 8. If the repository has a pull request or merge request template, fill every section. Leave a section as "N/A" only when it truly does not apply.
-9. Give the user the link. If this agent is the Maker, stop. The Checker follows `auto-pr-merge`: read the full diff, merge a Green pull request, send problems back to the Maker, and tag after a version-changing merge. Otherwise stop. The request is then waiting for review.
+9. Give the user the link. If this agent is the Maker, stop. The Checker follows `auto-pr-merge`: read the full diff, merge a Green pull request, send problems back to the Maker, and confirm the tag and release after a version-changing merge. Otherwise stop. The request is then waiting for review.
 
 ## 4. Help with the open request
 - Answer review comments with a short, direct reply.
@@ -115,13 +115,13 @@ git log --oneline HEAD..origin/main
 ## 5. Merge only when the user says so
 Merging into main is a separate, explicit step. "Open the request", "finish the feature", and "check in" do not mean merge.
 
-When the task uses `auto-pr-merge`, that skill is the explicit merge instruction for the Checker. Follow its gates. The Checker reads the full diff, merges a Green pull request, and owns the tag decision after a version-changing merge. The Maker never merges. If the same agent wrote the code and owns the pull request, hand the check and merge to a different owning bot. If no other bot is available, ask the owner. Do not merge a pull request that skill would refuse.
+When the task uses `auto-pr-merge`, that skill is the explicit merge instruction for the Checker. Follow its gates. The Checker reads the full diff, merges a Green pull request, and confirms the tag and release after a version-changing merge. The Maker never merges. If the same agent wrote the code and owns the pull request, hand the check and merge to a different owning bot. If no other bot is available, ask the owner. Do not merge a pull request that skill would refuse.
 
 When the user explicitly says to merge:
 - Confirm the request targets main, the required checks have passed, and the requested review is done.
 - Use the project's normal merge method. If it has no stated method, prefer a squash merge so main gets one clear commit.
 - Do not skip required reviews or checks. Do not force the merge.
-- After a successful merge, report the result. If `auto-pr-merge` is active and the merge changed the package version, the Checker tags and publishes the release under that skill. If the Checker has no tag tool, it may ask a coding agent to create exactly that one tag and release on the named merge commit. Delete the feature branch only if the user asks, or if the host is already set to delete it.
+- After a successful merge, report the result. If `auto-pr-merge` is active and the merge changed the package version, the Checker confirms that the release workflow created the tag and release. Use the coding-agent fallback only when that workflow is missing or failed. Delete the feature branch only if the user asks, or if the host is already set to delete it.
 
 If the user has not said to merge, and `auto-pr-merge` is not active, stop at the open request.
 
@@ -134,6 +134,7 @@ Stop instead of guessing when:
 - The user asks to rewrite pushed history, force-push, or merge, and the request is ambiguous.
 
 ## Change log
+- 1.4 (2026-12-29): After a version-changing merge, GitHub creates the tag and release when the release workflow is present. The Checker confirms that result. The coding-agent tagging step is only the fallback.
 - 1.3 (2026-12-29): When `auto-pr-merge` is active, the Maker opens the pull request and never merges. The Checker reads the full diff, merges a Green pull request, and owns the tag decision after a version-changing merge. Keep the rule that `git` alone does not merge unless asked.
 - 1.2 (2026-12-28): When `auto-pr-merge` is active, the owning agent merges a Green pull request itself. A path change alone is not a reason to stop. Keep the rule that `git` alone does not merge unless asked.
 - 1.1 (2026-12-11): Point a requested merge at auto-pr-merge. That skill is the explicit instruction, and only when its gates pass.

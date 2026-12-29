@@ -837,7 +837,7 @@ class SkillMergeRuleTests(unittest.TestCase):
         self.assertIn("send it back to the maker to resolve", lowered)
         self.assertIn("a missing ci category is not a stop", lowered)
         self.assertIn("reads the full diff", lowered)
-        self.assertIn("matching version tag", lowered)
+        self.assertIn("github itself creates the version tag and release", lowered)
         self.assertIn("never move or overwrite a tag", lowered)
         self.assertIn("matching github login alone is not proof", lowered)
         self.assertIn("the maker never merges", lowered)
@@ -845,7 +845,8 @@ class SkillMergeRuleTests(unittest.TestCase):
             "skipped or neutral checks do not fail the gate, but at least one check must have succeeded; a check that is still running is pending, not red.",
             lowered,
         )
-        self.assertIn("Version: 1.6 (2026-12-29)", text)
+        self.assertIn("Version: 1.7 (2026-12-29)", text)
+        self.assertIn("github itself creates the version tag and release", lowered)
 
 
 if __name__ == "__main__":

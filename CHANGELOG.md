@@ -1,5 +1,25 @@
 # Change log
 
+## v1.14.0 (2026-12-29)
+
+- The package version in `apm.yml` is 1.14.0. Plugin manifests use 1.14.0 as well.
+- `auto-pr-merge` 1.7: GitHub creates the version tag and release when a merge to the default branch changes the package version. A merge that leaves the version alone creates no tag. The Maker sets the new version and changelog entry when the change deserves a release. The Checker confirms the version before merging and confirms the tag and release after the merge. The coding-agent tagging step remains only as the fallback when the release workflow is missing or failed.
+- `delusion-engineer` 1.15: Checker rules, playbooks, and `references/ready-to-merge.md` now name `auto-pr-merge` 1.7.
+- `delegate-coding-cursor` 1.3: after a version-changing merge, the Checker confirms the tag and release created by the release workflow.
+- `git` 1.4: after a version-changing merge, the Checker confirms the tag and release created by the release workflow.
+- `reflect-and-improve` 1.2: after a version-changing merge, the Checker confirms the tag and release created by the release workflow.
+- This repository now runs that release workflow on push to `main`, and pull request CI runs the release planner tests and the auto-pr-merge reference tests.
+
+| Skill | Version |
+|---|---|
+| auto-pr-merge | 1.7 |
+| delusion-engineer | 1.15 |
+| delegate-coding-cursor | 1.3 |
+| git | 1.4 |
+| reflect-and-improve | 1.2 |
+
+Earlier skills keep the versions from v1.13.0. Agents are unchanged.
+
 ## v1.13.0 (2026-12-29)
 
 - The package version in `apm.yml` is 1.13.0. Plugin manifests use 1.13.0 as well.
