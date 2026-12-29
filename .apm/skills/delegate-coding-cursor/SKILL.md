@@ -5,7 +5,7 @@ description: Use whenever your work needs code written or changed (scripts, test
 
 # Delegate coding to a Cursor coding agent
 
-Version: 1.1 (2026-12-28)
+Version: 1.2 (2026-12-29)
 
 You own the what and the why. A Cursor coding agent owns the how. Do not write production code yourself. Short throwaway checks of a few lines are fine.
 
@@ -36,13 +36,13 @@ This skill says what to send and what standard to hold the code to. The hand-off
    - Goal: one line on what the code must do.
    - Problem statement: why the code is needed; inputs and outputs, including file paths, data shapes and units; the logic, with every formula written out and where it comes from; edge cases and what should happen with bad or missing input.
    - Must do or check: the engineering standard below, pasted in full; how to test it; the definition of done; commit your ledger lines and write the hand-back to `handoffs/<short ID>-to-<your agent name>-handback.md` on the branch.
-   - Do not: write the sender's ledger; merge the pull request; touch live systems; put secrets or personal details in code. The delegating agent owns the merge.
+   - Do not: write the sender's ledger; merge the pull request; arm auto-merge; approve the pull request; touch live systems; put secrets or personal details in code. The coding agent is the Maker. The owning bot is the Checker and owns the merge.
    - Inputs: the repository, the branch name, and a small sample dataset or how to make one.
 2. **Start one coding agent** on the option the user chose, with the packet as its whole first message, working on a new branch of that repository. One task ID goes to one agent. Don't start a second agent for the same work.
 3. **Review rounds stay inside the open hand-off.** Read the pull request line by line against the packet: the logic and formulas, the tests, and the standard. Run the Deep review skill on it. Send every fix back to the same agent in one message, quoting the task ID. Fix rounds are not new hand-offs and get no new task ID. Log each round with work-ledger.
 4. **Close with hand-back.** The coding agent sends its hand-back only when the pull request is final, or when it's blocked or stopped. Verify the hand-back as the hand-back skill says (check the fingerprint, then add your received entry) before you treat the code as done.
 5. **Run it where the real data lives.** A cloud agent can't reach local databases or private machines. After the hand-back, run the code in the environment your instructions name, and record the commit used for every result.
-6. **Pass it through the normal gates.** Never approve your own pull request. The coding agent does not merge. The delegating agent owns the merge and follows `auto-pr-merge`: if Continuous Integration is green, merge; if it is not green, fix the real cause when capable, wait for green, and merge. Flag the owner only for genuine doubt, waiver approval, or a safeguard stop.
+6. **Pass it through the normal gates.** The coding agent is the Maker: it never merges, never arms auto-merge, and never approves. The owning bot is the Checker. It reads the full diff, confirms CI is green, sends problems back to the Maker, and is the only one that merges under `auto-pr-merge`. The Checker owns the tag and release decision after its merge. If the Checker has no tag tool, it may ask a coding agent to create exactly that one tag and release on the named merge commit, with no merge and no code change. Flag the owner only for a security waiver, a failure or conflict the Maker cannot fix, genuine doubt, or a safeguard stop.
 
 ## Engineering standard (paste into every brief)
 
@@ -74,5 +74,6 @@ This skill says what to send and what standard to hold the code to. The hand-off
 
 ## Change log
 
+- 1.2 (2026-12-29): The coding agent is the Maker and never merges, arms auto-merge, or approves. The owning bot is the Checker: it reviews the full diff, merges under `auto-pr-merge` 1.6, and owns the tag decision after a version-changing merge. A missing CI category is not a reason to ask the owner.
 - 1.1 (2026-12-28): The delegating agent owns the merge and follows `auto-pr-merge`. The coding agent still does not merge. A green pull request is merged by the delegating agent, including when it touches a workflow, config, security, guardrail, migration, or trading file.
 - 1.0 (2026-11-23): First version. User chooses a Cursor cloud agent or Cursor in a local Docker container for each job. Coding brief sent as a hand-off packet; engineering standard includes SOLID, DRY and meaningful names.

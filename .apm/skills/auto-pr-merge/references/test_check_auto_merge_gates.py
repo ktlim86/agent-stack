@@ -15,11 +15,13 @@ from check_auto_merge_gates import (
     DEFAULT_EXCLUDES,
     DEFAULT_REQUIRED_CI_CATEGORIES,
     DEFAULT_YELLOW_MANIFESTS,
-    check_ci_categories,
+    check_ci_runs,
+    evaluate_ci_runs,
     classify_lane,
     detect_yellow,
     identities_collide,
     main,
+    missing_ci_categories,
     path_matches,
     production_line_count,
 )
@@ -177,35 +179,114 @@ class CiAndIdentityTests(unittest.TestCase):
     """Match CI names case-insensitively and enforce Maker != Checker."""
 
     def test_ci_check_names_match_case_insensitively(self) -> None:
-        """Treat Lint-And-Types as the required lint-and-types check."""
-        failures = check_ci_categories(
-            [{"name": "Lint-And-Types", "conclusion": "success"}],
-            {"lint_and_types": ["lint-and-types"]},
+        """Treat Lint-And-Types as a successful check name."""
+        self.assertEqual(
+            check_ci_runs([{"name": "Lint-And-Types", "conclusion": "success"}]),
+            [],
         )
-        self.assertEqual(failures, [])
 
     def test_default_categories_accept_common_check_names(self) -> None:
-        """Map Lint and type-check, Tests, and Security to the three categories."""
-        failures = check_ci_categories(
+        """Accept Lint and type-check, Tests, and Security as successful checks."""
+        self.assertEqual(
+            check_ci_runs(
+                [
+                    {"name": "Lint and type-check", "conclusion": "success"},
+                    {"name": "Tests", "conclusion": "success"},
+                    {"name": "Security", "conclusion": "success"},
+                ]
+            ),
+            [],
+        )
+
+    def test_one_successful_check_is_enough(self) -> None:
+        """Pass when one check succeeded."""
+        self.assertEqual(check_ci_runs([{"name": "Tests", "conclusion": "success"}]), [])
+
+    def test_missing_category_is_reported_not_failed(self) -> None:
+        """Keep a green run when one expected category is absent."""
+        checks = [{"name": "skill-check", "conclusion": "success"}]
+        self.assertEqual(check_ci_runs(checks), [])
+        self.assertEqual(
+            missing_ci_categories(checks, DEFAULT_REQUIRED_CI_CATEGORIES),
+            ["lint_and_types", "tests_and_guardrails", "security"],
+        )
+
+    def test_zero_checks_fail(self) -> None:
+        """Stop when the repository has no CI checks."""
+        self.assertEqual(check_ci_runs([]), ["repository has zero CI checks"])
+
+    def test_failing_or_unfinished_check_fails(self) -> None:
+        """Stop when a check failed or a completed check has no conclusion."""
+        self.assertEqual(
+            check_ci_runs([{"name": "Tests", "conclusion": "failure"}]),
+            ["CI check Tests is failure"],
+        )
+        self.assertEqual(
+            check_ci_runs([{"name": "Tests", "status": "completed", "conclusion": ""}]),
+            ["CI check Tests is missing"],
+        )
+
+    def test_skipped_and_neutral_do_not_fail_when_one_check_succeeded(self) -> None:
+        """Treat skipped and neutral as not failing when another check succeeded."""
+        failures, pending = evaluate_ci_runs(
             [
-                {"name": "Lint and type-check", "conclusion": "success"},
-                {"name": "Tests", "conclusion": "success"},
-                {"name": "Security", "conclusion": "success"},
+                {"name": "Tests", "status": "completed", "conclusion": "success"},
+                {"name": "Optional", "status": "completed", "conclusion": "skipped"},
+                {"name": "Advisory", "status": "completed", "conclusion": "neutral"},
+            ]
+        )
+        self.assertEqual(failures, [])
+        self.assertEqual(pending, [])
+
+    def test_all_skipped_checks_fail(self) -> None:
+        """Stop when every check was skipped and none succeeded."""
+        self.assertEqual(
+            check_ci_runs(
+                [{"name": "Optional", "status": "completed", "conclusion": "skipped"}]
+            ),
+            ["no CI check succeeded"],
+        )
+
+    def test_running_check_is_pending_not_failed(self) -> None:
+        """Report a still-running check as pending."""
+        failures, pending = evaluate_ci_runs(
+            [
+                {"name": "Tests", "status": "completed", "conclusion": "success"},
+                {"name": "Security", "status": "in_progress", "conclusion": None},
+            ]
+        )
+        self.assertEqual(failures, [])
+        self.assertEqual(pending, ["Security"])
+
+    def test_own_triage_check_is_ignored_and_does_not_hide_failure(self) -> None:
+        """Ignore the triage job's own check without hiding another failure."""
+        failures, pending = evaluate_ci_runs(
+            [
+                {"name": "triage", "status": "in_progress", "conclusion": None},
+                {"name": "Tests", "status": "completed", "conclusion": "success"},
             ],
-            DEFAULT_REQUIRED_CI_CATEGORIES,
+            own_check_name="triage",
         )
         self.assertEqual(failures, [])
-
-    def test_alias_list_does_not_require_every_alias(self) -> None:
-        """Pass a category when one alias is present and green."""
-        failures = check_ci_categories(
-            [{"name": "Tests", "conclusion": "success"}],
-            {"tests_and_guardrails": ["guardrails-and-tests", "Tests"]},
+        self.assertEqual(pending, [])
+        failures, pending = evaluate_ci_runs(
+            [
+                {"name": "triage", "status": "completed", "conclusion": "success"},
+                {"name": "Tests", "status": "completed", "conclusion": "failure"},
+            ],
+            own_check_name="triage",
         )
-        self.assertEqual(failures, [])
+        self.assertEqual(failures, ["CI check Tests is failure"])
+        self.assertEqual(
+            check_ci_runs(
+                [{"name": "triage", "status": "completed", "conclusion": "success"}],
+                own_check_name="triage",
+            ),
+            ["repository has zero CI checks"],
+        )
 
-    def test_maker_and_checker_must_differ(self) -> None:
-        """Reject a Maker who is also the Checker."""
+    def test_matching_agent_identities_collide(self) -> None:
+        """Reject a Maker agent who is also the Checker agent."""
         self.assertTrue(identities_collide("MakerBot", "makerbot"))
         self.assertFalse(identities_collide("maker", "reviewer"))
         self.assertFalse(identities_collide("maker", ""))
@@ -282,7 +363,189 @@ class CommandLineTests(unittest.TestCase):
             output = buffer.getvalue()
             self.assertEqual(code, 0)
             self.assertIn("lane=green", output)
-            self.assertNotIn("is missing", output)
+            self.assertNotIn("CI category", output)
+
+    def test_one_green_check_stays_green_when_categories_are_missing(self) -> None:
+        """Stay Green with one passing check and name the missing categories."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            checks = root / "checks.json"
+            checks.write_text(
+                '[{"name":"skill-check","conclusion":"success"}]',
+                encoding="utf-8",
+            )
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            "missing-auto-merge.yml",
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--checks-json",
+                            str(checks),
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("lane=green", output)
+            self.assertIn("missing_ci_categories=lint_and_types,tests_and_guardrails,security", output)
+            self.assertIn("missing CI category: security", output)
+
+    def test_zero_checks_json_returns_red(self) -> None:
+        """Return Red when the checks list is empty."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            checks = root / "checks.json"
+            checks.write_text("[]", encoding="utf-8")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            "missing-auto-merge.yml",
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--checks-json",
+                            str(checks),
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 1)
+            self.assertIn("lane=red", output)
+            self.assertIn("repository has zero CI checks", output)
+
+    def test_failing_check_returns_red(self) -> None:
+        """Return Red when a check that ran is not green."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            checks = root / "checks.json"
+            checks.write_text(
+                '[{"name":"skill-check","conclusion":"failure"}]',
+                encoding="utf-8",
+            )
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            "missing-auto-merge.yml",
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--checks-json",
+                            str(checks),
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 1)
+            self.assertIn("lane=red", output)
+            self.assertIn("CI check skill-check is failure", output)
+
+    def test_running_check_returns_pending_not_red(self) -> None:
+        """Return pending when a check is still running."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            checks = root / "checks.json"
+            checks.write_text(
+                "["
+                '{"name":"skill-check","status":"completed","conclusion":"success"},'
+                '{"name":"Security","status":"in_progress","conclusion":null}'
+                "]",
+                encoding="utf-8",
+            )
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            "missing-auto-merge.yml",
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--checks-json",
+                            str(checks),
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 1)
+            self.assertIn("lane=pending", output)
+            self.assertIn("checks still running; do not merge yet", output)
+            self.assertNotIn("lane=red", output)
+
+    def test_own_triage_check_does_not_force_red_on_cli(self) -> None:
+        """Ignore the running triage check and stay Green when another check succeeded."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            checks = root / "checks.json"
+            checks.write_text(
+                "["
+                '{"name":"triage","status":"in_progress","conclusion":null},'
+                '{"name":"skill-check","status":"completed","conclusion":"success"}'
+                "]",
+                encoding="utf-8",
+            )
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            "missing-auto-merge.yml",
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--own-check-name",
+                            "triage",
+                            "--checks-json",
+                            str(checks),
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("lane=green", output)
+            self.assertNotIn("lane=red", output)
 
     def test_workflow_change_can_be_green_on_cli(self) -> None:
         """Keep a workflow-only change Green when other gates pass."""
@@ -317,8 +580,8 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertIn("lane=green", output)
 
-    def test_maker_equals_checker_fails_on_cli(self) -> None:
-        """Return Red when CLI Maker and Checker identities match."""
+    def test_matching_github_logins_do_not_fail_identity_gate(self) -> None:
+        """Keep Green when GitHub logins match, because that is not agent identity."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             init_repo(root)
@@ -339,8 +602,43 @@ class CommandLineTests(unittest.TestCase):
                             "--head",
                             "HEAD",
                             "--maker",
-                            "same-agent",
+                            "same-account",
                             "--checker",
+                            "same-account",
+                        ]
+                    )
+            finally:
+                os.chdir(previous)
+            output = buffer.getvalue()
+            self.assertEqual(code, 0)
+            self.assertIn("lane=green", output)
+            self.assertIn("github_login_match=true", output)
+            self.assertNotIn("Maker-Checker violation", output)
+
+    def test_matching_agent_identities_fail_on_cli(self) -> None:
+        """Return Red when Maker agent and Checker agent identities match."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            init_repo(root)
+            write_commit(root, "src/app.py", "print('ok')\n", "base")
+            config = root / "auto-merge.yml"
+            config.write_text("max_prod_changed_lines: 800\n", encoding="utf-8")
+            previous = Path.cwd()
+            os.chdir(root)
+            buffer = io.StringIO()
+            try:
+                with redirect_stdout(buffer):
+                    code = main(
+                        [
+                            "--config",
+                            str(config),
+                            "--base",
+                            "HEAD",
+                            "--head",
+                            "HEAD",
+                            "--maker-agent",
+                            "same-agent",
+                            "--checker-agent",
                             "same-agent",
                         ]
                     )
@@ -518,6 +816,9 @@ class WorkflowTemplateTests(unittest.TestCase):
         self.assertIn("vars.AUTO_MERGE_CHECKER_ACTOR", text)
         self.assertIn("github.event.pull_request.user.login", text)
         self.assertIn("--checks-json", text)
+        self.assertIn("--own-check-name", text)
+        self.assertIn("check_run:", text)
+        self.assertIn("github.event.check_run.name != 'triage'", text)
 
 
 class SkillMergeRuleTests(unittest.TestCase):
@@ -530,11 +831,21 @@ class SkillMergeRuleTests(unittest.TestCase):
         self.assertIn("maps the repository's actual check names", lowered)
         self.assertIn("naming difference is not a missing category", lowered)
         self.assertIn(
-            "once the agent has done the yellow check and ci is green, the agent merges itself",
+            "once the yellow check is done and ci is green, the checker merges",
             lowered,
         )
-        self.assertIn("try to resolve a merge conflict itself first", lowered)
-        self.assertIn("Version: 1.5 (2026-12-28)", text)
+        self.assertIn("send it back to the maker to resolve", lowered)
+        self.assertIn("a missing ci category is not a stop", lowered)
+        self.assertIn("reads the full diff", lowered)
+        self.assertIn("matching version tag", lowered)
+        self.assertIn("never move or overwrite a tag", lowered)
+        self.assertIn("matching github login alone is not proof", lowered)
+        self.assertIn("the maker never merges", lowered)
+        self.assertIn(
+            "skipped or neutral checks do not fail the gate, but at least one check must have succeeded; a check that is still running is pending, not red.",
+            lowered,
+        )
+        self.assertIn("Version: 1.6 (2026-12-29)", text)
 
 
 if __name__ == "__main__":

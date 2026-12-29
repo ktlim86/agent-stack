@@ -19,7 +19,7 @@ The owner says `/build`, "build end to end", "run it end to end", or asks for an
 4. **Build.** Run `playbooks/software-engineering/build.md` for one pull-request-sized vertical slice. If more slices remain inside the locked minimal viable product (MVP) scope, repeat `build` one slice at a time. If a slice needs structural cleanup, run `playbooks/shared/refactor.md` as a separate pull request. Never mix that refactor with the feature slice.
 5. **Verify.** Run `playbooks/software-engineering/verify.md` on the real artifact. When the repository has a user interface, `verify` runs `playbooks/software-engineering/ui-test.md`. If a check fails or behaviour is unexpected, run `playbooks/software-engineering/debug.md`, then `build` or `verify` again.
 6. **Optimize.** When performance targets or bottlenecks exist, run `playbooks/software-engineering/optimize.md`. Then run `verify` again. Skip optimize only when no target or bottleneck exists, and say so.
-7. **Ship.** Run `playbooks/software-engineering/ship.md`. If the pull request is Green, the owning agent merges it under `auto-pr-merge` 1.5. Do not deploy to production.
+7. **Ship.** Run `playbooks/software-engineering/ship.md`. If the pull request is Green, the Checker reviews the full diff, merges it under `auto-pr-merge` 1.6, and tags after a version-changing merge. Do not deploy to production.
 8. **Stop and report once.** Send the owner one final report (see output). Then run the `reflect-and-improve` skill. Carry out the numbered steps in order. Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing.
 
 If something fails or behaves unexpectedly at any step, run `playbooks/software-engineering/debug.md` before going on.
@@ -36,7 +36,7 @@ If something fails or behaves unexpectedly at any step, run `playbooks/software-
 ## Stop conditions
 Stop the run only for one of these:
 
-1. **Pull request merged or waiting on a Red stop.** `verify` passed, `optimize` ran when required, and `ship` opened or updated the pull request. A Green pull request was merged by the owning agent. A Red pull request stays open for the owner. Production was not deployed.
+1. **Pull request merged or waiting on a Red stop.** `verify` passed, `optimize` ran when required, and `ship` opened or updated the pull request. A Green pull request was merged by the Checker. A Red pull request stays open for the owner. Production was not deployed.
 2. **Hard blocker.** Required access is missing and nothing available covers the task, the only way forward would break a hard rule, or the goal is unclear. Send the owner one message that says what is blocked and what you will assume if there is no reply.
 
 A failed check is not a stop condition. It goes to `debug`.

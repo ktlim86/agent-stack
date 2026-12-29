@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Layer 1 deterministic Checker for auto-pr-merge 1.5.
+"""Layer 1 deterministic Checker for auto-pr-merge 1.6.
 
-Checks the production-line cap, required Continuous Integration (CI)
-categories when a checks JSON file is supplied, waiver validity, and
-Maker is not Checker. A missing config file uses defaults. A changed
-workflow, CODEOWNERS, config, security, guardrail, migration, or trading
-file does not by itself make the lane Red. Copy this starter into the
-consuming repository as scripts/check_auto_merge_gates.py.
+Checks the production-line cap, Continuous Integration (CI) results when a
+checks JSON file is supplied, waiver validity, and Maker agent is not Checker
+agent when both agent identities are supplied. A matching GitHub login alone
+is not proof that Maker and Checker are the same agent.
+At least one check must exist, and every check that ran must be green.
+A missing CI category is reported and does not make the lane Red. A
+missing config file uses defaults. A changed workflow, CODEOWNERS, config,
+security, guardrail, migration, or trading file does not by itself make
+the lane Red. Copy this starter into the consuming repository as
+scripts/check_auto_merge_gates.py.
 """
 
 from __future__ import annotations
@@ -181,41 +185,103 @@ def detect_yellow(
     return any(path_matches(path, yellow_manifests) for path in files)
 
 
-def check_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[str]]) -> list[str]:
-    """Return missing or failing CI category problems.
+SUCCESS_CONCLUSIONS = {"success", "pass", "passed"}
+PASSING_CONCLUSIONS = SUCCESS_CONCLUSIONS | {"skipped", "neutral"}
+RUNNING_STATUSES = {"queued", "in_progress", "pending", "waiting", "requested"}
+DEFAULT_OWN_CHECK_NAME = "triage"
 
-    Check names are matched case-insensitively. Names listed for one category
-    are accepted aliases: any one present alias can satisfy that category.
-    A naming difference is not a missing category when another alias matches.
+
+def is_own_triage_check(item: dict[str, Any], own_check_name: str) -> bool:
+    """Return True only for the triage job's own check run.
+
+    The name must match exactly. A different failing check is never excluded.
     """
-    by_name = {
-        str(item.get("name") or "").lower(): str(item.get("conclusion") or item.get("state") or "")
-        for item in checks
-    }
+    if not own_check_name:
+        return False
+    return str(item.get("name") or "") == own_check_name
+
+
+def check_status(item: dict[str, Any]) -> str:
+    """Return the check status, defaulting a concluded check to completed."""
+    status = str(item.get("status") or "").lower()
+    if status:
+        return status
+    if item.get("conclusion") or item.get("state"):
+        return "completed"
+    return ""
+
+
+def evaluate_ci_runs(
+    checks: list[dict[str, Any]],
+    own_check_name: str = "",
+) -> tuple[list[str], list[str]]:
+    """Return CI failures and still-running check names.
+
+    Skipped and neutral conclusions do not fail. At least one remaining check
+    must have succeeded. The triage job's own check is ignored and never counts
+    as that success. A completed check with no conclusion is a failure.
+    """
+    visible = [item for item in checks if not is_own_triage_check(item, own_check_name)]
+    if not visible:
+        return ["repository has zero CI checks"], []
     failures: list[str] = []
-    if not required:
-        failures.append("required CI categories are empty")
-        return failures
-    for category, names in required.items():
-        if not names:
-            failures.append(f"CI category {category} has no check names")
+    pending: list[str] = []
+    successes = 0
+    for item in visible:
+        name = str(item.get("name") or "") or "(unnamed)"
+        status = check_status(item)
+        conclusion = str(item.get("conclusion") or item.get("state") or "").lower()
+        if status in RUNNING_STATUSES:
+            pending.append(name)
             continue
-        present = [name for name in names if name.lower() in by_name]
-        if not present:
-            failures.append(f"CI category {category} is missing")
+        if conclusion in SUCCESS_CONCLUSIONS:
+            successes += 1
             continue
-        for name in present:
-            conclusion = by_name.get(name.lower(), "")
-            if conclusion.lower() not in {"success", "pass", "passed"}:
-                failures.append(f"CI check {name} in category {category} is {conclusion or 'missing'}")
+        if conclusion in {"skipped", "neutral"}:
+            continue
+        failures.append(f"CI check {name} is {conclusion or 'missing'}")
+    if not failures and not pending and successes == 0:
+        failures.append("no CI check succeeded")
+    return failures, pending
+
+
+def check_ci_runs(checks: list[dict[str, Any]], own_check_name: str = "") -> list[str]:
+    """Return failures when checks failed, none succeeded, or the list is empty."""
+    failures, _pending = evaluate_ci_runs(checks, own_check_name)
     return failures
 
 
+def missing_ci_categories(checks: list[dict[str, Any]], required: dict[str, list[str]]) -> list[str]:
+    """Return expected CI categories that no check name covers.
+
+    Check names are matched case-insensitively. Names listed for one category
+    are accepted aliases. A naming difference is not a missing category.
+    """
+    by_name = {str(item.get("name") or "").lower() for item in checks}
+    missing: list[str] = []
+    for category, names in required.items():
+        if not names:
+            missing.append(category)
+            continue
+        if not any(name.lower() in by_name for name in names):
+            missing.append(category)
+    return missing
+
+
 def identities_collide(maker: str, checker: str) -> bool:
-    """Return True when Maker and Checker are the same identity."""
+    """Return True when two supplied agent identities are the same.
+
+    GitHub logins are not agent identities. A matching GitHub login alone is
+    not proof that Maker and Checker are the same agent.
+    """
     left = maker.strip().lower()
     right = checker.strip().lower()
     return bool(left) and bool(right) and left == right
+
+
+def github_logins_match(maker: str, checker: str) -> bool:
+    """Return True when GitHub logins match. This is not a Maker-Checker failure."""
+    return identities_collide(maker, checker)
 
 
 KNOWN_CAP_KEYS = ("max_prod_changed_lines", "production_line_cap")
@@ -279,7 +345,7 @@ def emit_red(message: str, cap: int = DEFAULT_CAP) -> int:
 def apply_label(pr_number: str, lane: str, labels: dict[str, str]) -> None:
     """Replace traffic-light labels on the pull request."""
     wanted = labels.get(lane, f"merge:{lane}")
-    for key in ("green", "yellow", "red"):
+    for key in ("green", "yellow", "red", "pending"):
         name = labels.get(key, f"merge:{key}")
         subprocess.run(
             ["gh", "pr", "edit", pr_number, "--remove-label", name],
@@ -304,6 +370,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--checks-json", default=None)
     parser.add_argument("--maker", default=os.environ.get("MAKER", ""))
     parser.add_argument("--checker", default=os.environ.get("CHECKER", ""))
+    parser.add_argument("--maker-agent", default=os.environ.get("MAKER_AGENT", ""))
+    parser.add_argument("--checker-agent", default=os.environ.get("CHECKER_AGENT", ""))
+    parser.add_argument(
+        "--own-check-name",
+        default=os.environ.get("OWN_CHECK_NAME", ""),
+        help="Exact name of the triage job's own check run. That check is ignored.",
+    )
     parser.add_argument("--apply-label", action="store_true")
     parser.add_argument("--today", default=None)
     args = parser.parse_args(argv)
@@ -329,8 +402,8 @@ def main(argv: list[str] | None = None) -> int:
     lane = classify_lane(lines, cap, yellow_hit)
 
     failures: list[str] = []
-    if identities_collide(args.maker, args.checker):
-        failures.append("Maker-Checker violation: Maker and Checker are the same")
+    if identities_collide(args.maker_agent, args.checker_agent):
+        failures.append("Maker-Checker violation: Maker agent and Checker agent are the same")
         lane = "red"
 
     waiver_file = Path(str((config.get("waivers") or {}).get("file") or ".security/waivers.yml"))
@@ -343,20 +416,35 @@ def main(argv: list[str] | None = None) -> int:
             if waiver_problems:
                 lane = "red"
 
+    missing: list[str] = []
+    pending: list[str] = []
     if args.checks_json:
         try:
             checks = load_checks(Path(args.checks_json))
         except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
             return emit_red(f"could not read checks JSON {args.checks_json}: {exc}", cap)
         required = config.get("required_ci_categories") or DEFAULT_REQUIRED_CI_CATEGORIES
-        ci_failures = check_ci_categories(checks, required)
+        own_check_name = args.own_check_name
+        ci_failures, pending = evaluate_ci_runs(checks, own_check_name)
         failures.extend(ci_failures)
         if ci_failures:
             lane = "red"
+        elif pending and lane != "red":
+            lane = "pending"
+        visible = [item for item in checks if not is_own_triage_check(item, own_check_name)]
+        if visible:
+            missing = missing_ci_categories(visible, required)
 
     print(f"production_lines={lines}")
     print(f"cap={cap}")
     print(f"lane={lane}")
+    if github_logins_match(args.maker, args.checker):
+        print("github_login_match=true")
+        print("matching GitHub login is not proof that Maker and Checker are the same agent")
+    if args.checks_json:
+        print(f"missing_ci_categories={','.join(missing)}")
+        for category in missing:
+            print(f"missing CI category: {category}")
 
     if args.apply_label:
         pr_number = os.environ.get("PR_NUMBER", "")
@@ -367,6 +455,11 @@ def main(argv: list[str] | None = None) -> int:
         print("deterministic Checker failed:")
         for item in failures:
             print(f"- {item}")
+        return 1
+    if lane == "pending":
+        print("checks still running; do not merge yet")
+        for name in pending:
+            print(f"- pending CI check: {name}")
         return 1
     if lane != "green":
         print(f"lane {lane} is not auto-merge eligible")

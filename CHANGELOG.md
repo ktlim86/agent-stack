@@ -1,5 +1,25 @@
 # Change log
 
+## v1.13.0 (2026-12-29)
+
+- The package version in `apm.yml` is 1.13.0. Plugin manifests use 1.13.0 as well.
+- `auto-pr-merge` 1.6: the Maker writes the code, opens the pull request, and fixes what the Checker finds. The Maker never merges, never arms auto-merge, and never approves. The Checker is the owning bot that delegated the work, a different agent from the Maker. The Checker reads the full diff, confirms Continuous Integration is green, sends problems back to the Maker, and is the only one that merges. The Checker owns the tag and release decision after its merge. If the same agent wrote the code and owns the pull request, hand the check and merge to a different owning bot; if none is available, ask the owner. A matching GitHub login alone is not proof that Maker and Checker are the same agent. When every check that runs is green and at least one check exists, the Checker merges. A missing Continuous Integration category is no longer a stop and does not make the lane Red. Zero checks is still a stop. Never move or overwrite a tag.
+- `delusion-engineer` 1.14: Checker rules, playbooks, and `references/ready-to-merge.md` now name `auto-pr-merge` 1.6. The Maker never merges.
+- `delegate-coding-cursor` 1.2: the coding agent is the Maker. The owning bot is the Checker, reviews the full diff, merges under `auto-pr-merge` 1.6, and owns the tag decision after a version-changing merge.
+- `git` 1.3: when `auto-pr-merge` is active, the Maker opens the pull request and the Checker reviews, merges, and tags under that skill.
+- `reflect-and-improve` 1.1: a reflection pull request follows `auto-pr-merge` when that skill is active. The Maker never merges.
+- `CONTRIBUTING.md` allows the package version bump and changelog in the same pull request as the skill change.
+
+| Skill | Version |
+|---|---|
+| auto-pr-merge | 1.6 |
+| delusion-engineer | 1.14 |
+| delegate-coding-cursor | 1.2 |
+| git | 1.3 |
+| reflect-and-improve | 1.1 |
+
+Earlier skills keep the versions from v1.12.0. Agents are unchanged except where merge and tag instructions now follow `auto-pr-merge`.
+
 ## v1.12.0 (2026-12-29)
 
 - The package version in `apm.yml` is 1.12.0. Plugin manifests use 1.12.0 as well.

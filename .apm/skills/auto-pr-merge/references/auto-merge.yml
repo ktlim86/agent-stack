@@ -1,4 +1,4 @@
-# Starter .github/auto-merge.yml for auto-pr-merge 1.5.
+# Starter .github/auto-merge.yml for auto-pr-merge 1.6.
 # A missing copy of this file does not make a pull request Red.
 # Copy this file to .github/auto-merge.yml in the consuming repository.
 # Replace placeholder owners and model identifiers. Do not commit secrets.
@@ -33,6 +33,8 @@ exclude_from_production_count:
 required_ci_categories:
   # Names in one category are aliases. Map the repository's real check names
   # to these categories. A naming difference is not a missing category.
+  # A missing category is reported and does not make the lane Red.
+  # Zero checks is still a stop. Every check that ran must be green.
   lint_and_types:
     - lint-and-types
     - Lint and type-check
@@ -69,6 +71,7 @@ labels:
   green: merge:green
   yellow: merge:yellow
   red: merge:red
+  pending: merge:pending
   do_not_merge: do-not-merge
 
 checker:

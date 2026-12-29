@@ -40,7 +40,7 @@ Apply every normal code-refactoring rule above, then these three data-specific p
    - Strict linter, type-checker, and the one-to-one test-mirroring / Abstract Syntax Tree (AST) import guardrail pass.
    - If a performance-sensitive hot path changed, a before-and-after benchmark proves no unintended regression, with identical inputs and matching outputs.
    Run `python scripts/check_engineering_guardrails.py --base <base-sha> --refactor` (or the language hook recorded in `env.md`). If a gate fails, restore the last green commit or run `playbooks/software-engineering/debug.md`. Do not weaken a test to make a gate pass.
-8. **Open or update the pull request** through `git`. The description states that this is a behavior-preserving refactor, lists the characterization tests, and includes the before-and-after code-health figures. If the pull request is Green, `auto-pr-merge` 1.5 merges it. Do not deploy to production.
+8. **Open or update the pull request** through `git`. The description states that this is a behavior-preserving refactor, lists the characterization tests, and includes the before-and-after code-health figures. If the pull request is Green, `auto-pr-merge` 1.6 merges it. Do not deploy to production.
 
 Carry out the numbered steps in order. Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing.
 
