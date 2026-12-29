@@ -14,7 +14,7 @@ An idea passed its locked levels in `quick-test` or `iterate` and is a candidate
 - The data check report.
 
 ## Steps
-Pass levels for every test below come from the locked plan. This playbook sets none. Record each result in the ledger with the seed and data snapshot date.
+Pass levels for every test below come from the locked plan. This playbook sets none. Record each result in the ledger with the seed and data snapshot date. Follow **Start small, always** in `references/core-standards.md` before each full run.
 
 1. **In-sample.** Run the final rules on the training range, after costs. Compare with the baseline and SPY. Purpose: confirm the rules do what the thinking note said. A good in-sample result is not evidence of an edge.
 2. **Walk-forward.** Fit on one window, test on the next unseen window, then roll forward until the data ends. Purge and embargo the boundary so no information leaks. Report every window and the combined result. One strong window carrying the rest is a warning.
@@ -60,6 +60,7 @@ Any new test code, including the code that draws the charts, follows `references
 - The out-of-sample run happened exactly once, after the freeze, and the ledger shows it.
 - The version count used in the luck tests equals the ledger's.
 - The luck, Monte Carlo and sensitivity charts were produced and are in the report.
+- The small step passed before the full run.
 - Code met the Code standard (tests passed before the run).
 
 ## Output

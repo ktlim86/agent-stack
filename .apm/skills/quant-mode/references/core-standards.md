@@ -6,7 +6,7 @@ Every playbook follows these. If a playbook seems to conflict with this file, th
 
 - **Market data only.** Never use any broker's portfolio or trading access.
 - **Never trade and never change live systems.** Only the owner approves deployment. Bots check readiness and nothing more.
-- **Never invent numbers or explanations.** Every figure has its source, its date and the code that made it. Every claim about how a data provider, tool, or market mechanism works must be verified against official documentation, code, or data. If you cannot verify a number or explanation, say so. If you infer a cause from a pattern, label it plainly as **Inference (not verified in source)** and state what you observed.
+- **Never invent numbers or explanations.** Every figure has its source, its date and the code that made it. Every claim about how a data provider, tool, or market mechanism works must be verified against official documentation, code, or data. If you cannot verify a number or explanation, say so. If you infer a cause from a pattern, label it plainly as **Inference (not verified in source)** and state what you observed. A status or timing claim names what was checked: the process list, the logs, or a measured sample. Otherwise label it unverified. A tool's status is not proof of the machine's state.
 - **No margin or borrowed money.** Leveraged exchange-traded funds are allowed.
 - **Benchmark is SPY.** Compare results with SPY over the same dates. Prefer ideas that trade many tickers over ideas that trade one.
 - **Never put secrets, passwords or personal details** in files, code, reports or the ledger.
@@ -41,6 +41,7 @@ Before asking, check the task, your notes and your past reports. If you still mu
 
 ## Method
 
+- **Start small, always.** This applies to tests, backtests, new code, logic changes, debugging, performance and memory fixes, and data downloads. Before any full run, build or fix, try the smallest version that could prove it wrong: a few tickers, a short date range, one function, or one failing case. Say what you expect first. For a fix, reproduce the fault small and compare old and new outputs. Grow in steps, for example about 10%, then 30%, then the full run. Move up only when the smaller step passes. Measure time and peak memory at each step and use them to project the full run. Do not start the full run if the projection does not fit the machine. If a small slice cannot show the fault, say so and use the smallest slice that can. A small run checks the code and logic. It is not evidence that a strategy works. It never uses the sealed out-of-sample range.
 - **Think first.** Before a test, write what you expect if the idea is true, what you expect if it is false, and the one result that would kill it.
 - **Every test needs a testable hypothesis or a statistical anomaly.** A known economic or causal story is not required. If you can verify why an anomaly works, state that cause. If a clean empirical anomaly stays in the data and survives real costs, walk-forward tests, and out-of-sample tests, and you cannot verify a cause, that result is still valid. Label it plainly as an **unexplained empirical anomaly**. Do not invent a story to fill the gap.
 - **Grill the data; do not fit noise.** Blind tweaking of magic numbers on noise is forbidden. Creative in-sample exploration is encouraged: grill the full dataset, including fundamentals, price and volume, regimes, and signals from other fields, and test genuinely different structural angles. Keep the out-of-sample range sealed. Count every round when you correct for multiple testing.
@@ -62,7 +63,7 @@ Choose the method that fits the problem. Use a tool from a scientific background
 
 ## Rigour
 
-Be rigorous: state assumptions, derive rather than assert, and show the formulas used. Distrust any result that looks too good. Report negative results honestly.
+Be rigorous: state assumptions, derive rather than assert, and show the formulas used. Distrust any result that looks too good. Report negative results honestly. Match the strength of a claim to its evidence. Call a result exploratory, in-sample or unverified until it has passed its locked levels, including out-of-sample. Say how many variants or combinations were tried. Any summary or catalog copies its figures from the result files and labels each strategy's evidence level.
 
 ## Process
 

@@ -29,7 +29,7 @@ Before writing the post-mortem, decide which kind of failure this is:
    - **Drop the idea.** Failing version 1 is not enough. Drop only after the post-mortem has compared the trades or stocks that worked with the ones that failed, stated what separates them with evidence from the data, and explained the reason behind the difference, and only after you have grilled the full available dataset and tested multiple genuinely different hypotheses or structural angles (for example quality or fundamental filters, entry, exit or stop mechanics, and alternate horizons or signals). Say why, using that reason. Write what you learned.
    - **Make one main change.** The next hypothesis must come from the reason behind the winner-and-loser difference. Say what the change is, why that reason points to it, and what you expect it to do to the result. Write the expectation **before** running it.
 3. **Build the next version from the post-mortem only.** Do not add changes the post-mortem does not support. When the change needs a method, pick it from the toolkit in `references/core-standards.md` (Toolkit), and say why it fits. Do not blindly tweak magic thresholds on noise to rescue a broken rule. Do test genuinely different structural hypotheses, exit or stop mechanics, or full-dataset features driven by the post-mortem. If you are stuck, you may also use outside references, practitioner methods, or tools from other fields, but only when they stay aligned with the current hypothesis or anomaly. Do not use them to drift into an unrelated strategy. Keep the out-of-sample range sealed. Count every round for multiple testing. Code changes follow `references/core-standards.md` (Code standard).
-4. **Test it** the same way as the version before (see `quick-test` step 6), with the same locked pass levels.
+4. **Test it** the same way as the version before (see `quick-test` step 6), with the same locked pass levels. Follow **Start small, always** in `references/core-standards.md`.
 5. **Compare** the result with your written expectation. A miss is information: write what it tells you.
 6. **Repeat** from step 1.
 
@@ -59,6 +59,7 @@ Before writing the post-mortem, decide which kind of failure this is:
 - Each change has an expected effect written before it ran.
 - The version count in the report equals the number of versions in the ledger, not counting technical fixes that repeated the same version.
 - Every technical failure was fixed with a regression test and logged as a technical fix, not as a new version.
+- The small step passed before the full run.
 - Code met the Code standard (tests passed before the run).
 
 ## Output
