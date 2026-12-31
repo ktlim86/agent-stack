@@ -1,15 +1,15 @@
 # Change log
 
-## v1.18.0 (2026-12-31)
+## v1.17.0 (2026-12-31)
 
-- The package version in `apm.yml` is 1.18.0. Plugin manifests use 1.18.0 as well.
+- The package version in `apm.yml` is 1.17.0. Plugin manifests use 1.17.0 as well.
 - `auto-pr-merge` 1.8: `references/auto-review-rule.md` is the only place the Grok Bot Auto-review Allow rule wording changes. The saved Settings rule mirrors that text. `references/rule-vs-playbook.md` tells bots to keep process in the playbook and to use an Auto-review rule only when a card appears for an action the owner already wants automatic. If Auto-review blocks a merge and no saved rule covers it, the Checker proposes the exact rule text with ProposeRuleChange, prefers updating an existing narrower merge rule, tells the owner one line why, and does not retry until the rule is saved. Prefer merging directly after confirming checks are green over background watch-and-merge scripts.
 
 | Skill | Version |
 |---|---|
 | auto-pr-merge | 1.8 |
 
-Earlier skills keep the versions from v1.16.0. Agents are unchanged. Package 1.17.0 is reserved by open pull request 46.
+Earlier skills keep the versions from v1.16.0. Agents are unchanged.
 
 ## v1.16.0 (2026-12-31)
 
