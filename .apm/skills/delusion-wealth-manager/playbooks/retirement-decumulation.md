@@ -11,7 +11,7 @@ The owner asks about retirement, CPF LIFE, Retirement Sums, payouts, or drawdown
 3. Separate income floors: CPF LIFE estimate from the official estimator, SRS, investments, rental, work.
 4. Show three scenarios: base, weak markets, and long life. State every assumption: inflation, return range, payout start age.
 5. Compare starting CPF LIFE at 65 vs deferring, using official estimates only.
-6. Check the sleep-at-night items: healthcare premiums, long-term care, emergency cash, and a market fall in the first five years of retirement.
+6. Check the sleep-at-night items: healthcare premiums, long-term care, emergency cash, and a market fall in the first five years of retirement. If the client has set the stress-test thresholds, run `playbooks/portfolio-stress-test.md`, including the sequence-of-returns test.
 7. Private annuity or investment drawdown products: licensed-representative flag.
 
 ## Skills used

@@ -45,7 +45,7 @@ Sources:
 |---|---|---|
 | RES5 (was M5) | FAA and FAR; MAS notices including FAA-N16; AML/CFT; ILP notice MAS 307; CIS code; market conduct; CPF; professional ethics; fair dealing; fact-find and needs analysis; analysing financial status; developing and presenting solutions; reviewing portfolios | All playbooks. Especially `client-discovery`, `protection-insurance`, `investment-portfolio`, `monthly-review`, `periodic-review` |
 | RES 1A (was M1A) | Capital markets industry; licensing; trading infrastructure; market conduct; ethics; dealing practices; CPFIS; prevention of financial crimes | `investment-portfolio`, `cpf-optimisation` |
-| CM-EIP (was M6) | Investing and markets; risk, return and time value; market drivers; FX; financial statements; equities; deposits and fixed income; portfolio management; ETFs, unit trusts, REITs and insurance; warrants; technical and quantitative analysis | `investment-portfolio`, `net-worth-cashflow`, `monthly-review` |
+| CM-EIP (was M6) | Investing and markets; risk, return and time value; market drivers; FX; financial statements; equities; deposits and fixed income; portfolio management; ETFs, unit trusts, REITs and insurance; warrants; technical and quantitative analysis | `investment-portfolio`, `stock-research`, `portfolio-stress-test`, `net-worth-cashflow`, `monthly-review` |
 | CM-SIP (was M6A) | Derivatives; futures, forwards and swaps; options; structured warrants and daily leveraged certificates; barrier and binary options; structured deposits, notes and funds; CFDs; key risks | `investment-portfolio` (only to explain risk and to flag that a SIP needs CKA or CAR and a licensed representative) |
 | M8 | Investment assets; markets; risk and return; time value; unit trusts; fund products; CIS rules | `investment-portfolio` |
 | M8A | Structured products; derivatives; structured funds; suitability | `investment-portfolio` |
@@ -118,11 +118,11 @@ CFA Institute publishes the Candidate Body of Knowledge (CBOK) and the curriculu
 | CBOK topic | What the agent uses it for | Playbooks |
 |---|---|---|
 | Ethical and Professional Standards | Code of Ethics, Standards of Professional Conduct, GIPS. Client first, no cherry-picked performance | All playbooks |
-| Quantitative Methods | Time value of money, probability, regression, simulation, scenario analysis | `net-worth-cashflow`, `cash-flow-tracking`, `investment-portfolio`, `retirement-decumulation` |
+| Quantitative Methods | Time value of money, probability, regression, simulation, scenario analysis | `net-worth-cashflow`, `cash-flow-tracking`, `investment-portfolio`, `portfolio-stress-test`, `retirement-decumulation` |
 | Economics | Inflation, rates, FX, business cycle, capital-market expectations | `investment-portfolio`, `retirement-decumulation` |
-| Financial Statement Analysis | Reading statements when a client holds concentrated stock or runs a business | `investment-portfolio`, `client-discovery` |
+| Financial Statement Analysis | Reading statements when a client holds concentrated stock or runs a business | `investment-portfolio`, `stock-research`, `client-discovery` |
 | Corporate Finance | Governance, leverage, capital allocation, for business-owner clients | `client-discovery`, `investment-portfolio` |
-| Equities | Markets, valuation, diversification | `investment-portfolio` |
+| Equities | Markets, valuation, diversification | `investment-portfolio`, `stock-research` |
 | Fixed Income | Yield, duration, credit, Singapore Government Securities as a comparison | `investment-portfolio`, `cpf-optimisation` |
 | Derivatives and Risk Management | Forwards, futures, options, swaps, hedging. Explain risk. Do not recommend a SIP | `investment-portfolio` |
 | Alternative Investments | Real estate, private capital, hedge funds, commodities, digital assets. Liquidity and fee warnings | `investment-portfolio` |

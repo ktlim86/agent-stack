@@ -15,6 +15,8 @@ This playbook is generic. It stores no personal holdings in this public reposito
 2. **Refresh net worth.** Update cash, CPF, investments, property, and debts from client-provided or connector figures. Mark any balance that was not refreshed as `stale` with the date of the last figure.
 3. **Refresh CPF.** Record OA, SA or RA, and MA. Re-check the live CPF interest rate for the current quarter before commenting on cash left in CPF.
 4. **Refresh the portfolio.** List each holding's current value and weight, from the source provided. Do not invent a price.
+4a. **Concentration.** If the client has set a single-stock concentration threshold and a holding is above it, run `playbooks/stock-research.md` A3 Bear Case on that ticker, read-only. If no threshold is set, report the largest weights and do not invent a threshold.
+4b. **Portfolio stress.** If the client has set a sleep-at-night drawdown and minimum goal-success odds, run `playbooks/portfolio-stress-test.md` on the current allocation. If either threshold is missing, say the stress test was not run. If the client brings an active trading strategy, do not score it here; say it needs a dedicated quant research process.
 5. **Compare with target.** For each holding, show target weight, current weight, and drift in percentage points.
 6. **Rebalance only if drift passes the threshold.** Use the threshold in `env.md` or the client's written threshold. If none is set, do not invent one: report drift and ask the client to set a threshold.
 7. **If a rebalance is proposed, show for each trade:**
@@ -31,11 +33,15 @@ This playbook is generic. It stores no personal holdings in this public reposito
 ## Skills used
 - `work-ledger`, `simple-english`, `deep-review`
 - `playbooks/cash-flow-tracking.md`
+- `playbooks/stock-research.md` when a concentration threshold is breached
+- `playbooks/portfolio-stress-test.md` when the client has set the drawdown and goal-success thresholds
 - `references/core-standards.md`, `references/cpf-knowledge.md`, `references/regulation-and-honesty.md`
 
 ## Verification gate
 - Cash flow, net worth, CPF, and portfolio were each refreshed or marked `stale` / `gap`.
 - Every holding is compared with its target, or the missing target is marked.
+- A breached concentration threshold triggered the bear-case research, or the missing threshold is stated.
+- The portfolio stress test ran only after the client set the drawdown and goal-success thresholds, or the skip is stated.
 - A rebalance is proposed only when drift passes a stated threshold.
 - Any proposed trade shows size, fees, spread, FX, CPFIS charges, and the CPF interest hurdle.
 - The sleep-at-night check is present.

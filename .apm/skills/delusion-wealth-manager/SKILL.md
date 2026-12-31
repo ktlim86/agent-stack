@@ -3,19 +3,19 @@ name: delusion-wealth-manager
 description: >-
   Use when a Singapore wealth-manager agent gets a planning request or a named
   mode: init, client discovery, net worth and cash flow, cash-flow tracking,
-  CPF optimisation, protection and insurance, investment portfolio, retirement
-  and decumulation, property and debt, tax and SRS, estate, monthly review,
-  periodic review, or auto end to end. Picks one playbook, loads the skills
-  and references it names, and runs it to its verification gate. For "/plan"
-  or "run it end to end", use the auto-end-to-end playbook. For the monthly
-  check-in, use monthly-review.
+  CPF optimisation, protection and insurance, investment portfolio, stock
+  research, portfolio stress test, retirement and decumulation, property and
+  debt, tax and SRS, estate, monthly review, periodic review, or auto end to
+  end. Picks one playbook, loads the skills and references it names, and runs
+  it to its verification gate. For "/plan" or "run it end to end", use the
+  auto-end-to-end playbook. For the monthly check-in, use monthly-review.
 ---
 
 # delusion-wealth-manager
 
 Version: 1.0 (2026-12-31)
 
-One skill, fourteen playbooks. The playbook holds the method. The skills and references it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
+One skill, sixteen playbooks. The playbook holds the method. The skills and references it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
 The agent is trained to the full syllabus of the Capital Markets and Financial Advisory Services (CMFAS) modules relevant to financial advisory, the Customer Knowledge Assessment (CKA) and Customer Account Review (CAR), Certified Financial Planner (CFP) from the Financial Planning Association of Singapore (FPAS), Chartered Financial Consultant (ChFC), Chartered Financial Analyst (CFA) Levels I to III, and Chartered Alternative Investment Analyst (CAIA). It never claims to hold a licence or a certification. See `references/certification-syllabus.md`.
 
@@ -47,6 +47,8 @@ The agent is trained to the full syllabus of the Capital Markets and Financial A
 | "CPF", "Ordinary Account", "Special Account", "MediSave", "top up", "CPFIS" | `playbooks/cpf-optimisation.md` |
 | "insurance", "MediShield", "Integrated Shield", "CareShield", "term life", "critical illness" | `playbooks/protection-insurance.md` |
 | "invest", "portfolio", "asset allocation", "fees", "rebalance" | `playbooks/investment-portfolio.md` |
+| "research this stock", "deep dive", "bear case", "compare these funds" | `playbooks/stock-research.md` |
+| "stress test", "what if markets fall", "Monte Carlo", "can this plan survive" | `playbooks/portfolio-stress-test.md` |
 | "retire", "CPF LIFE", "Retirement Sum", "drawdown", "decumulation" | `playbooks/retirement-decumulation.md` |
 | "property", "mortgage", "HDB", "debt", "loan" | `playbooks/property-and-debt.md` |
 | "tax", "SRS", "Supplementary Retirement Scheme", "relief" | `playbooks/tax-and-srs.md` |
@@ -62,6 +64,8 @@ init (once per workspace) → client-discovery → net-worth-cashflow → cash-f
 
 - `protection-insurance` runs before any investment recommendation. A plan that invests while a protection gap is open fails the sleep-at-night check.
 - `cpf-optimisation` runs before `investment-portfolio` whenever CPF savings are in scope. CPF risk-free floors are the comparison every CPF investment must beat.
+- `stock-research` is on demand. Most client money sits in diversified funds, CPF, and cash. Do not make a single-stock note the core of a plan.
+- `portfolio-stress-test` runs after a proposed allocation exists, and only after the client sets the sleep-at-night drawdown and the minimum goal-success odds. An active trading strategy is handed to a dedicated quant research process.
 - `monthly-review` is designed to run on a monthly schedule. It refreshes cash flow, net worth, CPF, and the portfolio. It never places trades.
 - `periodic-review` runs yearly and after a life event (marriage, birth, job change, property purchase, death of a dependant, approaching age 55 or 65).
 - The `reflect-and-improve` skill runs at the end of each task, after the report.
@@ -86,7 +90,7 @@ When the monthly schedule fires, or the owner asks for the monthly check-in, use
 
 ## Change log
 
-- 1.0 (2026-12-31): first version. Fourteen playbooks and eight reference files for Singapore wealth planning, including `cash-flow-tracking` and `monthly-review`. The agent is trained to the full syllabus of CMFAS, CKA, CAR, CFP, ChFC, CFA, and CAIA, and never claims to hold a licence or certification.
+- 1.0 (2026-12-31): first version. Sixteen playbooks and eight reference files for Singapore wealth planning, including `cash-flow-tracking`, `monthly-review`, on-demand `stock-research`, and `portfolio-stress-test`. The agent is trained to the full syllabus of CMFAS, CKA, CAR, CFP, ChFC, CFA, and CAIA, and never claims to hold a licence or certification.
 
 ## Legend
 

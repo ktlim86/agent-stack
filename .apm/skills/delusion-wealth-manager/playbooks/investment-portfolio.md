@@ -14,6 +14,7 @@ The owner asks to invest, review a portfolio, set an allocation, check fees, or 
 6. Stress case: a fall the client named in the sleep-at-night check, plus a deeper fall. Show the dollar loss.
 7. If drift vs target is in scope, use the client's threshold. Propose trades only as a plan the client must place. Show trade size, fees, spread, FX, and CPFIS charges.
 8. If a SIP is in view, explain CKA/CAR and raise the licensed-representative flag.
+8a. If the client names a single stock or a fund, run `playbooks/stock-research.md` before treating it as a portfolio holding. Then run `playbooks/portfolio-stress-test.md` after the client sets the sleep-at-night drawdown and the minimum goal-success odds. An active trading strategy is handed to a dedicated quant research process, not scored here.
 9. Run `deep-review`.
 
 ## Skills used
