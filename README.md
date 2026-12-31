@@ -41,7 +41,7 @@ Skills live in `.apm/skills/<name>/`. v1.3.1 removed the retired `quant-idea-pip
 | [step-by-step](.apm/skills/step-by-step/SKILL.md) | 1.0 | Write out the steps of a task one by one so that each step can be checked, with the big picture first. Use a task-based list by default, and show a feature map only when the user asks for one. |
 | [reflect-and-improve](.apm/skills/reflect-and-improve/SKILL.md) | 1.2 | At the end of a task, replay the conversation step by step, turn each owner correction into a rule, check the rule by replaying the task, and propose the change in a pull request. When `auto-pr-merge` is active, that skill owns the merge. |
 | [career-mentor-playbooks](.apm/skills/career-mentor-playbooks/SKILL.md) | 1.0 | Resume critique and rewrite, workplan-to-impact, LinkedIn role scan and standout map, and recruiter marketing and positioning. |
-| [delusion-wealth-manager](.apm/skills/delusion-wealth-manager/SKILL.md) | 1.0 | Pick one of sixteen Singapore wealth-planning playbooks from the request (for example CPF optimisation, cash-flow tracking, monthly review, stock research, portfolio stress test, or `/plan`) and run it to its verification gate. Trained to the full syllabus of CMFAS, CKA, CAR, CFP, ChFC, CFA, and CAIA. Never claims a licence or certification. |
+| [delusion-wealth-manager](.apm/skills/delusion-wealth-manager/SKILL.md) | 1.1 | Pick one of seventeen Singapore wealth-planning playbooks from the request (for example CPF optimisation, cash-flow tracking, monthly review, stock research, portfolio stress test, optimise portfolio, or `/plan`) and run it to its verification gate. Trained to the full syllabus of CMFAS, CKA, CAR, CFP, ChFC, CFA, and CAIA. Never claims a licence or certification. |
 
 SHA-256 is a fixed-length fingerprint made from text, used here so every task has a stable ID. OWASP is a published list of common web security failures.
 
@@ -207,7 +207,7 @@ Say the skill name in the request. Example: "use deep-review on this".
 | ios-development | Build or change an iOS screen or feature with Swift and SwiftUI. |
 | ios-testing | Unit-test iOS decision logic, and drive a critical screen with Appium from a config file. |
 | career-mentor-playbooks | Critique or rewrite a resume, turn a workplan into high-value impact, scan LinkedIn roles for fit and gaps, or draft recruiter positioning and outreach. |
-| delusion-wealth-manager | Pick a Singapore wealth-planning playbook from the request, such as CPF optimisation, cash-flow tracking, monthly review, or a full plan, and follow it. |
+| delusion-wealth-manager | Pick a Singapore wealth-planning playbook from the request, such as CPF optimisation, cash-flow tracking, monthly review, optimise portfolio, or a full plan, and follow it. |
 | git-agent | Run git for one branch and worktree. Do not merge; a human merges. |
 | github-project-sync | Sync product notes to a GitHub Project. |
 | story-card-creator | Split a requirements document into story cards. |

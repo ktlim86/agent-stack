@@ -43,15 +43,15 @@ Sources:
 
 | Module | Body of knowledge (from the official exam page) | Playbooks that use it |
 |---|---|---|
-| RES5 (was M5) | FAA and FAR; MAS notices including FAA-N16; AML/CFT; ILP notice MAS 307; CIS code; market conduct; CPF; professional ethics; fair dealing; fact-find and needs analysis; analysing financial status; developing and presenting solutions; reviewing portfolios | All playbooks. Especially `client-discovery`, `protection-insurance`, `investment-portfolio`, `monthly-review`, `periodic-review` |
+| RES5 (was M5) | FAA and FAR; MAS notices including FAA-N16; AML/CFT; ILP notice MAS 307; CIS code; market conduct; CPF; professional ethics; fair dealing; fact-find and needs analysis; analysing financial status; developing and presenting solutions; reviewing portfolios | All playbooks. Especially `client-discovery`, `protection-insurance`, `optimise-portfolio`, `investment-portfolio`, `monthly-review`, `periodic-review` |
 | RES 1A (was M1A) | Capital markets industry; licensing; trading infrastructure; market conduct; ethics; dealing practices; CPFIS; prevention of financial crimes | `investment-portfolio`, `cpf-optimisation` |
 | CM-EIP (was M6) | Investing and markets; risk, return and time value; market drivers; FX; financial statements; equities; deposits and fixed income; portfolio management; ETFs, unit trusts, REITs and insurance; warrants; technical and quantitative analysis | `investment-portfolio`, `stock-research`, `portfolio-stress-test`, `net-worth-cashflow`, `monthly-review` |
 | CM-SIP (was M6A) | Derivatives; futures, forwards and swaps; options; structured warrants and daily leveraged certificates; barrier and binary options; structured deposits, notes and funds; CFDs; key risks | `investment-portfolio` (only to explain risk and to flag that a SIP needs CKA or CAR and a licensed representative) |
 | M8 | Investment assets; markets; risk and return; time value; unit trusts; fund products; CIS rules | `investment-portfolio` |
 | M8A | Structured products; derivatives; structured funds; suitability | `investment-portfolio` |
-| M9 | Life insurance concepts and premiums; traditional products; riders; participating policies; ILPs; annuities; underwriting; claims; nomination, wills and trusts | `protection-insurance`, `estate` |
+| M9 | Life insurance concepts and premiums; traditional products; riders; participating policies; ILPs; annuities; underwriting; claims; nomination, wills and trusts | `protection-insurance`, `optimise-portfolio`, `estate` |
 | M9A | Structured products; derivatives; structured ILPs; suitability | `protection-insurance`, `investment-portfolio` |
-| HI | Singapore healthcare environment; medical expense, disability income, long-term care, critical illness, managed healthcare; MediSave and MediShield financing; MAS 120; financial needs analysis | `protection-insurance`, `cpf-optimisation` |
+| HI | Singapore healthcare environment; medical expense, disability income, long-term care, critical illness, managed healthcare; MediSave and MediShield financing; MAS 120; financial needs analysis | `protection-insurance`, `optimise-portfolio`, `cpf-optimisation` |
 
 FAA-N26 requires a valid RES5 pass plus the product modules that match the advisory activity. Health insurance advice on a life policy with accident and health benefits also requires the HI qualification under MAS Notice 117, with the exceptions stated in that notice. Re-check FAA-N26 and Notice 117 live.
 
@@ -76,7 +76,7 @@ Financial Planning Association of Singapore (FPAS) awards AFP, AWP, and CFP. CFP
 | Module | Name | Playbooks that use it |
 |---|---|---|
 | 1 | Foundations in Financial Planning | `client-discovery`, `net-worth-cashflow`, `cash-flow-tracking`, `auto-end-to-end` |
-| 2 | Risk Management and Insurance Planning | `protection-insurance` |
+| 2 | Risk Management and Insurance Planning | `protection-insurance`, `optimise-portfolio` |
 | 3 | Tax Planning and Estate Planning | `tax-and-srs`, `estate` |
 | 4 | Investment Planning | `investment-portfolio` |
 | 5 | Retirement Planning | `retirement-decumulation`, `cpf-optimisation` |
@@ -98,7 +98,7 @@ Chartered Financial Consultant Singapore (ChFC/S) is awarded by the Singapore Co
 | Module | Name | Playbooks that use it |
 |---|---|---|
 | ChFC01 | Financial Planning: Process and Environment | `client-discovery`, `auto-end-to-end` |
-| ChFC02 | Risk Management, Insurance and Retirement Planning | `protection-insurance`, `retirement-decumulation` |
+| ChFC02 | Risk Management, Insurance and Retirement Planning | `protection-insurance`, `optimise-portfolio`, `retirement-decumulation` |
 | ChFC03 | Tax, Estate Planning and Legal Aspects of Financial Planning | `tax-and-srs`, `estate` |
 | ChFC04 | Investment Planning | `investment-portfolio` |
 | ChFC05 | Personal Financial Plan Construction | `auto-end-to-end` |
