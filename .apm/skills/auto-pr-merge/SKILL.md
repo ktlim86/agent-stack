@@ -10,7 +10,7 @@ description: >
 
 # Auto pull request merge
 
-Version: 1.7 (2026-12-29)
+Version: 1.8 (2026-12-31)
 
 This skill is the explicit instruction for the Checker to merge and, after a version-changing merge, to tag. The `git` skill still refuses to merge when nobody asked. Having `auto-pr-merge` active is that ask for the Checker. No extra per-repository standing line and no extra per-pull-request user reply is needed.
 
@@ -33,7 +33,9 @@ Having `auto-pr-merge` active is standing permission for the Checker to auto-mer
 
 Check the pull request CI/CD status. If every check that ran is green and at least one check exists, the Checker merges it. Touching a workflow, `CODEOWNERS`, config, security, guardrail, migration, or trading file is not by itself a reason to stop or ask the owner.
 
-Never pause to ask the human owner to merge a Green pull request. The Checker merges straight away, or arms `--auto` if checks are still running and `allow_auto_merge` is true. The Maker never arms auto-merge. Only Red escalates to the human owner.
+Never pause to ask the human owner to merge a Green pull request. The Checker merges straight away, or arms `--auto` if checks are still running and `allow_auto_merge` is true. Prefer merging directly after confirming checks are green over background watch-and-merge scripts. The Maker never arms auto-merge. Only Red escalates to the human owner.
+
+Grok Bot Auto-review is a separate app-level safety check. It reviews each command or connector call. It never reads this playbook, chat, or memory. It honours only the owner's saved Allow and Ask-first rules in the app's Settings. Having this skill active does not by itself stop Auto-review from raising an approval card on a merge. When to use a rule versus this playbook is in `references/rule-vs-playbook.md`. The canonical Allow rule text is in `references/auto-review-rule.md`.
 
 A repository or user can still opt out per pull request with the `do-not-merge` label, draft status, or an explicit opt-out line in repository instructions. An explicit user instruction in this conversation not to merge also stops the merge.
 
@@ -204,7 +206,7 @@ Never move or overwrite a tag. If the release workflow is missing or failed, the
 1. The Checker reads the pull request: number, base branch, draft state, mergeable state, review decision, labels, author, changed files, and changed-line count. Count production lines separately from tests, lockfiles including `uv.lock`, generated files, and docs. Read the full diff and confirm it matches the agreed scope. Send problems back to the Maker.
 2. Read the checks. Confirm at least one check exists and that every check that ran is green. Map the repository's actual check names to the expected CI categories. A naming difference is not a missing category. A missing category is not a stop: do what that missing check would have covered where you can, and name the missing category in the report. Wait until each existing check has a conclusion, unless the Checker is only arming auto-merge because checks are still running. If the pull request has a merge conflict, send it back to the Maker to resolve first.
 3. Apply the gates above, including Maker-Checker separation, the size cap, valid waivers, the traffic-light lane, and Layer 1. Run Layer 2 only when the pull request is Red or failed.
-4. The Checker merges a Green pull request straight away. Do not run an LLM Checker review loop on Green. Yellow stays open while the Maker resolves it. Once the Yellow check is done and CI is green, the Checker merges, even if Layer 1 still reports Yellow because a dependency manifest, public interface, or additive schema file remains in the diff. Do not escalate Yellow to the human owner. If CI is not green, send the real cause back to the Maker, wait for Green, and merge. Red stays open, is inspected at `medium` reasoning, and is flagged out to the human owner only when it cannot be resolved or there is genuine doubt.
+4. The Checker merges a Green pull request straight away. Do not run an LLM Checker review loop on Green. Yellow stays open while the Maker resolves it. Once the Yellow check is done and CI is green, the Checker merges, even if Layer 1 still reports Yellow because a dependency manifest, public interface, or additive schema file remains in the diff. Do not escalate Yellow to the human owner. If CI is not green, send the real cause back to the Maker, wait for Green, and merge. Red stays open, is inspected at `medium` reasoning, and is flagged out to the human owner only when it cannot be resolved or there is genuine doubt. Prefer merging directly after confirming checks are green over background watch-and-merge scripts.
 
 Checks already green:
 
@@ -220,9 +222,10 @@ gh pr merge <number> --squash --auto
 
 Replace `--squash` when the repository's stated method is merge or rebase. Only the Checker runs these commands.
 
-5. After the merge, if the pull request changed the package version, the Checker confirms that the release workflow created the tag and release on the merge commit. Use the coding-agent fallback only when that workflow is missing or failed.
-6. Report the pull request URL, the merge commit, the method, the checks that were green, any missing CI category, and the tag when one was created. If auto-merge was armed, say that GitHub will merge it when the required checks pass, and watch that pull request until it merges or a check fails.
-7. Delete the head branch only when the user asked, or when the repository already deletes head branches on merge.
+5. If Auto-review blocks the merge and no saved rule covers it, the Checker proposes the exact text from `references/auto-review-rule.md` with ProposeRuleChange. Prefer updating an existing narrower merge rule to adding a second. Tell the owner one line why. Do not retry the merge until that rule is saved. Never route around the block with a script, a renamed command, or a split command. A denied or expired card is final for that action.
+6. After the merge, if the pull request changed the package version, the Checker confirms that the release workflow created the tag and release on the merge commit. Use the coding-agent fallback only when that workflow is missing or failed.
+7. Report the pull request URL, the merge commit, the method, the checks that were green, any missing CI category, and the tag when one was created. If auto-merge was armed, say that GitHub will merge it when the required checks pass, and watch that pull request until it merges or a check fails.
+8. Delete the head branch only when the user asked, or when the repository already deletes head branches on merge.
 
 ## When a check fails after auto-merge is armed
 
@@ -230,6 +233,8 @@ Leave the pull request open. Do not merge it by hand while the check is red. The
 
 ## References
 
+- `references/auto-review-rule.md`: the canonical Auto-review Allow rule text. This file is the only place that wording changes. The saved Settings rule mirrors it.
+- `references/rule-vs-playbook.md`: when a bot uses an Auto-review rule versus this playbook.
 - `references/auto-merge.yml`: repository config for the `max_prod_changed_lines` 800-line cap, Yellow path rules, Checker model, `medium` reasoning on Red, and waiver ceilings.
 - `references/waivers.yml`: time-bound waiver schema and an example entry.
 - `references/check_security_waivers.py`: CI wrapper for `pip-audit` and `npm audit` JavaScript Object Notation (JSON) output.
@@ -241,6 +246,7 @@ Leave the pull request open. Do not merge it by hand while the check is red. The
 
 ## Change log
 
+- 1.8 (2026-12-31): Add `references/auto-review-rule.md` as the only place the Grok Bot Auto-review Allow rule wording changes. Add `references/rule-vs-playbook.md` so bots use a playbook for process and an Auto-review rule only to unlock an action the owner already wants automatic. If Auto-review blocks a merge and no saved rule covers it, the Checker proposes the exact text from `references/auto-review-rule.md` with ProposeRuleChange, prefers updating an existing narrower merge rule to adding a second, tells the owner one line why, and does not retry until the rule is saved. Prefer merging directly after confirming checks are green over background watch-and-merge scripts. Never route around an Auto-review block. A denied or expired card is final for that action.
 - 1.7 (2026-12-29): GitHub creates the version tag and release when a merge to the default branch changes the package version. A merge that leaves the version alone creates no tag. The Maker sets the new version and changelog entry when the change deserves a release. The Checker confirms the version before merging and confirms the tag and release after the merge. A repository with a package version and no release workflow gets one. A repository with no package version gets no tags. The coding-agent tagging step remains only as the fallback when the workflow is missing or failed.
 - 1.6 (2026-12-29): The Maker writes the code, opens the pull request, and fixes what the Checker finds. The Maker never merges, never arms auto-merge, and never approves. The Checker is the owning bot that delegated the work, a different agent from the Maker. The Checker reads the full diff, confirms CI is green, sends problems back to the Maker, and is the only one that merges. The Checker owns the tag and release decision after its merge. If the same agent wrote the code and owns the pull request, hand the check and merge to a different owning bot; if none is available, ask the owner. If the Checker has no tag tool, it may ask a coding agent to create exactly that one tag and release on the named merge commit, with no merge and no code change. A matching GitHub login alone is not proof that Maker and Checker are the same agent. When every check that runs is green and at least one check exists, the Checker merges. A missing CI category is no longer a stop and does not make the lane Red. Zero checks is still a stop. Never move or overwrite a tag. A tag that would trigger production deploy or live trading still needs owner approval.
 - 1.5 (2026-12-28): Merge a Green pull request even when it touches a workflow, `CODEOWNERS`, config, security, guardrail, migration, or trading file. A missing `.github/auto-merge.yml` no longer fails closed as Red. Default CI categories accept common check names such as `Lint and type-check`, `Tests`, and `Security`. The agent maps the repository's actual check names to the categories; a naming difference is not a missing category. If CI is not green, the owning agent fixes the real cause when capable, waits for Green, and merges itself. Once the agent has done the Yellow check and CI is green, the agent merges itself, even when a dependency manifest, public interface, or additive schema file remains in the diff. Try to resolve a merge conflict itself first, and escalate only when it cannot. An unfixable security advisory still needs owner waiver approval; the agent does not approve its own waiver, and after approval it records the waiver and merges when CI is green. Flag the owner only for genuine doubt, waiver approval, or a safeguard stop, with the pull request link, the exact question, and a recommendation. After owner guidance and Green CI, the owning agent merges itself. When coding was delegated, the delegating agent owns the merge. Keep draft, `do-not-merge`, leaked-secret, no-`--admin`, live-trading, and production-deploy stops. Keep the 800-line cap and Maker-Checker, resolved by the agent where possible. Red remains the lane that stops and asks the owner.
@@ -261,3 +267,4 @@ Leave the pull request open. Do not merge it by hand while the check is red. The
 - **Maker:** the coding agent that writes the code and opens the pull request.
 - **Maker-Checker:** a two-role control. The Maker creates or updates the work. The Checker is a different agent who verifies it and merges.
 - **PR:** Pull Request, the review request that asks to bring a branch into the default branch.
+- **Auto-review:** Grok Bot's app-level safety check on each command or connector call. It never reads playbooks, chat, or memory. It honours only the owner's saved Allow and Ask-first rules in Settings.
