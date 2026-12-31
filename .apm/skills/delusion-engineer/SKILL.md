@@ -13,7 +13,7 @@ description: >-
 
 # delusion-engineer
 
-Version: 1.16 (2026-12-31)
+Version: 1.17 (2026-12-31)
 
 One skill, twenty-five playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -29,7 +29,7 @@ Playbooks live in four folders: `playbooks/software-engineering/` for general so
 5. **Follow its steps in order.** Log each step in your work ledger.
 6. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
 7. **Report** in the playbook's output format. End with a legend of every abbreviation.
-8. **Reflect.** At the end of each task, run the `reflect-and-improve` skill.
+8. **Reflect.** At the end of each task, run `reflect-and-improve` in end-of-task mode. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
 
 ## How to pick a playbook
 
@@ -65,7 +65,7 @@ Playbooks live in four folders: `playbooks/software-engineering/` for general so
 | "day 2 data", "operate data pipeline", "data day 2 end to end" | `playbooks/data-engineering/data-day2.md` (end-to-end automatic run only) |
 | "data governance", "maker checker", "audit data tags", "governance dashboard" | `playbooks/data-governance/data-governance.md` |
 | `/build`, "build end to end", "run it end to end" | `playbooks/software-engineering/auto-end-to-end.md` |
-| "reflect", "what should we change in the instructions", "improve your rules" | the `reflect-and-improve` skill |
+| "reflect", "what should we change in the instructions", "improve your rules", "weekly check" | the `reflect-and-improve` skill |
 
 ## Recommended order for a new build
 
@@ -80,7 +80,7 @@ init (once per workspace) → spec → build → verify → optimize → ship
 - `data-day1` runs only for a full end-to-end automatic Day 1 load. It calls Stage 1 `data-init`, Stage 2 `data-profile`, Stage 3 `data-contract`, Stage 4 `data-governance`, Stage 5 `data-spec`, Stage 6 `data-build`, Stage 7 `data-verify` (including the pass/fail Data-Quality Check), and Stage 8 `data-certify`. Load `references/stacks/data.md` with it.
 - `data-day2` runs only for a full end-to-end automatic Day 2 operations loop. It calls Pillar 1 `data-monitor`, Pillar 2 `data-dlq-replay`, Pillar 3 `data-drift-repair`, Pillar 4 `data-contract-evolve`, Pillar 5 `data-optimize`, and Pillar 6 `data-governance`. Load `references/stacks/data.md` with it.
 - `data-governance` runs as the Maker-Checker gate, as the scheduled compliance audit, or on its own when the owner asks to audit tags, contracts, or the governance dashboard. Run `playbooks/data-engineering/data-init.md` first. Load `references/stacks/data.md` with it.
-- The `reflect-and-improve` skill runs at the end of each task, after the report.
+- The `reflect-and-improve` skill runs in end-of-task mode after the report, and in weekly mode on the weekly check.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
 
 ## Stack reference routing
@@ -99,7 +99,7 @@ If more than one stack applies, load every matching file and say which ones you 
 
 ## End-to-end runs
 
-When the owner says `/build` or "build end to end", use `playbooks/software-engineering/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner after a Green pull request is merged, or when a Red pull request must wait for the owner. After that report, run the `reflect-and-improve` skill.
+When the owner says `/build` or "build end to end", use `playbooks/software-engineering/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner after a Green pull request is merged, or when a Red pull request must wait for the owner. After that report, run `reflect-and-improve` in end-of-task mode.
 
 When the owner says "day 1 data" or "data day 1 end to end", use `playbooks/data-engineering/data-day1.md`. When the owner says "day 2 data" or "data day 2 end to end", use `playbooks/data-engineering/data-day2.md`. Those two files are end-to-end automatic orchestrators only. A single stage or pillar uses the matching standalone playbook.
 
@@ -118,6 +118,7 @@ When the owner says "day 1 data" or "data day 1 end to end", use `playbooks/data
 
 ## Change log
 
+- 1.17 (2026-12-31): End-of-task reflection writes ledger notes only. Weekly reflection sends proposals to the Gate. The agent does not open a reflection pull request after each task.
 - 1.16 (2026-12-31): Engineering playbooks always work from a Feature Map. Init records Git worktrees at `<project root>/.gittrees/<name>` and adds `.gittrees/` to the project's `.gitignore`. Build creates every worktree under `.gittrees/`, ties it to a Feature Map story or sprint id, refuses to create a worktree until `.gittrees/` is ignored, and removes the worktree after its branch is merged. Hosts without local Git still use separate branches or sequential sprints. Ready-to-merge and the guardrail script fail a pull request that would commit anything under `.gittrees/`.
 - 1.15 (2026-12-29): Point Checker rules, playbooks, and `references/ready-to-merge.md` at `auto-pr-merge` 1.7. After a version-changing merge, GitHub creates the tag and release, and the Checker confirms that result.
 - 1.14 (2026-12-29): Point Checker rules, playbooks, and `references/ready-to-merge.md` at `auto-pr-merge` 1.6. The Checker reads the full diff, merges when every check that ran is green and at least one check exists, covers a missing CI category where it can, and owns the tag decision after a version-changing merge. The Maker never merges. A missing category is not Red. Zero checks is still a stop.

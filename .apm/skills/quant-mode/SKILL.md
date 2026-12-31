@@ -10,7 +10,7 @@ description: >-
 
 # quant-mode
 
-Version: 1.8 (2026-12-29)
+Version: 1.9 (2026-12-31)
 
 One skill, eleven playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -23,7 +23,7 @@ One skill, eleven playbooks. The playbook holds the method. The skills it names 
 4. **Follow its steps in order.** Log each step in your work ledger.
 5. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
 6. **Report** in the playbook's output format. End with a legend of every abbreviation.
-7. **Reflect.** At the end of each task, run the `reflect-and-improve` skill.
+7. **Reflect.** At the end of each task, run `reflect-and-improve` in end-of-task mode. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
 
 ## How to pick a playbook
 
@@ -45,7 +45,7 @@ One skill, eleven playbooks. The playbook holds the method. The skills it names 
 | "can we use this data", "check this provider" | `playbooks/data-check.md` |
 | "it looks too good", "it doesn't match the spec", "why did this lose", "the test failed" | `playbooks/what-went-wrong.md` |
 | `/research`, "run it end to end", "research this idea" | `playbooks/auto-end-to-end.md` |
-| "reflect", "what should we change in the instructions", "improve your rules" | the `reflect-and-improve` skill |
+| "reflect", "what should we change in the instructions", "improve your rules", "weekly check" | the `reflect-and-improve` skill |
 
 ## Recommended order for a new idea
 
@@ -54,12 +54,12 @@ init (once per workspace) → paper-to-idea → quick-test → iterate (as neede
 - `data-check` runs first whenever a new dataset or provider is involved.
 - `chart-replay` is optional. It is a manual look at the trades for the owner, and a triage tool after a backtest, where `what-went-wrong` starts with it. It is not a required step before `quick-test`.
 - `what-went-wrong` runs whenever a strategy test failed, as well as when a result looks wrong.
-- The `reflect-and-improve` skill runs at the end of each task, after the report.
+- The `reflect-and-improve` skill runs in end-of-task mode after the report, and in weekly mode on the weekly check.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
 
 ## End-to-end runs
 
-When the owner says `/research` or "run it end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner. After that report, run the `reflect-and-improve` skill.
+When the owner says `/research` or "run it end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner. After that report, run `reflect-and-improve` in end-of-task mode.
 
 ## References
 
@@ -76,4 +76,5 @@ When the owner says `/research` or "run it end to end", use `playbooks/auto-end-
 - 1.5 (2026-12-20): core standards add a high bar. For all algo trading strategies, returns should be at least 1000x, without margin. The aim sets the direction of the search and is not a pass mark for one idea. Removed "do not keep repeating them" from the portfolio-wide goals line.
 - 1.6 (2026-12-21): core standards broaden "Never invent numbers" to cover explanations and provider/tool behaviour (verify against official documentation, code, or data, and label any unverified inference plainly), and add a default rule to use the cloud sandbox unless the owner explicitly asks to use their local computer.
 - 1.7 (2026-12-28): a strategy test needs a testable hypothesis or a statistical anomaly. A known cause is optional; if the cause is unknown, label the idea as an unexplained empirical anomaly and do not invent a story. Blind magic-number tweaking on noise stays forbidden. Creative in-sample grilling of the full dataset and genuinely different structural angles are allowed, with out-of-sample sealed and every round counted. A failed version 1 quick test is not a drop. `iterate` drops an idea only after grilling the full data and testing multiple genuinely different angles.
+- 1.9 (2026-12-31): end-of-task reflection writes ledger notes only. Weekly reflection sends proposals to the Gate. The agent does not open a reflection pull request after each task.
 - 1.8 (2026-12-29): core standards add start small, always: try the smallest slice that could prove a run, build or fix wrong, grow in steps, and measure time and peak memory before a full run. A small run checks code and logic; it is not evidence that a strategy works, and it never uses the sealed out-of-sample range. Claims match their evidence. A status or timing claim names what was checked, or it is labelled unverified. `quick-test` reproduces or ports an earlier study from the original code, data and trade list, not a prose summary.

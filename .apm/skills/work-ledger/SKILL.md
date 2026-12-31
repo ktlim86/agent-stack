@@ -8,7 +8,7 @@ description: >-
 ---
 # work-ledger
 
-Version: 1.0 (2026-11-21)
+Version: 1.1 (2026-12-31)
 
 ## The file
 - Each bot keeps one ledger file: /home/box/ledgers/<bot-name>/ledger.md
@@ -28,6 +28,8 @@ Version: 1.0 (2026-11-21)
 4. Each change of plan or assumption, and why.
 5. Each handoff, handback or review (see below).
 6. Task end: the outcome (done, dropped or parked) and anything still open.
+7. After a reported task, when `reflect-and-improve` end-of-task mode finds a point: one `REFLECT NOTE` per point.
+8. After a weekly `reflect-and-improve` review of this agent: one `## REFLECT-REVIEW SNAPSHOT` line.
 Append at the moment it happens, not later from memory.
 
 ## Entry format
@@ -37,6 +39,30 @@ Append at the moment it happens, not later from memory.
 - Result: outputs or numbers exactly as produced.
 - Decision: what was decided and why (if any).
 - Next: the next step and which bot owns it.
+
+## Reflection entries
+These lines are append-only, like every other ledger line. Never edit an earlier line to add or change them.
+
+### REFLECT NOTE
+One short entry per reflection point, tagged with the task ID:
+
+```markdown
+### <timestamp, YYYY-MM-DD HH:MM with time zone> | <task ID> | REFLECT NOTE
+- Kind: correction | friction | quality | keep
+- Point: one sentence.
+- Evidence: conversation or ledger quote, with the date.
+```
+
+If end-of-task mode finds no point, write no `REFLECT NOTE`.
+
+### REFLECT-REVIEW SNAPSHOT
+After a weekly review of this agent, append exactly one line:
+
+```markdown
+## REFLECT-REVIEW SNAPSHOT <ISO timestamp with offset> | reviewed through <ISO timestamp> | points: <n> | proposals: <n accepted>/<n sent> | PR: <link or none>
+```
+
+The next weekly review starts after the last snapshot line. If a weekly run finds no new activity since that snapshot, write no snapshot.
 
 ## Handoff and handback
 - Handoff (giving work to another bot): the sending bot appends a "handoff" entry with the task ID, From: <sending bot>, To: <receiving bot>, what is handed over, what must be done or checked, and the evidence links. The message to the receiving bot starts with the task ID.
@@ -69,6 +95,8 @@ Append at the moment it happens, not later from memory.
 - Deep review reads the ledger first, and fails the work if a step, evidence, attempt or matching handback is missing.
 - show-me-your-work uses the ledger as its decision record; it doesn't keep a separate one.
 - A handoff or approval can't close until its ledger entries are complete.
+- `reflect-and-improve` writes `REFLECT NOTE` entries after a task and a `## REFLECT-REVIEW SNAPSHOT` line after a weekly review. Both are append-only.
 
 ## Change log
+- 1.1 (2026-12-31): Added the `REFLECT NOTE` entry format and the append-only `## REFLECT-REVIEW SNAPSHOT` line used by `reflect-and-improve` 2.0.
 - 1.0 (2026-11-21): first version.

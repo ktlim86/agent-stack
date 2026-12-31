@@ -13,7 +13,7 @@ description: >-
 
 # delusion-wealth-manager
 
-Version: 1.2 (2026-12-31)
+Version: 1.3 (2026-12-31)
 
 One skill, nineteen playbooks. The playbook holds the method. The skills and references it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -29,7 +29,7 @@ The agent is trained to the full syllabus of the Capital Markets and Financial A
 5. **Follow its steps in order.** Log each step in your work ledger.
 6. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
 7. **Report** in the playbook's output format, in plain English. End with a legend of every abbreviation.
-8. **Reflect.** At the end of each task, run the `reflect-and-improve` skill.
+8. **Reflect.** At the end of each task, run `reflect-and-improve` in end-of-task mode. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
 
 ## How to pick a playbook
 
@@ -59,7 +59,7 @@ The agent is trained to the full syllabus of the Capital Markets and Financial A
 | "monthly review", "this month's check-in", `/monthly-review` | `playbooks/monthly-review.md` |
 | "annual review", "life event", "has anything changed" | `playbooks/periodic-review.md` |
 | `/plan`, "run it end to end", "full financial plan" | `playbooks/auto-end-to-end.md` |
-| "reflect", "what should we change in the instructions", "improve your rules" | the `reflect-and-improve` skill |
+| "reflect", "what should we change in the instructions", "improve your rules", "weekly check" | the `reflect-and-improve` skill |
 
 ## Recommended order for a new client plan
 
@@ -74,12 +74,12 @@ init (once per workspace) → client-discovery → net-worth-cashflow → cash-f
 - `periodic-review` runs yearly and after a life event (marriage, birth, job change, property purchase, death of a dependant, approaching age 55 or 65). It scores each goal red, amber, or green.
 - `market-scan` is meant to run quarterly and on demand. It scans protection products and bank cards against the client's sheet.
 - `cpf-update` runs before a market scan or periodic review, and whenever CPF figures may have changed. Reference figures are re-verified live before advice.
-- The `reflect-and-improve` skill runs at the end of each task, after the report.
+- The `reflect-and-improve` skill runs in end-of-task mode after the report, and in weekly mode on the weekly check.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
 
 ## End-to-end runs
 
-When the owner says `/plan` or "run it end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner. After that report, run the `reflect-and-improve` skill.
+When the owner says `/plan` or "run it end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner. After that report, run `reflect-and-improve` in end-of-task mode.
 
 When the monthly schedule fires, or the owner asks for the monthly check-in, use `playbooks/monthly-review.md`.
 
@@ -97,6 +97,7 @@ When the monthly schedule fires, or the owner asks for the monthly check-in, use
 
 ## Change log
 
+- 1.3 (2026-12-31): End-of-task reflection writes ledger notes only. Weekly reflection sends proposals to the Gate. The agent does not open a reflection pull request after each task.
 - 1.2 (2026-12-31): `init` sets up `Finance/<USER>/overall_finance` in Google Drive and Sheets, idempotently. `monthly-review` writes the month to Financial Health. `periodic-review` scores goals red, amber, or green. Add `market-scan` for quarterly protection and card scans, and `cpf-update` to re-verify CPF figures live before advice.
 - 1.1 (2026-12-31): add `optimise-portfolio`. It joins investments, CPF Investment Scheme holdings, insurance, and the hospitalisation plan; splits yearly protection cost across cash, MediSave, and CPF; compares dated options; warns on switching risks; and ranks actions that need a MAS-licensed representative.
 - 1.0 (2026-12-31): first version. Sixteen playbooks and eight reference files for Singapore wealth planning, including `cash-flow-tracking`, `monthly-review`, on-demand `stock-research`, and `portfolio-stress-test`. The agent is trained to the full syllabus of CMFAS, CKA, CAR, CFP, ChFC, CFA, and CAIA, and never claims to hold a licence or certification.

@@ -23,7 +23,7 @@ The owner says `/plan`, "run it end to end", or "full financial plan".
 12. `estate`
 13. `market-scan` when the owner asked for it or the quarterly scan is due; otherwise record that it was not due.
 14. `deep-review` on the combined plan.
-15. Stop and report once. Then run `reflect-and-improve`.
+15. Stop and report once. Then run `reflect-and-improve` in end-of-task mode.
 
 Do not stop to ask between playbooks unless a hard rule would break or the goal is unclear. Make each choice, write down why, and keep going. Never invent a missing client figure: mark it `gap` and use a range.
 
