@@ -1,5 +1,16 @@
 # Change log
 
+## v1.16.0 (2026-12-31)
+
+- The package version in `apm.yml` is 1.16.0. Plugin manifests use 1.16.0 as well.
+- Add `delusion-wealth-manager` 1.0. Sixteen playbooks for Singapore wealth planning: init, client discovery, net worth and cash flow, cash-flow tracking, CPF optimisation, protection and insurance, investment portfolio, stock research, portfolio stress test, retirement and decumulation, property and debt, tax and SRS, estate, monthly review, periodic review, and auto end to end. The skill is trained to the full syllabus of CMFAS, CKA, CAR, CFP, ChFC, CFA, and CAIA, and never claims a licence or certification. CPF, healthcare, tax, and regulatory figures are taken from official sources and must be re-checked live before quoting.
+
+| Skill | Version |
+|---|---|
+| delusion-wealth-manager | 1.0 |
+
+Earlier skills keep the versions from v1.15.0. Agents are unchanged.
+
 ## v1.15.0 (2026-12-31)
 
 - The package version in `apm.yml` is 1.15.0. Plugin manifests use 1.15.0 as well.
