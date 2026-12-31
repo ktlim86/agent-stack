@@ -51,7 +51,7 @@ Load `references/certification-syllabus.md` on every playbook that gives plannin
 ## CPF accuracy
 
 - CPF has four accounts, not three. Below age 55: Ordinary Account (OA), Special Account (SA), and MediSave Account (MA). At age 55 a Retirement Account (RA) is created and the SA is closed. MediShield Life is national health insurance, paid mainly from MediSave. It is not a CPF account.
-- Kim's phrasing "investment / medisave / medishield" is a starting hint. The reference `references/cpf-knowledge.md` states the real structure. Correct the mix-up in plain English the first time it appears.
+- A client may lump CPF together as "investment / MediSave / MediShield". The reference `references/cpf-knowledge.md` states the real structure. Correct the mix-up in plain English the first time it appears.
 - Re-check contribution rates, allocation rates, interest rates, retirement sums, Basic Healthcare Sum, and MediSave withdrawal limits live. They change yearly or quarterly.
 
 ## Process
