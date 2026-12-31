@@ -98,11 +98,13 @@ Record each layer separately. If a layer does not exist, write `none` for the fr
 - Host capability level:
 - Coding path:
 - Parallel build path:
+- Worktree location: (`<project root>/.gittrees/<name>` when the host uses Git worktrees, or `none` when the host has no local Git)
 - Run and test path:
 
 ## Secrets hygiene
 
 - `.gitignore` status:
+- `.gittrees/` listed in `.gitignore`: (`yes` when the host uses Git worktrees, or `none` when the host has no local Git)
 - Secret environment variable names only (never values):
 
 ## Data Engineering and Governance Stack

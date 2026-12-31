@@ -7,7 +7,7 @@ Playbooks live in four folders:
 - `playbooks/data-governance/`: the Maker-Checker gate and governance audit.
 - `playbooks/shared/`: refactor, shared by software engineering and data engineering.
 
-A multi-part build writes `prd_XXXX.md`, `story_YYYY.md`, and `feature-map.yaml` from `references/agile-templates.md`.
+Every engineering build writes `prd_XXXX.md`, `story_YYYY.md`, and `feature-map.yaml` from `references/agile-templates.md`. When the host uses Git worktrees, they live at `<project root>/.gittrees/<name>` and `.gittrees/` is listed in the project's `.gitignore`.
 
 | # | Playbook | Use it when | It ends in |
 |---|---|---|---|
@@ -117,8 +117,8 @@ flowchart TD
 | Playbook | Depends on these playbooks | Uses these skills |
 |---|---|---|
 | 0 `init` | None. It runs first. | `work-ledger`, `git`, `references/env-template.md`, and `delegate-coding-cursor` and `write-clean-codes` only if setup needs code |
-| 1 `spec` | `init` | `work-ledger`, `step-by-step`, `mvp-prd-writer`, `ui-prototyper`, `coding-handoff-packager`, `simple-english`, `deep-review`, and `references/agile-templates.md` when the build has more than one part |
-| 2 `build` | `init` and `spec` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `git`, `references/agile-templates.md` when the build has more than one part, and the matching stack skills |
+| 1 `spec` | `init` | `work-ledger`, `step-by-step`, `mvp-prd-writer`, `ui-prototyper`, `coding-handoff-packager`, `simple-english`, `deep-review`, and `references/agile-templates.md` |
+| 2 `build` | `init` and `spec` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `git`, `references/agile-templates.md`, and the matching stack skills |
 | 3 `verify` | `build` | `work-ledger`, `step-by-step`, `write-clean-codes`, `owasp`, `cloud-security`, `deep-review`, and the matching stack skills |
 | 4 `optimize` | `verify` | `work-ledger`, `step-by-step`, `delegate-coding-cursor`, `write-clean-codes`, `code-refactor`, `deep-review` |
 | 5 `debug` | `init` | `work-ledger`, `step-by-step`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes`, `deep-review` |
@@ -144,7 +144,7 @@ flowchart TD
 
 At the end of each task, every playbook is followed by the `reflect-and-improve` skill.
 
-Every playbook also follows `references/core-standards.md`. Init, build, verify, refactor, ui-test, data-init, and Day 1 data also follow `references/engineering-guardrails.md` for mechanical linter, test-structure, user interface, and refactoring gates. Spec, build, and Day 1 data also follow `references/agile-templates.md` when they write a Product Requirements Document, story cards, and a Feature Map. Data governance also follows `references/data-policy-templates.md` when it writes Policy as Code, waivers, or a policy runner result.
+Every playbook also follows `references/core-standards.md`. Init, build, verify, refactor, ui-test, data-init, and Day 1 data also follow `references/engineering-guardrails.md` for mechanical linter, test-structure, user interface, and refactoring gates. Spec, build, and Day 1 data also follow `references/agile-templates.md` for the Product Requirements Document, story cards, and Feature Map that every engineering build uses. Data governance also follows `references/data-policy-templates.md` when it writes Policy as Code, waivers, or a policy runner result.
 
 ## Legend
 

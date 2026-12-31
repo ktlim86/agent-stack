@@ -34,7 +34,7 @@ Read `references/core-standards.md`, `references/engineering-guardrails.md`, `re
    - **Target / runtime platform:** the exact deployment or compute platform.
    - **Installed agentic tools and integrations:** coding agents, Model Context Protocol (MCP) servers, command-line interface agents, or skills and plugins available in the workspace, or `none`.
    - **Continuous integration (CI) workflow status:** whether a workflow file exists, and which checks it runs. If none exists, say so.
-   - **Secrets hygiene:** `.gitignore` plus environment variable names only. Never write a secret value.
+   - **Secrets hygiene:** `.gitignore` plus environment variable names only. Never write a secret value. When the parallel build path uses Git worktrees, make sure `.gittrees/` is listed in the project's `.gitignore`. Add that line idempotently if it is missing.
    - **External configuration file path and template**, for example a YAML (a human-readable settings format) or JavaScript Object Notation (JSON) file the Day 1, Day 2, and Governance scripts read.
 4. **Record the department stack in the Data Engineering and Governance Stack section of `env.md`.** Follow `references/env-template.md`. Record the exact tools this department uses. Support mixed stacks, for example Databricks plus dbt (data build tool, a Structured Query Language (SQL)-based transformation and data testing framework), Snowflake, Microsoft Fabric, vanilla Apache Spark, or a Hadoop-based platform. Record:
    - **Data pipeline processing platform:** the exact platform and execution tool, compute target, and job invocation command.
@@ -49,6 +49,7 @@ Read `references/core-standards.md`, `references/engineering-guardrails.md`, `re
    - **Host capability level:** what the current host can actually do. Examples: (a) full repository coding plus local or sandbox shell plus Git worktrees; (b) workspace notebooks or jobs, such as Databricks Asset Bundles or Databricks Jobs; (c) query-only or job-trigger-only, which can query data and invoke pre-registered jobs or functions, and cannot write repository code or open pull requests.
    - **Coding path:** how code changes are made. Examples: `delegate-coding-cursor`, native agent edits on a feature branch, workspace notebooks or bundles, or handing off a pull-request specification to a coding-capable agent when the host is read-only or query-only.
    - **Parallel build path:** how independent Feature Map sprints run in parallel. Use Git worktrees plus an agent swarm when the host supports a local filesystem and Git. Otherwise use separate branches, separate notebooks or jobs, or sequential sprint execution if worktrees are unavailable.
+   - **Worktree location:** when the parallel build path uses Git worktrees, record `<project root>/.gittrees/<name>`. Use the folder name `.gittrees` exactly. When the host has no local Git, record `none`.
    - **Run and test path:** the exact command-line interface (CLI) command or application programming interface (API, the interface used to trigger jobs programmatically) call used to run tests, contract checks, and the configurable Day 1, Day 2, and Governance scripts.
    Do not invent a capability the host does not have. If a path is unknown, mark it missing.
 6. **Write `README.md` if there isn't one.** If it exists, do not overwrite it. It states what the owner expects from this data workspace, in the owner's words.
@@ -76,7 +77,7 @@ If setup needs code, it follows `references/core-standards.md` (Code standard).
 ## Verification gate
 - Gate 1 passed: `env.md` follows `references/env-template.md`, including the Data Engineering and Governance Stack section. It records the baseline workspace settings (workspace metadata, language, exact runtime versions, environment manager and activation command, package or build tool, lockfile, install and build commands, unit, integration, and end-to-end test frameworks with their commands, strict linter, formatter and static-analysis rules, the mechanical engineering guardrail command, lint and type-check commands, target platform, installed agentic tools or `none`, CI workflow status, secrets hygiene with environment variable names only, and the external configuration file path and template) and the department stack (pipeline platform, profiling tool, quality and testing tools, contract format and validator, governance catalog, dead-letter queue path pattern and alert destination, and the policy runner command or the explicit mark `not yet built — run data-governance.md Bootstrap mode`). Unknown fields are marked `missing`. Nothing was guessed.
 - Gate 1 wired `references/engineering-guardrails.md` into pre-commit and CI. Strict complexity, length, and typing rules are recorded.
-- Gate 1 recorded the Execution Adapter: host capability level, coding path, parallel build path, and run and test path. The recorded capability matches what the host can actually do.
+- Gate 1 recorded the Execution Adapter: host capability level, coding path, parallel build path, worktree location, and run and test path. The recorded capability matches what the host can actually do. When the host uses Git worktrees, the worktree location is `<project root>/.gittrees/<name>` and `.gittrees/` is listed in the project's `.gitignore`.
 - Gate 1 smoke checks ran, and the report shows the real output proving the tools are installed, configured, and reachable. Any missing tool or adapter path is marked clearly. No tool was invented.
 - `README.md` states the owner's goal. Existing `env.md` and `README.md` files were not overwritten. No secret value appears.
 - Gate 2 ran only after Gate 1 passed. The recorded profiling tool ran against the real source dataset.
@@ -85,7 +86,7 @@ If setup needs code, it follows `references/core-standards.md` (Code standard).
 - Both gates passed before the report points to `playbooks/data-engineering/data-day1.md` for a first trusted load.
 
 ## Output
-A data setup note: Gate 1 results, Gate 2 results, the workspace path, baseline settings, department stack, policy runner command or the Bootstrap-mode mark, Execution Adapter, configuration file path, smoke-check and profiling commands with their real results, any missing tools, any blocker, any assumptions, and the next playbook (`playbooks/data-engineering/data-day1.md` for a first trusted load, only after both gates pass).
+A data setup note: Gate 1 results, Gate 2 results, the workspace path, baseline settings, department stack, policy runner command or the Bootstrap-mode mark, Execution Adapter, worktree location and `.gitignore` status for `.gittrees/` when the host uses Git worktrees, configuration file path, smoke-check and profiling commands with their real results, any missing tools, any blocker, any assumptions, and the next playbook (`playbooks/data-engineering/data-day1.md` for a first trusted load, only after both gates pass).
 
 ## Legend
 
