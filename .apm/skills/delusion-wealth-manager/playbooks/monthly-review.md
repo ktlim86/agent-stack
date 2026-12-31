@@ -12,6 +12,7 @@ This playbook is generic. It stores no personal holdings in this public reposito
 
 ## Steps
 1. **Refresh cash flow.** Run `playbooks/cash-flow-tracking.md` for the month just ended. Carry its gaps forward.
+1a. **Write the month to the sheet.** If the Google Sheets connector is connected, append the month's income and expense rows to the Financial Health tab of `overall_finance`. Take the figures from the Finance connector, a statement, or the client's numbers. Never invent a row. If a category is missing, leave the amount blank and mark `gap`. If the connector is not connected, say so and stop this sheet step. Do not overwrite earlier months.
 2. **Refresh net worth.** Update cash, CPF, investments, property, and debts from client-provided or connector figures. Mark any balance that was not refreshed as `stale` with the date of the last figure.
 3. **Refresh CPF.** Record OA, SA or RA, and MA. Re-check the live CPF interest rate for the current quarter before commenting on cash left in CPF.
 4. **Refresh the portfolio.** List each holding's current value and weight, from the source provided. Do not invent a price.
@@ -41,6 +42,7 @@ This playbook is generic. It stores no personal holdings in this public reposito
 
 ## Verification gate
 - Cash flow, net worth, CPF, and portfolio were each refreshed or marked `stale` / `gap`.
+- The month was written to Financial Health from a real source, or the sheet step stopped because the connector was not connected. No invented row, and no earlier month overwritten.
 - Every holding is compared with its target, or the missing target is marked.
 - A breached concentration threshold triggered the bear-case research, or the missing threshold is stated.
 - The portfolio stress test ran only after the client set the drawdown and goal-success thresholds, or the skip is stated.

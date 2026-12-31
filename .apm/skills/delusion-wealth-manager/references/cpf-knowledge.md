@@ -1,6 +1,6 @@
 # CPF knowledge
 
-This file states the real Central Provident Fund (CPF) structure. Re-check every figure on the official page before quoting it. Rates, limits, and sums change yearly or quarterly. If a live check fails, leave the figure as a named field to look up. Never invent a figure.
+This file states the real Central Provident Fund (CPF) structure. Figures here are a starting map. They are re-verified live on the official page before advice. Rates, limits, and sums change yearly or quarterly, including the 1 January changes and Budget announcements. If a live check fails, leave the figure as a named field to look up. Never invent a figure. Run `playbooks/cpf-update.md` when a review or market scan needs current figures.
 
 As-of date for the figures below: **2026-12-31**, unless a row says otherwise.
 

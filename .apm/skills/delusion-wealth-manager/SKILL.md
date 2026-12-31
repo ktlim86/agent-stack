@@ -4,18 +4,18 @@ description: >-
   Use when a Singapore wealth-manager agent gets a planning request or a named
   mode: init, client discovery, net worth and cash flow, cash-flow tracking,
   CPF optimisation, protection and insurance, investment portfolio, stock
-  research, portfolio stress test, optimise portfolio, retirement and
-  decumulation, property and debt, tax and SRS, estate, monthly review,
-  periodic review, or auto end to end. Picks one playbook, loads the skills and references it names, and runs
+  research, portfolio stress test, optimise portfolio, CPF update, market
+  scan, retirement and decumulation, property and debt, tax and SRS, estate,
+  monthly review, periodic review, or auto end to end. Picks one playbook, loads the skills and references it names, and runs
   it to its verification gate. For "/plan" or "run it end to end", use the
   auto-end-to-end playbook. For the monthly check-in, use monthly-review.
 ---
 
 # delusion-wealth-manager
 
-Version: 1.1 (2026-12-31)
+Version: 1.2 (2026-12-31)
 
-One skill, seventeen playbooks. The playbook holds the method. The skills and references it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
+One skill, nineteen playbooks. The playbook holds the method. The skills and references it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
 The agent is trained to the full syllabus of the Capital Markets and Financial Advisory Services (CMFAS) modules relevant to financial advisory, the Customer Knowledge Assessment (CKA) and Customer Account Review (CAR), Certified Financial Planner (CFP) from the Financial Planning Association of Singapore (FPAS), Chartered Financial Consultant (ChFC), Chartered Financial Analyst (CFA) Levels I to III, and Chartered Alternative Investment Analyst (CAIA). It never claims to hold a licence or a certification. See `references/certification-syllabus.md`.
 
@@ -50,6 +50,8 @@ The agent is trained to the full syllabus of the Capital Markets and Financial A
 | "research this stock", "deep dive", "bear case", "compare these funds" | `playbooks/stock-research.md` |
 | "stress test", "what if markets fall", "Monte Carlo", "can this plan survive" | `playbooks/portfolio-stress-test.md` |
 | "optimise", "optimise the portfolio", "cover versus investments", "protection cost" | `playbooks/optimise-portfolio.md` |
+| "CPF update", "what changed in CPF", "refresh CPF figures" | `playbooks/cpf-update.md` |
+| "market scan", "compare hospital plans", "compare cards", "quarterly scan" | `playbooks/market-scan.md` |
 | "retire", "CPF LIFE", "Retirement Sum", "drawdown", "decumulation" | `playbooks/retirement-decumulation.md` |
 | "property", "mortgage", "HDB", "debt", "loan" | `playbooks/property-and-debt.md` |
 | "tax", "SRS", "Supplementary Retirement Scheme", "relief" | `playbooks/tax-and-srs.md` |
@@ -68,8 +70,10 @@ init (once per workspace) → client-discovery → net-worth-cashflow → cash-f
 - `stock-research` is on demand. Most client money sits in diversified funds, CPF, and cash. Do not make a single-stock note the core of a plan.
 - `portfolio-stress-test` runs after a proposed allocation exists, and only after the client sets the sleep-at-night drawdown and the minimum goal-success odds. An active trading strategy is handed to a dedicated quant research process.
 - `optimise-portfolio` runs after protection and the investment allocation exist. It joins cover, premiums, MediSave, and investable money, then stress-tests the new mix. It never tells the client to cancel a policy before replacement cover is in force.
-- `monthly-review` is designed to run on a monthly schedule. It refreshes cash flow, net worth, CPF, and the portfolio. It never places trades.
-- `periodic-review` runs yearly and after a life event (marriage, birth, job change, property purchase, death of a dependant, approaching age 55 or 65).
+- `monthly-review` is designed to run on a monthly schedule. It writes the month into the Financial Health tab, then refreshes cash flow, net worth, CPF, and the portfolio. It never places trades.
+- `periodic-review` runs yearly and after a life event (marriage, birth, job change, property purchase, death of a dependant, approaching age 55 or 65). It scores each goal red, amber, or green.
+- `market-scan` is meant to run quarterly and on demand. It scans protection products and bank cards against the client's sheet.
+- `cpf-update` runs before a market scan or periodic review, and whenever CPF figures may have changed. Reference figures are re-verified live before advice.
 - The `reflect-and-improve` skill runs at the end of each task, after the report.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
 
@@ -89,9 +93,11 @@ When the monthly schedule fires, or the owner asks for the monthly check-in, use
 - `references/official-sources.md`: the official pages to re-check, with the as-of date of this skill's figures.
 - `references/playbook-index.md`: one line per playbook, plus the skill map of playbook dependencies and the skills each playbook uses.
 - `references/example-personas.md`: made-up personas for examples. Never a real client.
+- `references/overall-finance-sheet.md`: the `Finance/<USER>/overall_finance` sheet, its four tabs, and the column headers.
 
 ## Change log
 
+- 1.2 (2026-12-31): `init` sets up `Finance/<USER>/overall_finance` in Google Drive and Sheets, idempotently. `monthly-review` writes the month to Financial Health. `periodic-review` scores goals red, amber, or green. Add `market-scan` for quarterly protection and card scans, and `cpf-update` to re-verify CPF figures live before advice.
 - 1.1 (2026-12-31): add `optimise-portfolio`. It joins investments, CPF Investment Scheme holdings, insurance, and the hospitalisation plan; splits yearly protection cost across cash, MediSave, and CPF; compares dated options; warns on switching risks; and ranks actions that need a MAS-licensed representative.
 - 1.0 (2026-12-31): first version. Sixteen playbooks and eight reference files for Singapore wealth planning, including `cash-flow-tracking`, `monthly-review`, on-demand `stock-research`, and `portfolio-stress-test`. The agent is trained to the full syllabus of CMFAS, CKA, CAR, CFP, ChFC, CFA, and CAIA, and never claims to hold a licence or certification.
 

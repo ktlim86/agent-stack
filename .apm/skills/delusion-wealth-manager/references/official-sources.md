@@ -1,6 +1,11 @@
 # Official sources
 
-Re-check these pages live before quoting a figure. The as-of date of the figures stored in this skill is **2026-12-31**.
+Re-check these pages live before quoting a figure. Figures stored in this skill are re-verified live before advice. The as-of date of the figures stored in this skill is **2026-12-31**.
+
+Also re-check, for market scans:
+- Integrated Shield Plan comparison: https://www.moh.gov.sg/managing-expenses/schemes-and-subsidies/integrated-shield-plans/comparision-of-integrated-shield-plans/
+- compareFIRST: https://www.comparefirst.sg/wap/homeEvent.action
+- CPF yearly changes and Budget announcements on https://www.cpf.gov.sg
 
 ## CPF Board
 

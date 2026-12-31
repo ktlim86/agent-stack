@@ -1,5 +1,16 @@
 # Change log
 
+## v1.18.0 (2026-12-31)
+
+- The package version in `apm.yml` is 1.18.0. Plugin manifests use 1.18.0 as well.
+- `delusion-wealth-manager` 1.2: add `optimise-portfolio`, `market-scan`, and `cpf-update`. `init` sets up the Google Drive sheet `Finance/<USER>/overall_finance` with Financial Health, Wealth Protection, Wealth Growth, and Goals, and never overwrites existing data. `monthly-review` writes the month into Financial Health. `periodic-review` scores each goal red, amber, or green. CPF figures are re-verified live before advice.
+
+| Skill | Version |
+|---|---|
+| delusion-wealth-manager | 1.2 |
+
+Earlier skills keep the versions from v1.17.0. Agents are unchanged.
+
 ## v1.17.0 (2026-12-31)
 
 - The package version in `apm.yml` is 1.17.0. Plugin manifests use 1.17.0 as well.
