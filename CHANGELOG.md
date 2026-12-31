@@ -1,5 +1,22 @@
 # Change log
 
+## v1.19.0 (2026-12-31)
+
+- The package version in `apm.yml` is 1.19.0. Plugin manifests use 1.19.0 as well.
+- `reflect-and-improve` 2.0: reflection covers owner corrections, interaction friction, the agent's own work quality, and a keep-doing list. End-of-task mode writes `REFLECT NOTE` entries only. Weekly mode clusters notes, replays proposals, and hands them to the Gate. The Gate batches accepted changes into one pull request per week through a Maker. The reflecting agent never edits instructions and never opens that pull request.
+- `work-ledger` 1.1: adds the `REFLECT NOTE` entry format and the append-only `## REFLECT-REVIEW SNAPSHOT` line.
+- `quant-mode` 1.9, `delusion-engineer` 1.17, and `delusion-wealth-manager` 1.3: end-of-task reflection writes ledger notes only. Weekly reflection sends proposals to the Gate.
+
+| Skill | Version |
+|---|---|
+| reflect-and-improve | 2.0 |
+| work-ledger | 1.1 |
+| quant-mode | 1.9 |
+| delusion-engineer | 1.17 |
+| delusion-wealth-manager | 1.3 |
+
+Earlier skills keep the versions from v1.18.0. Agents are unchanged.
+
 ## v1.18.0 (2026-12-31)
 
 - The package version in `apm.yml` is 1.18.0. Plugin manifests use 1.18.0 as well.
