@@ -13,6 +13,7 @@ Spell the full term first. Continuous Integration (CI) means automated checks th
 5. **Thorough testing.** Unit, integration, and E2E tests pass. A bug fix includes a regression test. User Interface (UI) changes pass `playbooks/software-engineering/ui-test.md` (3 consecutive passes, desktop and mobile viewports, accessibility). Reproduce a flaky test and fix it at the root cause. Never skip or weaken a test.
 6. **Dependency hygiene.** Justify any new dependency and keep lockfiles synced.
 7. **Rollback and reversibility.** Test schema or database migrations with apply plus rollback on a non-production database. Keep the PR safely revertible with `git revert`.
+8. **Worktrees stay untracked.** The pull request must not add or change any path under `.gittrees/`. `.gittrees/` must be listed in the project's `.gitignore`. A tracked worktree path is a safeguard stop.
 
 ## Data engineering additions
 

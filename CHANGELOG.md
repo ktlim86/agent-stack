@@ -1,5 +1,16 @@
 # Change log
 
+## v1.15.0 (2026-12-31)
+
+- The package version in `apm.yml` is 1.15.0. Plugin manifests use 1.15.0 as well.
+- `delusion-engineer` 1.16: engineering playbooks always work from a Feature Map. Init records Git worktrees at `<project root>/.gittrees/<name>` and adds `.gittrees/` to the project's `.gitignore`. Build creates every worktree under `.gittrees/`, ties it to a Feature Map story or sprint id, refuses to create a worktree until `.gittrees/` is ignored, and removes the worktree after its branch is merged. Hosts without local Git still use separate branches or sequential sprints. Ready-to-merge and the guardrail script fail a pull request that would commit anything under `.gittrees/`.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.16 |
+
+Earlier skills keep the versions from v1.14.0. Agents are unchanged.
+
 ## v1.14.0 (2026-12-29)
 
 - The package version in `apm.yml` is 1.14.0. Plugin manifests use 1.14.0 as well.

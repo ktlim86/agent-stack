@@ -13,7 +13,7 @@ The owner says `/build`, "build end to end", "run it end to end", or asks for an
 - `env.md` and `README.md` after the init gate.
 
 ## Steps
-1. **Write the `step-by-step` plan before executing.** Show the big picture first: goal, definition of done, main parts, and limits. Then list the small numbered steps, each with one action, one observable check, and what it depends on. Use a task-based list by default. Show a feature map only when the user asks for one. Record the plan in the work ledger. The main parts are the playbooks this run will execute.
+1. **Write the `step-by-step` plan before executing.** Show the big picture first: goal, definition of done, main parts, and limits. Work from the Feature Map in `feature-map.yaml`. Then list the small numbered steps, each with one action, one observable check, and what it depends on. Record the plan in the work ledger. The main parts are the playbooks this run will execute.
 2. **Init gate check.** Confirm the workspace gate from `playbooks/software-engineering/init.md`. If any part is missing, run `playbooks/software-engineering/init.md` first. If init cannot finish without the owner, stop as a hard blocker.
 3. **Spec.** Run `playbooks/software-engineering/spec.md`. Lock the architecture and design before code.
 4. **Build.** Run `playbooks/software-engineering/build.md` for one pull-request-sized vertical slice. If more slices remain inside the locked minimal viable product (MVP) scope, repeat `build` one slice at a time. If a slice needs structural cleanup, run `playbooks/shared/refactor.md` as a separate pull request. Never mix that refactor with the feature slice.

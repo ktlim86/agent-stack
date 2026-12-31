@@ -14,7 +14,7 @@ The owner says "ship it", "open the pull request", "ready for release", or `veri
 - Staging or preview access, if the project has it.
 
 ## Steps
-1. **Release readiness checklist.** Confirm the specification slice is done, checks passed, secrets are absent from the diff, and known limits are written down.
+1. **Release readiness checklist.** Confirm the specification slice is done, checks passed, secrets are absent from the diff, the pull request does not include any path under `.gittrees/`, and known limits are written down. After a worktree branch is merged, remove that worktree with `git worktree remove` and `git worktree prune`.
 2. **Staging or preview verification.** Deploy or open the preview only in a non-production environment the project already uses. Re-run the end-to-end path there. Record the command and the real result. If the project has no staging or preview, say so.
 3. **Observability.** Confirm logging, metrics and alerts that the specification requires. If they are missing, list them. Do not invent a dashboard number.
 4. **Rollback plan.** Write the exact steps to undo the change. Test the rollback in staging or preview when that environment exists. Record the result.

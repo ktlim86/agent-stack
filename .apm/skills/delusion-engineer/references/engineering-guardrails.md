@@ -13,6 +13,7 @@ Read this section before writing code or opening a pull request. The independent
 - Meet the 7 Good Pull Request criteria: single clear scope; traceability to the issue, story card, or specification; a complete description with verification commands and test counts; a right-sized production diff; real test coverage; a safe and reversible change; and docs or version hygiene when user-facing behavior or schemas change.
 - Expect a traffic-light lane. Green (`merge:green`) merges straight away when every Continuous Integration check that ran is green, at least one check exists, and deterministic Layer 1 checks pass, with no Large Language Model Checker loop. The Checker reads the full diff first. A workflow, `CODEOWNERS`, config, security, guardrail, migration, or trading file change can still be Green. A missing CI category can still be Green; cover that gap where you can and name it in the report. Yellow (`merge:yellow`) is auto-checked and resolved within the agent, including a diff over 800 production lines, a new external dependency, or a public interface or additive schema change; once the agent has done the Yellow check and CI is green, the Checker merges, even if a dependency manifest, public interface, or additive schema file stays in the diff, and do not escalate Yellow to the human owner. Red (`merge:red`) is the only lane that flags out to the human owner: inspect why at `medium` reasoning, never bypass a red Continuous Integration check, and stop for genuine doubt, a security waiver that still needs owner approval, a leaked secret, zero checks, or another safeguard stop. If Continuous Integration fails, the Checker fixes the real cause when capable, waits for Green, and merges itself. After a version-changing merge, the Checker confirms the tag and release created by the release workflow.
 - The Maker does not approve the Maker's own pull request.
+- Fail a pull request that tracks any path under `.gittrees/`. Git worktrees live in that folder and must stay git-ignored.
 
 ## 1. Mechanical linter and static-analysis baseline
 
@@ -268,6 +269,7 @@ Checks:
   (f) with --base --refactor: no deleted assertions, no skipped tests, and
       cyclomatic complexity, duplication, and function or file length stay
       lower or equal
+  (g) no tracked path under .gittrees/
 """
 
 from __future__ import annotations
@@ -298,6 +300,7 @@ SKIP_DIR_NAMES = {
     "dist",
     "build",
     "coverage",
+    ".gittrees",
 }
 NON_UNIT_DIR_NAMES = {"integration", "e2e", "end-to-end", "ui"}
 UI_DIR_NAMES = {"e2e", "ui", "end-to-end", "cypress", "playwright"}
@@ -729,6 +732,24 @@ def check_source_bans(files: list[Path], waivers: list[dict[str, str]]) -> list[
     return findings
 
 
+def check_gittrees_not_tracked() -> list[str]:
+    """Fail when Git tracks any path under `.gittrees/`."""
+    result = subprocess.run(
+        ["git", "ls-files", "--", ".gittrees"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return []
+    return [
+        f"tracked worktree path must not be committed: {path}"
+        for path in result.stdout.splitlines()
+        if path.strip()
+    ]
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Engineering guardrail checks")
     parser.add_argument("--base", default="", help="Base commit or branch for refactor gates")
@@ -748,6 +769,7 @@ def main() -> int:
     findings.extend(check_python_unit_mirrors(files))
     findings.extend(check_source_bans(files, waivers))
     findings.extend(check_ui_waits(files, waivers))
+    findings.extend(check_gittrees_not_tracked())
     if args.refactor:
         if not args.base:
             findings.append("refactor gate: --refactor requires --base")

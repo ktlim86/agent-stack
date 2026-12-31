@@ -1,8 +1,8 @@
 # Agile templates
 
-Use these templates when a `delusion-engineer` project needs a Product Requirements Document (PRD), story cards, and a Feature Map. They apply to a web app, a mobile app, a backend service, infrastructure, or a data pipeline. Copy the blank template, then fill it from the locked specification, the owner's goal, and `env.md`. Every filled-in block below is **example data**. It is not a real project, a real person, or a measured result.
+Every `delusion-engineer` engineering build works from a Product Requirements Document (PRD), story cards, and a Feature Map. They apply to a web app, a mobile app, a backend service, infrastructure, or a data pipeline. A single-part slice still writes a one-story Feature Map. Copy the blank template, then fill it from the locked specification, the owner's goal, and `env.md`. Every filled-in block below is **example data**. It is not a real project, a real person, or a measured result.
 
-Software engineering playbooks use these templates when they decompose a multi-part build. Data engineering playbooks use the same templates, and they fill the **Optional fields (data projects)** block.
+Software engineering playbooks always use these templates. Data engineering playbooks use the same templates, and they fill the **Optional fields (data projects)** block. When the host uses Git worktrees, each story records `worktree` as `.gittrees/<name>`, where `<name>` is the story id or sprint id. When the host has no local Git, set `worktree` to `null` and use separate branches or sequential sprints.
 
 ## Naming and folders
 
@@ -334,7 +334,7 @@ As a finance analyst, I need typed daily orders, so that reconciliation can join
 
 ## 3. Feature Map and Dependency Graph (`feature-map.yaml`)
 
-Treat the map as a Directed Acyclic Graph (DAG), a graph of dependencies with no loops. Sprint 0 is every story card with no upstream dependencies. Each later sprint is every story card whose dependencies all finished in earlier sprints. Record total story points per sprint and the critical path (the longest dependency chain of story points). Slice the sprint so each story card can land as its own pull request at or under 800 changed production lines, excluding tests, lockfiles, generated files, and docs.
+Treat the map as a Directed Acyclic Graph (DAG), a graph of dependencies with no loops. Sprint 0 is every story card with no upstream dependencies. Each later sprint is every story card whose dependencies all finished in earlier sprints. Record total story points per sprint and the critical path (the longest dependency chain of story points). Slice the sprint so each story card can land as its own pull request at or under 800 changed production lines, excluding tests, lockfiles, generated files, and docs. Record `worktree` on each story: `.gittrees/<story_id>` or `.gittrees/<sprint_id>` while that worktree is in use, or `null` when the host has no local Git or the worktree has been removed after merge.
 
 ### Blank template
 
@@ -349,6 +349,7 @@ stories:
     sprint: 0
     owned_paths: []
     verify_cmd: <exact test, check, or contract-check command>
+    worktree: null
     started_at: null
     completed_at: null
     actual_duration: null
@@ -380,6 +381,7 @@ stories:
       - src/orders/status_handler.ts
       - tests/orders/status_handler.test.ts
     verify_cmd: npm test -- tests/orders/status_handler.test.ts
+    worktree: .gittrees/story_0001
     started_at: "2026-12-21T09:00:00Z"
     completed_at: "2026-12-21T09:18:00Z"
     actual_duration: 18m
@@ -393,6 +395,7 @@ stories:
       - src/orders/status_page.tsx
       - tests/orders/status_page.test.tsx
     verify_cmd: npm test -- tests/orders/status_page.test.tsx
+    worktree: .gittrees/story_0002
     started_at: "2026-12-21T09:20:00Z"
     completed_at: "2026-12-21T09:47:00Z"
     actual_duration: 27m
@@ -427,6 +430,7 @@ stories:
       - sql/load_orders.sql
       - staging.orders
     verify_cmd: python -m pipelines.day1 --config config/day1.yaml --feature story_0003
+    worktree: .gittrees/story_0003
     started_at: "2026-12-21T09:00:00Z"
     completed_at: "2026-12-21T09:18:00Z"
     actual_duration: 18m
@@ -441,6 +445,7 @@ stories:
       - sql/build_orders_daily.sql
       - mart.orders_daily
     verify_cmd: python -m pipelines.day1 --config config/day1.yaml --feature story_0004
+    worktree: .gittrees/story_0004
     started_at: "2026-12-21T09:20:00Z"
     completed_at: "2026-12-21T09:47:00Z"
     actual_duration: 27m
