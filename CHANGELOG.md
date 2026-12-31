@@ -231,6 +231,86 @@ Earlier skills keep the versions from v1.6.4. Agents are unchanged.
 
 Earlier skills keep the versions from v1.6.3. Agents are unchanged.
 
+## v1.6.3 (2026-12-21)
+
+- The package version in `apm.yml` is 1.6.3.
+- `delusion-engineer` 1.3: add Policy as Code to data governance. Rules and time-bound waivers live in Git. Bootstrap mode builds the policy runner when `env.md` has none. Operate mode runs that same runner at continuous integration, the Day 1 Maker-Checker gate, and the Day 2 catalog audit. A thin user interface authors rules into Git. Templates live in `references/data-policy-templates.md`.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.3 |
+
+Earlier skills keep the versions from v1.6.2. Agents are unchanged.
+
+## v1.6.2 (2026-12-21)
+
+- The package version in `apm.yml` is 1.6.2.
+- `delusion-engineer` 1.2: generalize the Agile templates as `references/agile-templates.md` so any web, mobile, backend, infrastructure, or data project can write product requirements, story cards, and a Feature Map. Playbooks now live in `playbooks/software-engineering/`, `playbooks/data-engineering/`, and `playbooks/data-governance/`.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.2 |
+
+Earlier skills keep the versions from v1.6.1. Agents are unchanged.
+
+## v1.6.1 (2026-12-21)
+
+- The package version in `apm.yml` is 1.6.1.
+- `delusion-engineer` 1.1: add `data-init`, `data-day2`, and `data-governance`. Keep `init` for general software engineering. Day 1 development starts only after both `data-init` gates pass. Day 2 operates live pipelines. Governance is the Maker-Checker gate for data work.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.1 |
+
+Earlier skills keep the versions from v1.6.0. Agents are unchanged.
+
+## v1.6.0 (2026-12-21)
+
+- The package version in `apm.yml` is 1.6.0.
+- Add `delusion-engineer` 1.0. Nine playbooks for engineering work from init through ship, including data engineering and the Day 1 data closed loop.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.0 |
+
+Earlier skills keep the versions from v1.5.2. Agents are unchanged.
+
+## v1.5.2 (2026-12-21)
+
+- The package version in `apm.yml` is 1.5.2.
+- `quant-mode` 1.6: core standards require explanations and provider or tool behaviour to be verified against official documentation, code, or data. Unverified inference is labelled plainly. Work runs in the cloud sandbox unless the owner explicitly asks to use their local computer.
+
+| Skill | Version |
+|---|---|
+| quant-mode | 1.6 |
+
+Earlier skills keep the versions from v1.5.1. Agents are unchanged.
+
+## v1.5.1 (2026-12-20)
+
+- The package version in `apm.yml` is 1.5.1.
+- `quant-mode` 1.5: core standards add a high bar. For all algo trading strategies, returns should be at least 1000x, without margin. The aim sets the direction of the search and is not a pass mark for one idea.
+
+| Skill | Version |
+|---|---|
+| quant-mode | 1.5 |
+
+Earlier skills keep the versions from v1.5.0. Agents are unchanged.
+
+## v1.5.0 (2026-12-20)
+
+- The package version in `apm.yml` is 1.5.0.
+- Add `step-by-step` 1.0 and `reflect-and-improve` 1.0.
+- `quant-mode` 1.4: move `reflect-and-improve` out of quant-mode into its own skill. quant-mode still runs that skill at the end of each task. Eleven playbooks.
+
+| Skill | Version |
+|---|---|
+| step-by-step | 1.0 |
+| reflect-and-improve | 1.0 |
+| quant-mode | 1.4 |
+
+Earlier skills keep the versions from v1.4.0. Agents are unchanged.
+
 ## v1.4.0 (2026-12-20)
 
 - The package version in `apm.yml` is 1.4.0. `.cursor-plugin/plugin.json` is 1.4.0 as well.
