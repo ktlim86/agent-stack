@@ -845,8 +845,35 @@ class SkillMergeRuleTests(unittest.TestCase):
             "skipped or neutral checks do not fail the gate, but at least one check must have succeeded; a check that is still running is pending, not red.",
             lowered,
         )
-        self.assertIn("Version: 1.7 (2026-12-29)", text)
+        self.assertIn("Version: 1.8 (2026-12-31)", text)
         self.assertIn("github itself creates the version tag and release", lowered)
+        self.assertIn("references/auto-review-rule.md", text)
+        self.assertIn("ProposeRuleChange", text)
+        self.assertIn(
+            "prefer merging directly after confirming checks are green over background watch-and-merge scripts",
+            lowered,
+        )
+
+    def test_auto_review_rule_and_playbook_guide(self) -> None:
+        """Keep the canonical Allow rule and the rule-versus-playbook guide."""
+        refs = Path(__file__).resolve().parent
+        rule = refs.joinpath("auto-review-rule.md").read_text(encoding="utf-8")
+        guide = refs.joinpath("rule-vs-playbook.md").read_text(encoding="utf-8")
+        self.assertIn(
+            "Allow my Grok Bots to squash-merge pull requests in any of my ktlim86 GitHub repos without asking me once all required checks are green, pinned to the reviewed commit, including watching a pull request and merging it when it turns green. Never merge a red, draft or conflicted pull request, and never deploy to production, force-push, or touch live trading.",
+            rule,
+        )
+        self.assertIn("This file is the only place the wording changes.", rule)
+        self.assertIn("The saved Settings rule mirrors it.", rule)
+        lowered = guide.lower()
+        self.assertIn("how to think and decide", lowered)
+        self.assertIn("never encode process", lowered)
+        self.assertIn(
+            "is a bot getting an approval card for something the owner already said to do automatically?",
+            lowered,
+        )
+        self.assertIn("never route around a block", lowered)
+        self.assertIn("denied or expired card is final", lowered)
 
 
 if __name__ == "__main__":
