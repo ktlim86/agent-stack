@@ -17,6 +17,7 @@ The owner says "data verify", "data quality check", "reconcile the load", "backf
 
 ## Steps
 1. **Write the `step-by-step` plan before executing.** Show the big picture first: goal, definition of done, main parts, and limits. Then list the small numbered steps, each with one action, one observable check, and what it depends on. Record the plan in the work ledger.
+1b. **Capture the before metrics.** At the start, pick the relevant metrics from `references/core-standards.md` section "How 1000x is measured" for this load. Never ask the owner which metrics to use. Measure each relevant metric with a recorded command and input, and save the before figures. If `data-build` already recorded those before figures for this load, reuse them when the command and input still match.
 2. **Run the Data-Quality Check as a pass/fail gate.** Every check below must pass. A failed check fails Stage 7. Do not certify.
    - **Freshness:** the newest source or target timestamp is within the contract SLA.
    - **Null rates:** null or blank rates for required fields stay at or under the contract thresholds.
@@ -27,6 +28,7 @@ The owner says "data verify", "data quality check", "reconcile the load", "backf
 4. **Run backfill and idempotency.** Rerun a partition and verify identical counts and hashes. A resumable backfill must not duplicate rows or silently drop rows.
 5. **Run Day 1 observability checks.** Confirm logging, alerting, lineage, and dead-letter routing work. Restricted or confidential rows must not appear in plain logs.
 6. **Record every metric** with its source, its date, and the command that produced it. Do not invent a count.
+6b. **Capture the after metrics and show the table.** At the end, measure the same metrics with the same command and the same input used for the before figures. Show the report table from `references/core-standards.md` section "How 1000x is measured": `Metric | Goal | Before | After | Ratio | Hit?`. If a 1000x goal was missed, show the real ratio and the blocker to the next 10x. Do not round up. Never write "perfect" or "1000x" without a measured number, command and input behind it.
 7. **Ready to merge.** Before opening a pull request for code, Structured Query Language (SQL), or configuration, run `references/ready-to-merge.md`, including the data engineering additions.
 8. **Carry out the numbered steps in order.** Mark a step done only when its check passes.
 
@@ -44,10 +46,11 @@ The owner says "data verify", "data quality check", "reconcile the load", "backf
 - Day 1 observability checks passed: logging, alerting, lineage, and dead-letter routing.
 - A failed Data-Quality Check, contract check, reconciliation, idempotency rerun, or observability check fails this playbook.
 - Any pull request ran `references/ready-to-merge.md` before it opened.
+- Before metrics were captured at the start and after metrics at the end, with the same command and the same input, for the relevant metrics in `references/core-standards.md` section "How 1000x is measured". The report shows the `Metric | Goal | Before | After | Ratio | Hit?` table. A missed 1000x goal shows the real ratio and the blocker to the next 10x.
 - No invented number appears. Every figure has a source, a date, and the command that produced it.
 
 ## Output
-A Stage 7 verification report: Data-Quality Check pass or fail for each gate, contract validator result, backfill and idempotency result, observability result, commands and dates, any pull request link, known limits, and the next playbook (`data-certify.md` only after every Stage 7 check passes).
+A Stage 7 verification report: Data-Quality Check pass or fail for each gate, contract validator result, backfill and idempotency result, observability result, commands and dates, the `Metric | Goal | Before | After | Ratio | Hit?` table from `references/core-standards.md` section "How 1000x is measured", any pull request link, known limits, and the next playbook (`data-certify.md` only after every Stage 7 check passes).
 
 ## Legend
 
