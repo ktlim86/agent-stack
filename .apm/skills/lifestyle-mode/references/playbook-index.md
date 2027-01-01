@@ -10,3 +10,5 @@
 8. `playbooks/08-social-media.md` — Drafting, refining, and organizing posts or updates
 9. `playbooks/09-research.md` — Investigating topics, comparing options, and synthesizing findings
 10. `playbooks/10-plan.md` — Task prioritization, schedules, and workload balance
+
+After every task, run `reflect-and-improve`. At the start of a task, apply the relevant lessons. Weekly mode runs on the weekly check.

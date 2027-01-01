@@ -1,15 +1,17 @@
 ---
 name: reflect-and-improve
 description: >-
-  Use for any agent after a task is reported, on the weekly check, or when the
-  owner asks the agent to reflect and propose changes. The agent reviews its own
-  work and its interactions with the owner, writes evidence-backed notes, and
-  sends weekly proposals to the Gate. The agent never edits rules, playbooks,
-  skills, or its own prompt, and never opens the pull request itself.
+  Use after every task so the next task is better: write evidence-backed
+  REFLECT NOTE lessons, apply the relevant lessons at the start of the next
+  task, and on the weekly check propose instruction changes to the Gate. The
+  agent never edits rules, playbooks, skills, or its own prompt, and never
+  opens the pull request itself.
 ---
 # reflect-and-improve
 
-Version: 2.0 (2026-12-31)
+Version: 3.0 (2027-01-01)
+
+The goal is that each task is done better than the last. Instruction changes are a by-product.
 
 Look back at the work and at the talks with the owner. Keep what worked. Name what should change. Propose the change. Never invent a point. Never push to main. The reflecting agent never edits rules, playbooks, skills, or its own prompt or profile, and never opens the pull request. The Gate reviews proposals from every agent. A Maker puts the accepted proposals in one pull request per week. The Maker never merges. The Checker merges only under `auto-pr-merge` when that skill is active and its gates pass.
 
@@ -21,21 +23,24 @@ This skill is for any agent. It does not depend on a particular kind of work or 
 - **Gate:** one agent the owner designates to review and approve rule, playbook, and prompt changes for the fleet.
 - **Maker:** the agent that writes the accepted changes on a branch and opens the pull request.
 - **Checker:** a different agent from the Maker. It reviews the pull request and merges only under `auto-pr-merge`.
-- **REFLECT NOTE:** one short ledger entry for one reflection point.
+- **REFLECT NOTE:** one short ledger entry for one reflection point, phrased as a lesson for next time.
+- **APPLIED NOTES:** one ledger entry that names the earlier lessons applied at the start of a task.
 - **REFLECT-REVIEW SNAPSHOT:** one append-only ledger line that marks a finished weekly review.
 
 ## When to use
-- **End-of-task mode (light):** after the agent has reported a task.
+- **End-of-task mode (mandatory, no exceptions):** after every task.
+- **Start of the next task:** read the recent `REFLECT NOTE` lessons relevant to that task and apply them. This is only the consumer of the end-of-task notes, not a separate review.
 - **Weekly mode:** on the weekly check, or when the owner asks for the weekly review.
 - Also use it when the owner asks the agent to reflect and propose instruction changes. That request runs weekly mode for the period since the last snapshot.
 
 ## Inputs
 - The task that just finished: the request, the skills or instructions the agent followed, the report, and the work ledger for that task ID.
+- At the start of a task: the agent's recent `REFLECT NOTE` lessons relevant to that task, from the agent's work ledger.
 - For weekly mode: every `REFLECT NOTE` since the last `## REFLECT-REVIEW SNAPSHOT` line in the agent's ledger, or the last 7 days if there is no snapshot; the rest of that ledger window; and the chats with the owner in that window.
 - The last `## REFLECT-REVIEW SNAPSHOT` line, if one exists.
 
 ## What to review
-Review all four kinds. Every point needs evidence: a conversation quote or a ledger quote, with the date. Never invent a point. If a kind has nothing, say so.
+Review all four kinds. Every point needs evidence: a conversation quote or a ledger quote, with the date. Never invent a point. If a kind has nothing, say so. Phrase each `REFLECT NOTE` as something to do differently or keep doing next time.
 
 1. **Owner corrections.** The owner corrected the agent or pushed it to dig further.
 2. **Friction in the interaction.** The owner had to repeat or re-explain something, clarify an ambiguous answer, ask for something shorter or plainer, chase a status, wait on an approval that a rule could have covered, or showed frustration.
@@ -44,9 +49,15 @@ Review all four kinds. Every point needs evidence: a conversation quote or a led
 
 ## Steps
 
+### Start of a task
+1. Read the recent `REFLECT NOTE` lessons relevant to this task.
+2. Apply those lessons.
+3. Append one `APPLIED NOTES` entry to the work ledger, tagged with the task ID. Name each lesson that was applied, or record that none applied. Use the format in `work-ledger`.
+4. This step consumes the earlier notes. It is not a separate review of the work.
+
 ### End-of-task mode
-1. After the report, review the task that just finished against the four kinds above.
-2. Append one short `REFLECT NOTE` to the agent's work ledger for each point, tagged with the task ID. Use the format in `work-ledger`.
+1. After every task, with no exceptions, review the work and the interaction with the owner against the four kinds above.
+2. Append one short `REFLECT NOTE` to the agent's work ledger for each point, tagged with the task ID. Phrase each note as something to do differently or keep doing next time. Use the format in `work-ledger`.
 3. If there is no point, append nothing extra beyond the normal task-end ledger entry, and say there was none if the owner asked.
 4. Stop. Do not draft a rule. Do not open a pull request. Do not message the owner unless they asked.
 
@@ -77,7 +88,8 @@ Review all four kinds. Every point needs evidence: a conversation quote or a led
 - `simple-english` for the owner report
 
 ## Verification gate
-- End-of-task mode wrote one `REFLECT NOTE` per evidenced point, or recorded that there was none. It drafted no rule and opened no pull request.
+- At the start of the task, recent relevant `REFLECT NOTE` lessons were read and applied, and the ledger names the lessons that were applied, or records that none applied.
+- End-of-task mode ran after the task. It wrote one `REFLECT NOTE` per evidenced point, each phrased as something to do differently or keep doing next time, or recorded that there was none. It drafted no rule and opened no pull request.
 - Weekly mode reviewed from the last snapshot, or from the last 7 days if none existed.
 - Weekly mode skipped entirely when there was no new activity: no snapshot and no message.
 - Every listed point has a conversation or ledger quote with a date. No point was invented.
@@ -96,10 +108,12 @@ Review all four kinds. Every point needs evidence: a conversation quote or a led
 - The work ledger has an entry for each step.
 
 ## Output
-- **End-of-task mode:** the `REFLECT NOTE` entries in the ledger, or a statement that there was no point.
+- **Start of a task:** the `APPLIED NOTES` ledger entry naming the lessons that were applied, or recording that none applied.
+- **End-of-task mode:** the `REFLECT NOTE` entries in the ledger, each a lesson for next time, or a statement that there was no point.
 - **Weekly mode:** a short owner report with what improved, the proposals and their files, the rejections and reasons, the pull request link, and the release tag. Quiet when there was nothing. The ledger holds the snapshot line.
 
 ## Change log
+- 3.0 (2027-01-01): The goal is that each task is done better than the last. Instruction changes are a by-product. After every task, write `REFLECT NOTE` lessons. At the start of the next task, apply the relevant lessons. Weekly Gate mode stays as in 2.0.
 - 2.0 (2026-12-31): Reflection now covers owner corrections, interaction friction, the agent's own work quality, and a keep-doing list. End-of-task mode writes `REFLECT NOTE` entries only. Weekly mode clusters notes, replays proposals, and hands them to the Gate. The Gate batches accepted changes into one pull request per week through a Maker. The reflecting agent never edits instructions and never opens that pull request.
 - 1.2 (2026-12-29): After a version-changing merge, the Checker confirms the tag and release created by the release workflow.
 - 1.1 (2026-12-29): When `auto-pr-merge` is active, the Checker reviews, merges, and tags under that skill. The Maker never merges. Never push to main.

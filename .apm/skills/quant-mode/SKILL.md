@@ -10,7 +10,7 @@ description: >-
 
 # quant-mode
 
-Version: 1.9 (2026-12-31)
+Version: 1.10 (2027-01-01)
 
 One skill, eleven playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -18,12 +18,13 @@ One skill, eleven playbooks. The playbook holds the method. The skills it names 
 
 0. **Init comes first, always.** No playbook starts until `init` has run for this workspace: `env.md` and `README.md` exist and the five folders (`spec/`, `research/`, `src/`, `tests/`, `backtests/`) are there. If any is missing, stop and run `playbooks/init.md` first, even when the owner named another playbook. Otherwise read `env.md` for the language, version and data source, and `README.md` for the owner's goal. Do not ask for them again.
 1. **Read the standards.** Open `references/core-standards.md` first. Every playbook follows it.
-2. **Pick one playbook** (see below). Say which one you chose, in one line, at the top of your reply.
-3. **Open the playbook** in `playbooks/`. Load every skill it lists under "Skills used".
-4. **Follow its steps in order.** Log each step in your work ledger.
-5. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
-6. **Report** in the playbook's output format. End with a legend of every abbreviation.
-7. **Reflect.** At the end of each task, run `reflect-and-improve` in end-of-task mode. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
+2. **Apply lessons.** At the start of a task, apply the relevant lessons from `reflect-and-improve`: read the recent `REFLECT NOTE` lessons relevant to this task, apply them, and note in the ledger which ones were applied.
+3. **Pick one playbook** (see below). Say which one you chose, in one line, at the top of your reply.
+4. **Open the playbook** in `playbooks/`. Load every skill it lists under "Skills used".
+5. **Follow its steps in order.** Log each step in your work ledger.
+6. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
+7. **Report** in the playbook's output format. End with a legend of every abbreviation.
+8. **Reflect.** After every task, run `reflect-and-improve`. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
 
 ## How to pick a playbook
 
@@ -54,12 +55,18 @@ init (once per workspace) → paper-to-idea → quick-test → iterate (as neede
 - `data-check` runs first whenever a new dataset or provider is involved.
 - `chart-replay` is optional. It is a manual look at the trades for the owner, and a triage tool after a backtest, where `what-went-wrong` starts with it. It is not a required step before `quick-test`.
 - `what-went-wrong` runs whenever a strategy test failed, as well as when a result looks wrong.
-- The `reflect-and-improve` skill runs in end-of-task mode after the report, and in weekly mode on the weekly check.
+- After every task, run `reflect-and-improve`. At the start of a task, apply the relevant lessons. Weekly mode runs on the weekly check.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
 
 ## End-to-end runs
 
-When the owner says `/research` or "run it end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner. After that report, run `reflect-and-improve` in end-of-task mode.
+When the owner says `/research` or "run it end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner. At the start of the run, apply the relevant lessons. After the task, run `reflect-and-improve`.
+
+## Verification gate
+- At the start of the task, the relevant `REFLECT NOTE` lessons were applied, and the ledger names which ones were applied, or records that none applied.
+- The active playbook's verification gate passed, or the report says what is missing.
+- After the task, `reflect-and-improve` ran.
+- Weekly mode ran on the weekly check.
 
 ## References
 
@@ -68,6 +75,7 @@ When the owner says `/research` or "run it end to end", use `playbooks/auto-end-
 
 ## Change log
 
+- 1.10 (2027-01-01): After every task, run `reflect-and-improve`. At the start of a task, apply the relevant lessons.
 - 1.0 (2026-12-13): first version. Ten playbooks and two reference files.
 - 1.1 (2026-12-13): added the toolkit and rigour standard to core-standards, the `auto-end-to-end` playbook (eleven playbooks), and a Code standard in core-standards that every playbook writing code points to, a coin-flip test in validate, and validation charts (luck histograms, Monte Carlo fan and drawdown histogram, sensitivity heatmap). Uncommitted draft, not released.
 - 1.2 (2026-12-13): `iterate` now splits a technical failure (a bug, bad data, look-ahead or a dropped cost, fixed with a regression test, not counted as a new version) from a business failure (a clean run that misses the locked level). `validate` adds a drawdown and tail-risk check, because a high Sharpe ratio can hide crash risk, and a no-manual-overrides rule. `quick-test` and `validate` no longer list the removed `quant-scientific-validator`; the testing standard is `references/core-standards.md` and the `validate` steps. No fixed pass numbers.

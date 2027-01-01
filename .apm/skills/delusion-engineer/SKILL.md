@@ -13,7 +13,7 @@ description: >-
 
 # delusion-engineer
 
-Version: 1.17 (2026-12-31)
+Version: 1.18 (2027-01-01)
 
 One skill, twenty-five playbooks. The playbook holds the method. The skills it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -23,13 +23,14 @@ Playbooks live in four folders: `playbooks/software-engineering/` for general so
 
 0. **Init comes first, always.** No playbook starts until init has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, a continuous integration (CI) workflow is checked, secrets hygiene is in place, the Execution Adapter (the host-specific coding, parallel-build, and run paths) is recorded, and the mechanical engineering guardrails from `references/engineering-guardrails.md` are wired into pre-commit and CI. For general software engineering, use `playbooks/software-engineering/init.md`. For data engineering, use `playbooks/data-engineering/data-init.md`. Gate 1 records the data pipeline platform, profiling tool, quality and testing tools, contract format, governance catalog, dead-letter queue settings, and the policy runner command (or `not yet built — run data-governance.md Bootstrap mode`), then runs smoke checks. Gate 2 profiles the real source dataset. Day 1 development does not start until both gates pass. If any of that is missing, stop and run the matching init playbook first, even when the owner named another playbook. Otherwise read `env.md` for the language, versions and commands, and `README.md` for the owner's goal. Do not ask for them again.
 1. **Read the standards.** Open `references/core-standards.md` first. Every playbook follows it. Then open `references/engineering-guardrails.md` for the mechanical linter, suppression, and test-structure gates. Before writing code or opening a pull request, also read the `auto-pr-merge` 1.7 Checker rules and `references/ready-to-merge.md`: each pull request stays at or under 800 changed production lines, excluding tests, lockfiles including `uv.lock`, generated files, and docs. The Checker reads the full diff, merges when every check that ran is green and at least one check exists, covers a missing CI category where it can, confirms the tag and release after a version-changing merge, and flags the owner only for a security waiver, an unfixable failure or conflict, genuine doubt, or a safeguard stop.
-2. **Pick one playbook** (see below). Say which one you chose, in one line, at the top of your reply.
-3. **Open the playbook** in `playbooks/software-engineering/`, `playbooks/data-engineering/`, `playbooks/data-governance/`, or `playbooks/shared/`. Load every skill it lists under "Skills used". Load the matching stack reference from `references/stacks/` when the work is web, mobile, backend, data engineering or infrastructure. Every engineering build works from a Feature Map: write or read `prd_XXXX.md`, `story_YYYY.md`, and `feature-map.yaml` from `references/agile-templates.md`, including a one-story map for a single-part slice. When the host uses Git worktrees, they live at `<project root>/.gittrees/<name>`, `.gittrees/` is listed in the project's `.gitignore`, and each worktree is tied to a Feature Map story or sprint id.
-4. **Plan multi-step work before executing.** A multi-step engineering task uses `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`. Show the big picture first (goal, definition of done, main parts, limits), then list small numbered steps (one action, one observable check, and what it depends on).
-5. **Follow its steps in order.** Log each step in your work ledger.
-6. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
-7. **Report** in the playbook's output format. End with a legend of every abbreviation.
-8. **Reflect.** At the end of each task, run `reflect-and-improve` in end-of-task mode. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
+2. **Apply lessons.** At the start of a task, apply the relevant lessons from `reflect-and-improve`: read the recent `REFLECT NOTE` lessons relevant to this task, apply them, and note in the ledger which ones were applied.
+3. **Pick one playbook** (see below). Say which one you chose, in one line, at the top of your reply.
+4. **Open the playbook** in `playbooks/software-engineering/`, `playbooks/data-engineering/`, `playbooks/data-governance/`, or `playbooks/shared/`. Load every skill it lists under "Skills used". Load the matching stack reference from `references/stacks/` when the work is web, mobile, backend, data engineering or infrastructure. Every engineering build works from a Feature Map: write or read `prd_XXXX.md`, `story_YYYY.md`, and `feature-map.yaml` from `references/agile-templates.md`, including a one-story map for a single-part slice. When the host uses Git worktrees, they live at `<project root>/.gittrees/<name>`, `.gittrees/` is listed in the project's `.gitignore`, and each worktree is tied to a Feature Map story or sprint id.
+5. **Plan multi-step work before executing.** A multi-step engineering task uses `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`. Show the big picture first (goal, definition of done, main parts, limits), then list small numbered steps (one action, one observable check, and what it depends on).
+6. **Follow its steps in order.** Log each step in your work ledger.
+7. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
+8. **Report** in the playbook's output format. End with a legend of every abbreviation.
+9. **Reflect.** After every task, run `reflect-and-improve`. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
 
 ## How to pick a playbook
 
@@ -80,7 +81,7 @@ init (once per workspace) → spec → build → verify → optimize → ship
 - `data-day1` runs only for a full end-to-end automatic Day 1 load. It calls Stage 1 `data-init`, Stage 2 `data-profile`, Stage 3 `data-contract`, Stage 4 `data-governance`, Stage 5 `data-spec`, Stage 6 `data-build`, Stage 7 `data-verify` (including the pass/fail Data-Quality Check), and Stage 8 `data-certify`. Load `references/stacks/data.md` with it.
 - `data-day2` runs only for a full end-to-end automatic Day 2 operations loop. It calls Pillar 1 `data-monitor`, Pillar 2 `data-dlq-replay`, Pillar 3 `data-drift-repair`, Pillar 4 `data-contract-evolve`, Pillar 5 `data-optimize`, and Pillar 6 `data-governance`. Load `references/stacks/data.md` with it.
 - `data-governance` runs as the Maker-Checker gate, as the scheduled compliance audit, or on its own when the owner asks to audit tags, contracts, or the governance dashboard. Run `playbooks/data-engineering/data-init.md` first. Load `references/stacks/data.md` with it.
-- The `reflect-and-improve` skill runs in end-of-task mode after the report, and in weekly mode on the weekly check.
+- After every task, run `reflect-and-improve`. At the start of a task, apply the relevant lessons. Weekly mode runs on the weekly check.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
 
 ## Stack reference routing
@@ -99,9 +100,15 @@ If more than one stack applies, load every matching file and say which ones you 
 
 ## End-to-end runs
 
-When the owner says `/build` or "build end to end", use `playbooks/software-engineering/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner after a Green pull request is merged, or when a Red pull request must wait for the owner. After that report, run `reflect-and-improve` in end-of-task mode.
+When the owner says `/build` or "build end to end", use `playbooks/software-engineering/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner after a Green pull request is merged, or when a Red pull request must wait for the owner. At the start of the run, apply the relevant lessons. After the task, run `reflect-and-improve`.
 
 When the owner says "day 1 data" or "data day 1 end to end", use `playbooks/data-engineering/data-day1.md`. When the owner says "day 2 data" or "data day 2 end to end", use `playbooks/data-engineering/data-day2.md`. Those two files are end-to-end automatic orchestrators only. A single stage or pillar uses the matching standalone playbook.
+
+## Verification gate
+- At the start of the task, the relevant `REFLECT NOTE` lessons were applied, and the ledger names which ones were applied, or records that none applied.
+- The active playbook's verification gate passed, or the report says what is missing.
+- After the task, `reflect-and-improve` ran.
+- Weekly mode ran on the weekly check.
 
 ## References
 
@@ -118,6 +125,7 @@ When the owner says "day 1 data" or "data day 1 end to end", use `playbooks/data
 
 ## Change log
 
+- 1.18 (2027-01-01): After every task, run `reflect-and-improve`. At the start of a task, apply the relevant lessons.
 - 1.17 (2026-12-31): End-of-task reflection writes ledger notes only. Weekly reflection sends proposals to the Gate. The agent does not open a reflection pull request after each task.
 - 1.16 (2026-12-31): Engineering playbooks always work from a Feature Map. Init records Git worktrees at `<project root>/.gittrees/<name>` and adds `.gittrees/` to the project's `.gitignore`. Build creates every worktree under `.gittrees/`, ties it to a Feature Map story or sprint id, refuses to create a worktree until `.gittrees/` is ignored, and removes the worktree after its branch is merged. Hosts without local Git still use separate branches or sequential sprints. Ready-to-merge and the guardrail script fail a pull request that would commit anything under `.gittrees/`.
 - 1.15 (2026-12-29): Point Checker rules, playbooks, and `references/ready-to-merge.md` at `auto-pr-merge` 1.7. After a version-changing merge, GitHub creates the tag and release, and the Checker confirms that result.

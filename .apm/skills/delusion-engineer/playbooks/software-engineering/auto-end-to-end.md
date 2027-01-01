@@ -3,7 +3,7 @@
 Run one engineering build through the loop from start to finish, without coming back to the owner between steps. This playbook holds no method of its own. It runs the other playbooks in order. Each playbook's steps, verification gate and output format stay in that playbook.
 
 ## Before you start
-Do not start this playbook until `init` has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, continuous integration (CI) is checked, and secrets hygiene is in place. If any is missing, stop, say so in one line, and run `playbooks/software-engineering/init.md` first. Then read `env.md` and `README.md` and continue.
+Do not start this playbook until `init` has run for this workspace: `env.md` and `README.md` exist, runtimes and lockfiles are pinned, lint, type-check and test commands are known, continuous integration (CI) is checked, and secrets hygiene is in place. If any is missing, stop, say so in one line, and run `playbooks/software-engineering/init.md` first. Then read `env.md` and `README.md` and continue. At the start of the run, apply the relevant lessons from `reflect-and-improve` and note in the ledger which ones were applied.
 
 ## When to use
 The owner says `/build`, "build end to end", "run it end to end", or asks for an autonomous build of one slice or one project.
@@ -20,7 +20,7 @@ The owner says `/build`, "build end to end", "run it end to end", or asks for an
 5. **Verify.** Run `playbooks/software-engineering/verify.md` on the real artifact. When the repository has a user interface, `verify` runs `playbooks/software-engineering/ui-test.md`. If a check fails or behaviour is unexpected, run `playbooks/software-engineering/debug.md`, then `build` or `verify` again.
 6. **Optimize.** When performance targets or bottlenecks exist, run `playbooks/software-engineering/optimize.md`. Then run `verify` again. Skip optimize only when no target or bottleneck exists, and say so.
 7. **Ship.** Run `playbooks/software-engineering/ship.md`. If the pull request is Green, the Checker reviews the full diff, merges it under `auto-pr-merge` 1.7, and confirms the tag and release after a version-changing merge. Do not deploy to production.
-8. **Stop and report once.** Send the owner one final report (see output). Then run `reflect-and-improve` in end-of-task mode. Carry out the numbered steps in order. Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing.
+8. **Stop and report once.** Send the owner one final report (see output). After the task, run `reflect-and-improve`. Carry out the numbered steps in order. Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing.
 
 If something fails or behaves unexpectedly at any step, run `playbooks/software-engineering/debug.md` before going on.
 
@@ -44,7 +44,7 @@ A failed check is not a stop condition. It goes to `debug`.
 ## Skills used
 - `references/core-standards.md`
 - The playbooks it runs: `playbooks/software-engineering/init.md`, `playbooks/software-engineering/spec.md`, `playbooks/software-engineering/build.md`, `playbooks/software-engineering/verify.md`, `playbooks/software-engineering/optimize.md`, `playbooks/software-engineering/debug.md`, `playbooks/software-engineering/ship.md`, plus `playbooks/shared/refactor.md` when structural cleanup is required and `playbooks/software-engineering/ui-test.md` when the repository has a user interface
-- The `reflect-and-improve` skill in end-of-task mode, after the final report
+- After the task, run `reflect-and-improve`. At the start of the run, apply the relevant lessons.
 - `step-by-step`
 - The skills those playbooks list, including `work-ledger`, `delegate-coding-cursor` and `write-clean-codes` for any code, `deep-review`, `git`, and the matching stack skills
 
@@ -57,7 +57,7 @@ A failed check is not a stop condition. It goes to `debug`.
 - The run ended on one of the two stop conditions.
 - Nothing was pushed to `main`. Production was not deployed without the owner's explicit approval.
 - Code met the Code standard.
-- The `reflect-and-improve` skill ran in end-of-task mode after the final report.
+- At the start of the run, the relevant lessons were applied. After the task, `reflect-and-improve` ran.
 
 ## Output
 One report to the owner:

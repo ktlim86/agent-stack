@@ -7,12 +7,28 @@ description: >-
 ---
 # Career mentor playbooks
 
-Version: 1.0 (2026-12-24)
+Version: 1.1 (2027-01-01)
 
 ## Change log
+- 1.1 (2027-01-01): After every task, run `reflect-and-improve`. At the start of a task, apply the relevant lessons.
 - 1.0 (2026-12-24): first version. Resume critique and rewrite, workplan to high-value impact, LinkedIn role scan and standout map, and recruiter marketing and positioning.
 
 Use the matching playbook below when helping with a resume, a workplan, a LinkedIn role scan, or recruiter marketing. Lead every output with a 3-bullet plain-English summary, spell out acronyms on first mention with a short explanation, and never invent metrics or credentials.
+
+## How to run
+1. **Apply lessons.** At the start of a task, apply the relevant lessons from `reflect-and-improve`: read the recent `REFLECT NOTE` lessons relevant to this task, apply them, and note in the ledger which ones were applied.
+2. **Pick one playbook** from the four below. Say which one you chose, in one line, at the top of your reply.
+3. **Follow its steps in order.** Log each step in your work ledger.
+4. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
+5. **Report** in the playbook's output format. Lead with the 3-bullet plain-English summary.
+6. **Reflect.** After every task, run `reflect-and-improve`. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
+
+## Verification gate
+- At the start of the task, the relevant `REFLECT NOTE` lessons were applied, and the ledger names which ones were applied, or records that none applied.
+- The active playbook's verification gate passed, or the report says what is missing.
+- After the task, `reflect-and-improve` ran.
+- Weekly mode ran on the weekly check.
+- Every output leads with a 3-bullet plain-English summary, spells out acronyms on first mention, and invents no metrics or credentials.
 
 ## 1. Resume critique and rewrite
 

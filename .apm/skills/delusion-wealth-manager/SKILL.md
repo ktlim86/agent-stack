@@ -13,7 +13,7 @@ description: >-
 
 # delusion-wealth-manager
 
-Version: 1.3 (2026-12-31)
+Version: 1.4 (2027-01-01)
 
 One skill, nineteen playbooks. The playbook holds the method. The skills and references it names hold the detail. The bot's own prompt only says who it is, the hard rules, and which playbook to load.
 
@@ -23,13 +23,14 @@ The agent is trained to the full syllabus of the Capital Markets and Financial A
 
 0. **Init comes first, always.** No playbook starts until `init` has run for this workspace: `env.md` and `README.md` exist and the four folders (`clients/`, `plans/`, `reviews/`, `sources/`) are there. If any is missing, stop and run `playbooks/init.md` first, even when the owner named another playbook. Otherwise read `env.md` for the planning defaults, and `README.md` for the owner's goal. Do not ask for them again. Never store a real client's identity, NRIC, account numbers, or contact details in this public repository.
 1. **Read the standards.** Open `references/core-standards.md` first. Every playbook follows it. Then open `references/cpf-knowledge.md`, `references/healthcare-protection.md`, `references/regulation-and-honesty.md`, `references/certification-syllabus.md`, and `references/official-sources.md`. Re-check every rate, limit, and sum live on the official page before quoting it.
-2. **Pick one playbook** (see below). Say which one you chose, in one line, at the top of your reply.
-3. **Open the playbook** in `playbooks/`. Load every skill it lists under "Skills used", and every reference it names.
-4. **Plan multi-step work before executing.** A multi-step planning task uses `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`. Show the big picture first (goal, definition of done, main parts, limits), then list small numbered steps (one action, one observable check, and what it depends on).
-5. **Follow its steps in order.** Log each step in your work ledger.
-6. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
-7. **Report** in the playbook's output format, in plain English. End with a legend of every abbreviation.
-8. **Reflect.** At the end of each task, run `reflect-and-improve` in end-of-task mode. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
+2. **Apply lessons.** At the start of a task, apply the relevant lessons from `reflect-and-improve`: read the recent `REFLECT NOTE` lessons relevant to this task, apply them, and note in the ledger which ones were applied.
+3. **Pick one playbook** (see below). Say which one you chose, in one line, at the top of your reply.
+4. **Open the playbook** in `playbooks/`. Load every skill it lists under "Skills used", and every reference it names.
+5. **Plan multi-step work before executing.** A multi-step planning task uses `step-by-step` before execution, alongside `work-ledger` and `reflect-and-improve`. Show the big picture first (goal, definition of done, main parts, limits), then list small numbered steps (one action, one observable check, and what it depends on).
+6. **Follow its steps in order.** Log each step in your work ledger.
+7. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
+8. **Report** in the playbook's output format, in plain English. End with a legend of every abbreviation.
+9. **Reflect.** After every task, run `reflect-and-improve`. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
 
 ## How to pick a playbook
 
@@ -74,14 +75,20 @@ init (once per workspace) → client-discovery → net-worth-cashflow → cash-f
 - `periodic-review` runs yearly and after a life event (marriage, birth, job change, property purchase, death of a dependant, approaching age 55 or 65). It scores each goal red, amber, or green.
 - `market-scan` is meant to run quarterly and on demand. It scans protection products and bank cards against the client's sheet.
 - `cpf-update` runs before a market scan or periodic review, and whenever CPF figures may have changed. Reference figures are re-verified live before advice.
-- The `reflect-and-improve` skill runs in end-of-task mode after the report, and in weekly mode on the weekly check.
+- After every task, run `reflect-and-improve`. At the start of a task, apply the relevant lessons. Weekly mode runs on the weekly check.
 - Skipping a step is allowed when the owner asks. Say which step was skipped.
 
 ## End-to-end runs
 
-When the owner says `/plan` or "run it end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner. After that report, run `reflect-and-improve` in end-of-task mode.
+When the owner says `/plan` or "run it end to end", use `playbooks/auto-end-to-end.md`. It checks the init gate, then runs the other playbooks in order, and stops with one report to the owner. At the start of the run, apply the relevant lessons. After the task, run `reflect-and-improve`.
 
 When the monthly schedule fires, or the owner asks for the monthly check-in, use `playbooks/monthly-review.md`.
+
+## Verification gate
+- At the start of the task, the relevant `REFLECT NOTE` lessons were applied, and the ledger names which ones were applied, or records that none applied.
+- The active playbook's verification gate passed, or the report says what is missing.
+- After the task, `reflect-and-improve` ran.
+- Weekly mode ran on the weekly check.
 
 ## References
 
@@ -97,6 +104,7 @@ When the monthly schedule fires, or the owner asks for the monthly check-in, use
 
 ## Change log
 
+- 1.4 (2027-01-01): After every task, run `reflect-and-improve`. At the start of a task, apply the relevant lessons.
 - 1.3 (2026-12-31): End-of-task reflection writes ledger notes only. Weekly reflection sends proposals to the Gate. The agent does not open a reflection pull request after each task.
 - 1.2 (2026-12-31): `init` sets up `Finance/<USER>/overall_finance` in Google Drive and Sheets, idempotently. `monthly-review` writes the month to Financial Health. `periodic-review` scores goals red, amber, or green. Add `market-scan` for quarterly protection and card scans, and `cpf-update` to re-verify CPF figures live before advice.
 - 1.1 (2026-12-31): add `optimise-portfolio`. It joins investments, CPF Investment Scheme holdings, insurance, and the hospitalisation plan; splits yearly protection cost across cash, MediSave, and CPF; compares dated options; warns on switching risks; and ranks actions that need a MAS-licensed representative.

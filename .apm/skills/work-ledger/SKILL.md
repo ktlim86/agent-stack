@@ -8,7 +8,7 @@ description: >-
 ---
 # work-ledger
 
-Version: 1.1 (2026-12-31)
+Version: 1.2 (2027-01-01)
 
 ## The file
 - Each bot keeps one ledger file: /home/box/ledgers/<bot-name>/ledger.md
@@ -28,8 +28,9 @@ Version: 1.1 (2026-12-31)
 4. Each change of plan or assumption, and why.
 5. Each handoff, handback or review (see below).
 6. Task end: the outcome (done, dropped or parked) and anything still open.
-7. After a reported task, when `reflect-and-improve` end-of-task mode finds a point: one `REFLECT NOTE` per point.
-8. After a weekly `reflect-and-improve` review of this agent: one `## REFLECT-REVIEW SNAPSHOT` line.
+7. At the start of a task, when `reflect-and-improve` applies recent lessons: one `APPLIED NOTES` entry.
+8. After every task, when `reflect-and-improve` end-of-task mode finds a point: one `REFLECT NOTE` per point.
+9. After a weekly `reflect-and-improve` review of this agent: one `## REFLECT-REVIEW SNAPSHOT` line.
 Append at the moment it happens, not later from memory.
 
 ## Entry format
@@ -43,13 +44,22 @@ Append at the moment it happens, not later from memory.
 ## Reflection entries
 These lines are append-only, like every other ledger line. Never edit an earlier line to add or change them.
 
+### APPLIED NOTES
+One entry at the start of a task, naming the earlier lessons applied:
+
+```markdown
+### <timestamp, YYYY-MM-DD HH:MM with time zone> | <task ID> | APPLIED NOTES
+- Lessons applied: each earlier `REFLECT NOTE` used, with its date, or "none".
+- How applied: one sentence per lesson, or "no relevant lessons".
+```
+
 ### REFLECT NOTE
-One short entry per reflection point, tagged with the task ID:
+One short entry per reflection point, tagged with the task ID. Phrase the point as something to do differently or keep doing next time:
 
 ```markdown
 ### <timestamp, YYYY-MM-DD HH:MM with time zone> | <task ID> | REFLECT NOTE
 - Kind: correction | friction | quality | keep
-- Point: one sentence.
+- Point: one sentence, as a lesson for next time.
 - Evidence: conversation or ledger quote, with the date.
 ```
 
@@ -95,8 +105,9 @@ The next weekly review starts after the last snapshot line. If a weekly run find
 - Deep review reads the ledger first, and fails the work if a step, evidence, attempt or matching handback is missing.
 - show-me-your-work uses the ledger as its decision record; it doesn't keep a separate one.
 - A handoff or approval can't close until its ledger entries are complete.
-- `reflect-and-improve` writes `REFLECT NOTE` entries after a task and a `## REFLECT-REVIEW SNAPSHOT` line after a weekly review. Both are append-only.
+- `reflect-and-improve` writes an `APPLIED NOTES` entry at the start of a task, `REFLECT NOTE` entries after a task, and a `## REFLECT-REVIEW SNAPSHOT` line after a weekly review. All are append-only.
 
 ## Change log
+- 1.2 (2027-01-01): Added the `APPLIED NOTES` entry used when `reflect-and-improve` 3.0 applies recent lessons at the start of a task. `REFLECT NOTE` points are phrased as lessons for next time.
 - 1.1 (2026-12-31): Added the `REFLECT NOTE` entry format and the append-only `## REFLECT-REVIEW SNAPSHOT` line used by `reflect-and-improve` 2.0.
 - 1.0 (2026-11-21): first version.
