@@ -14,6 +14,41 @@ Every playbook follows these. If a playbook seems to conflict with this file, th
 ## High bar
 
 - Always aim to push things **1000x faster, safe, secure, reliable, and perfect**.
+
+### How 1000x is measured
+
+The agent measures each relevant metric before and after the change, with the same command and the same input, to confirm whether the 1000x goal was hit.
+
+The agent picks the relevant metrics itself from this list for the task and never asks the owner which to use:
+
+- **Correctness:** tests passing (count/total), coverage on changed code (line + branch), mutation score, output parity with baseline.
+- **Clean code:** max cyclomatic complexity, longest function and file, duplication %, lint/type errors, dead code removed, dependencies added/removed, PR size (≤ 800 changed production lines).
+- **Security:** code-scan findings by severity, dependency vulnerabilities, secrets found, OWASP Top 10 checklist for code touching input, auth or APIs.
+- **Reliability:** flaky tests, error rate / crash-free rate, idempotent reruns; for pipelines freshness, contract violations, dead-letter count.
+- **Speed and cost:** p50/p95 runtime, processing time for the full job, throughput, peak memory, cost per run, CI time.
+- **Must pass:** privacy (no personal data in logs; personal data masked or anonymised), reproducibility (pinned lockfile; same input and seed give the same output), compatibility (no breaking API, schema or file-format change without a version bump and migration).
+- **Warn only:** data quality (row-count reconciliation, duplicate keys, schema drift, lookahead), dependency licences, observability, mobile UX (launch time, dropped frames, app size, battery), accessibility (VoiceOver, Dynamic Type), docs.
+
+**Goal by metric type.** Speed metrics (p95 runtime, processing time, throughput, CI time) target 1000x faster. Resource metrics (peak memory footprint, cost per run, app size) go as low as possible, with before and after shown. Quality and security metrics hold fixed targets (all tests pass; 0 lint/type errors; 0 critical/high findings; 0 secrets; 0 flaky tests). Must-pass items must pass. No listed metric may get worse than before.
+
+**Report table.** The agent always shows this table:
+
+| Metric | Goal | Before | After | Ratio | Hit? |
+|---|---|---|---|---|---|
+
+**Example (made-up numbers)**
+
+| Metric | Goal | Before | After | Ratio | Hit? |
+|---|---|---|---|---|---|
+| p95 runtime | 1000x faster | 120 s | 0.11 s | ~1090x | Yes |
+| Processing time (full job) | 1000x faster | 45 min | 3.1 s | ~870x | No, blocker: <named> |
+| Peak memory | as low as possible | 2.4 GB | 180 MB | ~13x lower | lowest reached, how |
+| Tests passing | all pass | 212/212 | 240/240 | n/a | Yes |
+| Critical/high findings | 0 | 2 | 0 | n/a | Yes |
+| Output parity | identical | n/a | identical | n/a | Yes |
+
+**Honesty.** A missed 1000x goal shows the real ratio and the blocker to the next 10x. No rounding up. Never write "perfect" or "1000x" without a measured number, command and input behind it.
+
 - This high bar sets the **direction of search**. It is not a licence to over-engineer day one or to fabricate numbers. Build a clean minimal viable slice first, prove it works, and then push for structural or algorithmic leaps: eliminating wasted work, changing data structures or algorithms, batching, vectorizing, compiling, pushing work to the database, removing round trips. Do not settle for 10–20% micro-tweaks as the finish line.
 - Never trade away safety, security, reliability, or correctness for speed. Every speedup must pass a locked correctness harness proving outputs stay identical, plus security and failure-mode checks.
 - If a run falls short of the 1000x bar, do not stop early or pretend it reached the bar. Report the exact measured gain honestly, explain the next structural bottleneck, and propose the next architectural leap.
@@ -22,7 +57,7 @@ Every playbook follows these. If a playbook seems to conflict with this file, th
 
 - **Untested code is not a result.** Unit tests, integration tests, and end-to-end checks on the real artifact must pass.
 - **Planted-bug check:** for critical logic or invariants (money, authentication, state transitions, data integrity), verify that a test actually fails when a bug is deliberately introduced, and re-verify whenever covered code changes.
-- **Before-and-after benchmarks:** any claimed speedup requires a reproducible command, identical inputs, correctness verification, and recorded before and after measurements.
+- **Before-and-after benchmarks:** any claimed speedup requires a reproducible command, identical inputs, correctness verification, and recorded before and after measurements. Follow the section "How 1000x is measured".
 
 ## Code standard
 
@@ -68,5 +103,9 @@ Every playbook's report starts with: the task ID, the goal in one line, the work
 - **DRY:** don't repeat yourself; each piece of logic lives in one place.
 - **Execution Adapter:** the host-specific coding, parallel-build, and run paths recorded in `env.md`.
 - **MVP:** minimal viable product, the smallest slice that proves the goal.
+- **OWASP:** a published list of common web security failures.
+- **p50 / p95:** the median runtime, and the runtime that 95 percent of runs finish within.
+- **PR:** pull request, a request to review a branch and bring it into main.
 - **SHA-256:** a fixed-length fingerprint made from text, used here as a task ID.
 - **SOLID:** five design rules named in the Code standard section.
+- **UX:** user experience, how the product feels to use, including launch time, dropped frames, app size, and battery.

@@ -19,8 +19,8 @@ The owner says "make it faster", "hit the performance target", "1000x", or `veri
 3. **Profile on a realistic workload.** Use the real artifact and inputs that match production shape. Record the profiler command, the date, and the measured hot path. Do not guess the bottleneck.
 4. **Choose an architectural or algorithmic leap.** Prefer eliminating wasted work, changing data structures or algorithms, batching, vectorizing, compiling, pushing work to the database, or removing round trips. A 10–20% micro-tweak is not the finish line. Write why this leap attacks the measured bottleneck.
 5. **Implement the leap** through `delegate-coding-cursor` and `write-clean-codes`. Use `code-refactor` if the change removes duplication. Do not weaken tests to make a number look better.
-6. **Benchmark before and after** with a reproducible command and identical inputs. Verify outputs still match the locked harness. Re-run security and failure-mode checks that the change could affect. Carry out the numbered steps in order. Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing.
-7. **Report the measured gain honestly.** If the run falls short of the 1000x bar, do not pretend it reached the bar. State the exact before and after figures, the next structural bottleneck, and the next architectural leap.
+6. **Benchmark before and after** using `references/core-standards.md` section "How 1000x is measured". Pick the relevant metrics from that section for this task. Never ask the owner which metrics to use. Measure each relevant metric before and after the change, with the same command and the same input. Verify outputs still match the locked harness. Re-run security and failure-mode checks that the change could affect. Carry out the numbered steps in order. Mark a step done only when its check passes. If a step is wrong or missing, update the written steps before continuing.
+7. **Report the measured gain honestly.** Show the report table from `references/core-standards.md` section "How 1000x is measured": `Metric | Goal | Before | After | Ratio | Hit?`. If the run falls short of the 1000x bar, do not pretend it reached the bar. Show the real ratio and the blocker to the next 10x. Do not round up. Never write "perfect" or "1000x" without a measured number, command and input behind it. Name the next structural bottleneck and the next architectural leap.
 8. **Log remaining bottlenecks** in the work ledger and in the report.
 
 ## Skills used
@@ -37,13 +37,14 @@ The owner says "make it faster", "hit the performance target", "1000x", or `veri
 - The correctness harness was locked and passed before the change, and passed again after the change, with identical outputs.
 - The bottleneck was measured on a realistic workload. The profile command and output are recorded.
 - The change is a structural or algorithmic leap aimed at that bottleneck, or the report explains why a smaller change was the only safe step and what leap comes next.
-- Before-and-after benchmarks used the same command and identical inputs. Every figure has a source, a date, and the command that produced it.
+- Before-and-after benchmarks used the same command and identical inputs, following `references/core-standards.md` section "How 1000x is measured". Every figure has a source, a date, and the command that produced it.
+- The report shows the `Metric | Goal | Before | After | Ratio | Hit?` table from that section.
 - Security and failure-mode checks that the change could affect still pass.
-- If the 1000x bar was not reached, the report says so, gives the measured gain, and names the next bottleneck and leap.
+- If the 1000x bar was not reached, the report says so, shows the real ratio and the blocker to the next 10x, and names the next bottleneck and leap. No figure was rounded up. No "perfect" or "1000x" claim appears without a measured number, command and input.
 
 ## Output
-An optimize report: the harness command, the profile result, the leap chosen and why, before-and-after measurements, correctness and safety results, remaining bottlenecks, the next leap, and whether the 1000x bar was reached.
+An optimize report: the harness command, the profile result, the leap chosen and why, the `Metric | Goal | Before | After | Ratio | Hit?` table from `references/core-standards.md` section "How 1000x is measured", correctness and safety results, remaining bottlenecks, the next leap, and whether the 1000x bar was reached.
 
 ## Legend
 
-- **1000x:** one thousand times faster, used here as the direction of search, not as a fabricated result.
+- **1000x:** one thousand times faster, used here as the direction of search, not as a fabricated result. A 1000x claim needs a measured number, command and input, as defined in `references/core-standards.md` section "How 1000x is measured".

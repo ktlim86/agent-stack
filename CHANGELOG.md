@@ -1,5 +1,16 @@
 # Change log
 
+## v1.21.0 (2027-01-01)
+
+- The package version in `apm.yml` is 1.21.0. Plugin manifests use 1.21.0 as well.
+- `delusion-engineer` 1.19: `references/core-standards.md` keeps the 1000x line and adds "How 1000x is measured". The agent picks the relevant metrics, measures each one before and after with the same command and input, and always shows the `Metric | Goal | Before | After | Ratio | Hit?` table. Build, verify, optimize, data-build, and data-verify capture those metrics and show the table. A missed 1000x goal shows the real ratio and the blocker to the next 10x.
+
+| Skill | Version |
+|---|---|
+| delusion-engineer | 1.19 |
+
+Earlier skills keep the versions from v1.20.0. Agents are unchanged.
+
 ## v1.20.0 (2027-01-01)
 
 - The package version in `apm.yml` is 1.20.0. Plugin manifests use 1.20.0 as well.
