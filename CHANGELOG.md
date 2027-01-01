@@ -1,5 +1,24 @@
 # Change log
 
+## v1.20.0 (2027-01-01)
+
+- The package version in `apm.yml` is 1.20.0. Plugin manifests use 1.20.0 as well.
+- `reflect-and-improve` 3.0: the goal is high-quality work. Instruction changes are a by-product. Learn mode applies recent notes before the task. Quality-loop mode checks and improves the work before every report, at most 3 rounds, and logs each round. End-of-task `REFLECT NOTE` mode and weekly Gate mode stay as in 2.0.
+- `work-ledger` 1.2: adds the `APPLIED NOTES` entry for learn mode and the `QUALITY LOOP` entry for each quality-loop round.
+- `quant-mode` 1.10, `delusion-engineer` 1.18, `delusion-wealth-manager` 1.4, `career-mentor-playbooks` 1.1, and `lifestyle-mode` 1.1: `reflect-and-improve` is mandatory at three points: learn mode before the task, the quality loop before every report, and end-of-task mode after the report. Existing gates and self-reviews run as part of the quality loop.
+
+| Skill | Version |
+|---|---|
+| reflect-and-improve | 3.0 |
+| work-ledger | 1.2 |
+| quant-mode | 1.10 |
+| delusion-engineer | 1.18 |
+| delusion-wealth-manager | 1.4 |
+| career-mentor-playbooks | 1.1 |
+| lifestyle-mode | 1.1 |
+
+Earlier skills keep the versions from v1.19.0. Agents are unchanged.
+
 ## v1.19.0 (2026-12-31)
 
 - The package version in `apm.yml` is 1.19.0. Plugin manifests use 1.19.0 as well.

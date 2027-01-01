@@ -1,15 +1,17 @@
 ---
 name: reflect-and-improve
 description: >-
-  Use for any agent after a task is reported, on the weekly check, or when the
-  owner asks the agent to reflect and propose changes. The agent reviews its own
-  work and its interactions with the owner, writes evidence-backed notes, and
-  sends weekly proposals to the Gate. The agent never edits rules, playbooks,
+  Use on every task so the agent does high-quality work: learn from recent
+  notes before starting, run a quality loop before every report, write
+  end-of-task notes after the report, and on the weekly check propose
+  instruction changes to the Gate. The agent never edits rules, playbooks,
   skills, or its own prompt, and never opens the pull request itself.
 ---
 # reflect-and-improve
 
-Version: 2.0 (2026-12-31)
+Version: 3.0 (2027-01-01)
+
+The goal is high-quality work. The agent tries, checks its own work, improves it before the owner sees it, and learns for the next task. Instruction changes are a by-product of that loop.
 
 Look back at the work and at the talks with the owner. Keep what worked. Name what should change. Propose the change. Never invent a point. Never push to main. The reflecting agent never edits rules, playbooks, skills, or its own prompt or profile, and never opens the pull request. The Gate reviews proposals from every agent. A Maker puts the accepted proposals in one pull request per week. The Maker never merges. The Checker merges only under `auto-pr-merge` when that skill is active and its gates pass.
 
@@ -22,14 +24,20 @@ This skill is for any agent. It does not depend on a particular kind of work or 
 - **Maker:** the agent that writes the accepted changes on a branch and opens the pull request.
 - **Checker:** a different agent from the Maker. It reviews the pull request and merges only under `auto-pr-merge`.
 - **REFLECT NOTE:** one short ledger entry for one reflection point.
+- **QUALITY LOOP:** one ledger entry for one quality-loop round before a report.
+- **APPLIED NOTES:** one ledger entry that names the earlier notes applied at the start of a task.
 - **REFLECT-REVIEW SNAPSHOT:** one append-only ledger line that marks a finished weekly review.
 
 ## When to use
+- **Learn mode:** before the task starts.
+- **Quality-loop mode:** during the task, before every report.
 - **End-of-task mode (light):** after the agent has reported a task.
 - **Weekly mode:** on the weekly check, or when the owner asks for the weekly review.
 - Also use it when the owner asks the agent to reflect and propose instruction changes. That request runs weekly mode for the period since the last snapshot.
 
 ## Inputs
+- For learn mode: the agent's recent `REFLECT NOTE` entries and keep-doing items for similar work, from the agent's work ledger.
+- For quality-loop mode: the work about to be reported; the active playbook's verification gate; the owner's stated bar and standing preferences; any existing self-review or gate the active skill already names (`deep-review`, `data-science-work-check`, `self-review`, or the playbook's own gate).
 - The task that just finished: the request, the skills or instructions the agent followed, the report, and the work ledger for that task ID.
 - For weekly mode: every `REFLECT NOTE` since the last `## REFLECT-REVIEW SNAPSHOT` line in the agent's ledger, or the last 7 days if there is no snapshot; the rest of that ledger window; and the chats with the owner in that window.
 - The last `## REFLECT-REVIEW SNAPSHOT` line, if one exists.
@@ -43,6 +51,19 @@ Review all four kinds. Every point needs evidence: a conversation quote or a led
 4. **What worked well.** A short keep-doing list of things that should stay.
 
 ## Steps
+
+### Learn mode
+1. Before the task, read the agent's recent `REFLECT NOTE` entries and keep-doing items for similar work.
+2. Apply those notes to this task.
+3. Append one `APPLIED NOTES` entry to the work ledger, tagged with the task ID. Name each note that was applied, or record that none applied. Use the format in `work-ledger`.
+
+### Quality-loop mode
+1. Before every report, check the work against the active playbook's verification gate, the owner's stated bar and standing preferences, and a short self-critique: is it correct, complete, verified on the real artifact, plain, the shortest version that does the job, and would the owner have to correct or chase anything.
+2. Where the active skill already has a gate or self-review (`deep-review`, `data-science-work-check`, `self-review`, or the playbook's own verification gate), run that as part of this loop. Do not duplicate it as a second, separate review.
+3. Fix what fails and check again.
+4. Cap the loop at 3 rounds. After 3 rounds, report honestly what still falls short.
+5. Never lower the bar or soften a check to pass. Never fabricate evidence.
+6. Append one `QUALITY LOOP` entry to the work ledger for each round, tagged with the task ID. Use the format in `work-ledger`.
 
 ### End-of-task mode
 1. After the report, review the task that just finished against the four kinds above.
@@ -73,10 +94,12 @@ Review all four kinds. Every point needs evidence: a conversation quote or a led
 - `work-ledger`
 - `hand-off` to send proposals to the Gate
 - `git` for the Maker's branch, commit, and pull request
-- `deep-review` on the proposed changes before they go to the Gate
+- `deep-review` on the proposed changes before they go to the Gate, and as part of the quality loop when the active skill already names it
 - `simple-english` for the owner report
 
 ## Verification gate
+- Learn mode read recent `REFLECT NOTE` entries and keep-doing items for similar work, applied them, and the ledger names the notes that were applied, or records that none applied.
+- Quality-loop mode ran before every report. Each round checked the playbook verification gate, the owner's stated bar and standing preferences, and the short self-critique. An existing gate or self-review ran as part of that loop, not as a duplicate. Each round is in the ledger. After 3 rounds, any remaining shortfall was reported honestly. The bar was not lowered. No evidence was fabricated.
 - End-of-task mode wrote one `REFLECT NOTE` per evidenced point, or recorded that there was none. It drafted no rule and opened no pull request.
 - Weekly mode reviewed from the last snapshot, or from the last 7 days if none existed.
 - Weekly mode skipped entirely when there was no new activity: no snapshot and no message.
@@ -96,10 +119,13 @@ Review all four kinds. Every point needs evidence: a conversation quote or a led
 - The work ledger has an entry for each step.
 
 ## Output
+- **Learn mode:** the `APPLIED NOTES` ledger entry naming the notes that were applied, or recording that none applied.
+- **Quality-loop mode:** the work after the loop, plus one `QUALITY LOOP` ledger entry per round. After 3 rounds, the report names anything that still falls short.
 - **End-of-task mode:** the `REFLECT NOTE` entries in the ledger, or a statement that there was no point.
 - **Weekly mode:** a short owner report with what improved, the proposals and their files, the rejections and reasons, the pull request link, and the release tag. Quiet when there was nothing. The ledger holds the snapshot line.
 
 ## Change log
+- 3.0 (2027-01-01): The goal is high-quality work. Instruction changes are a by-product. Learn mode applies recent notes before the task. Quality-loop mode checks and improves the work before every report, at most 3 rounds, and logs each round. End-of-task `REFLECT NOTE` mode and weekly Gate mode stay as in 2.0.
 - 2.0 (2026-12-31): Reflection now covers owner corrections, interaction friction, the agent's own work quality, and a keep-doing list. End-of-task mode writes `REFLECT NOTE` entries only. Weekly mode clusters notes, replays proposals, and hands them to the Gate. The Gate batches accepted changes into one pull request per week through a Maker. The reflecting agent never edits instructions and never opens that pull request.
 - 1.2 (2026-12-29): After a version-changing merge, the Checker confirms the tag and release created by the release workflow.
 - 1.1 (2026-12-29): When `auto-pr-merge` is active, the Checker reviews, merges, and tags under that skill. The Maker never merges. Never push to main.

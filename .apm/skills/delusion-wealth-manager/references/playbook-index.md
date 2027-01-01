@@ -22,7 +22,7 @@
 | 12 | `playbooks/periodic-review.md` | An annual or life-event review is due. | Goal status in red, amber, or green, what changed, and the next review date. |
 | 13 | `playbooks/auto-end-to-end.md` | The owner wants a full plan (`/plan`, "run it end to end"). | One plan report. |
 
-Playbook 0 runs once per workspace. Recommended order for a new plan: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10. Playbook 11 is designed to run on a monthly schedule. Playbook 12 runs yearly and after a life event. The `reflect-and-improve` skill runs in end-of-task mode after each task, and in weekly mode on the weekly check.
+Playbook 0 runs once per workspace. Recommended order for a new plan: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10. Playbook 11 is designed to run on a monthly schedule. Playbook 12 runs yearly and after a life event. The `reflect-and-improve` skill runs in learn mode before each task, in quality-loop mode before every report, in end-of-task mode after each task, and in weekly mode on the weekly check.
 
 ## Skill map
 
