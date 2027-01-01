@@ -11,4 +11,4 @@
 9. `playbooks/09-research.md` — Investigating topics, comparing options, and synthesizing findings
 10. `playbooks/10-plan.md` — Task prioritization, schedules, and workload balance
 
-The `reflect-and-improve` skill runs in learn mode before each task, in quality-loop mode before every report, in end-of-task mode after each task, and in weekly mode on the weekly check.
+After every task, run `reflect-and-improve`. At the start of a task, apply the relevant lessons. Weekly mode runs on the weekly check.

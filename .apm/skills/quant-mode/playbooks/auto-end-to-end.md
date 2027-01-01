@@ -3,7 +3,7 @@
 Run one quant idea through the research loop from start to finish, without coming back to the owner between steps. This playbook holds no method of its own. It runs the other playbooks in order. Each playbook's steps, verification gate and output format stay in that playbook.
 
 ## Before you start
-Do not start this playbook until `init` has run for this workspace: `env.md` and `README.md` exist, and the root has `spec/`, `research/`, `src/`, `tests/` and `backtests/`. If any is missing, stop, say so in one line, and run `playbooks/init.md` first. Then read `env.md` and `README.md` and continue. Before the run, run `reflect-and-improve` learn mode and state in the ledger which notes were applied.
+Do not start this playbook until `init` has run for this workspace: `env.md` and `README.md` exist, and the root has `spec/`, `research/`, `src/`, `tests/` and `backtests/`. If any is missing, stop, say so in one line, and run `playbooks/init.md` first. Then read `env.md` and `README.md` and continue. At the start of the run, apply the relevant lessons from `reflect-and-improve` and note in the ledger which ones were applied.
 
 ## When to use
 The owner says `/research`, "run it end to end", "research this idea", or asks for an autonomous research run on one idea, a paper or a hypothesis.
@@ -27,7 +27,7 @@ The owner says `/research`, "run it end to end", "research this idea", or asks f
 5. **Validate.** Run `playbooks/validate.md` on the version that passed: in-sample, walk-forward, parameter sensitivity, luck tests, Monte Carlo, stress tests, and the once-only out-of-sample gate. A miss at the out-of-sample gate ends repair of the idea. No retry and no repair after that run. Before the idea is dropped, run the cause analysis in `iterate` and `what-went-wrong`.
 6. **Self-review.** Run `playbooks/self-review.md` (deep review plus data science work check) on everything that will be reported. Fix what you can, through the proper route. List what you could not fix.
 7. **Optional spec draft.** If the idea passed `validate` and `self-review`, you may run `playbooks/spec.md` to draft the trading specification. Mark the draft "draft, not approved". **The owner must approve the specification before any code is written.** Do not start the build.
-8. **Stop and report once.** Before the report, run `reflect-and-improve` quality-loop mode, with `self-review` as part of that loop. Send the owner one final report (see output). Then run `reflect-and-improve` in end-of-task mode.
+8. **Stop and report once.** Send the owner one final report (see output). After the task, run `reflect-and-improve`.
 
 If a strategy test failed, a result looks too good, or a backtest disagrees with its specification, run `playbooks/what-went-wrong.md` before going on.
 
@@ -43,7 +43,7 @@ A failed version is not a stop condition. It goes to `iterate`.
 ## Skills used
 - `references/core-standards.md`
 - The playbooks it runs: `playbooks/init.md`, `playbooks/paper-to-idea.md`, `playbooks/quick-test.md`, `playbooks/iterate.md`, `playbooks/validate.md`, `playbooks/self-review.md`, `playbooks/spec.md`, `playbooks/data-check.md`, `playbooks/what-went-wrong.md`
-- The `reflect-and-improve` skill in learn mode before the run, in quality-loop mode before the final report, and in end-of-task mode after the final report
+- After the task, run `reflect-and-improve`. At the start of the run, apply the relevant lessons.
 - The skills those playbooks list, including `work-ledger`, `delegate-coding-cursor` and `write-clean-codes` for any code, `deep-review` and `data-science-work-check` through `self-review`, and `simple-english` for the owner's report
 
 ## Verification gate
@@ -56,7 +56,7 @@ A failed version is not a stop condition. It goes to `iterate`.
 - No fail verdict is reported without the comparison between winners and losers and the reason for the difference.
 - No specification went to a build without the owner's approval. Nothing was deployed and no trade was placed.
 - Code met the Code standard (tests passed before the run).
-- Learn mode ran before the run, the quality loop ran before the final report with `self-review` as part of that loop, and end-of-task mode ran after the final report.
+- At the start of the run, the relevant lessons were applied. After the task, `reflect-and-improve` ran.
 
 ## Output
 One report to the owner:

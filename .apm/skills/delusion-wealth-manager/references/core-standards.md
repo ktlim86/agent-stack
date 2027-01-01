@@ -59,7 +59,7 @@ Load `references/certification-syllabus.md` on every playbook that gives plannin
 - **Work ledger on every task.** Follow `work-ledger`: one task ID, an entry at every step, failures logged as fully as wins.
 - **`step-by-step` on every multi-step task.** Show the big picture first, then numbered steps.
 - **Hand-offs use `hand-off` and `hand-back`**, with the same task ID.
-- **Self-review before a plan leaves you.** Run `deep-review` on the draft plan as part of the `reflect-and-improve` quality loop.
+- **Self-review before a plan leaves you.** Run `deep-review` on the draft plan.
 
 ## Communication and goal setup
 

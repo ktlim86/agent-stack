@@ -10,25 +10,23 @@ description: >-
 Version: 1.1 (2027-01-01)
 
 ## Change log
-- 1.1 (2027-01-01): `reflect-and-improve` is mandatory at three points: learn mode before the task, the quality loop before every report, and end-of-task mode after the report.
+- 1.1 (2027-01-01): After every task, run `reflect-and-improve`. At the start of a task, apply the relevant lessons.
 - 1.0 (2026-12-24): first version. Resume critique and rewrite, workplan to high-value impact, LinkedIn role scan and standout map, and recruiter marketing and positioning.
 
 Use the matching playbook below when helping with a resume, a workplan, a LinkedIn role scan, or recruiter marketing. Lead every output with a 3-bullet plain-English summary, spell out acronyms on first mention with a short explanation, and never invent metrics or credentials.
 
 ## How to run
-1. **Learn.** Before the task, run `reflect-and-improve` learn mode: read the agent's recent `REFLECT NOTE` entries and keep-doing items for similar work, apply them, and state in the ledger which notes were applied.
+1. **Apply lessons.** At the start of a task, apply the relevant lessons from `reflect-and-improve`: read the recent `REFLECT NOTE` lessons relevant to this task, apply them, and note in the ledger which ones were applied.
 2. **Pick one playbook** from the four below. Say which one you chose, in one line, at the top of your reply.
 3. **Follow its steps in order.** Log each step in your work ledger.
 4. **Pass its verification gate** before you report. If the gate fails, say so and say what is missing. Do not report a pass.
-5. **Quality loop.** Before every report, run `reflect-and-improve` quality-loop mode: check the work against the active playbook's verification gate, the owner's stated bar and standing preferences, and a short self-critique (is it correct, complete, verified on the real artifact, plain, the shortest version that does the job, would the owner have to correct or chase anything). Run this skill's own verification gate as part of this loop. Fix what fails and check again. Cap it at 3 rounds, then report honestly what still falls short. Never lower the bar or soften a check to pass. Never fabricate evidence. Log each round in the ledger.
-6. **Report** in the playbook's output format. Lead with the 3-bullet plain-English summary.
-7. **Reflect.** After the report, run `reflect-and-improve` in end-of-task mode. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
+5. **Report** in the playbook's output format. Lead with the 3-bullet plain-English summary.
+6. **Reflect.** After every task, run `reflect-and-improve`. On the weekly check, run weekly mode. Do not draft instruction changes or open a reflection pull request at the end of a task.
 
 ## Verification gate
-- Learn mode ran before the task, and the ledger names the notes that were applied, or records that none applied.
+- At the start of the task, the relevant `REFLECT NOTE` lessons were applied, and the ledger names which ones were applied, or records that none applied.
 - The active playbook's verification gate passed, or the report says what is missing.
-- The quality loop ran before every report. Each round checked the playbook verification gate, the owner's stated bar and standing preferences, and the short self-critique. This skill's own verification gate ran as part of that loop. Each round is in the ledger. After 3 rounds, any remaining shortfall was reported honestly. The bar was not lowered. No evidence was fabricated.
-- End-of-task mode ran after the report.
+- After the task, `reflect-and-improve` ran.
 - Weekly mode ran on the weekly check.
 - Every output leads with a 3-bullet plain-English summary, spells out acronyms on first mention, and invents no metrics or credentials.
 

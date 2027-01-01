@@ -14,7 +14,7 @@
 | 9 | `playbooks/what-went-wrong.md` | A strategy test failed, a backtest disagrees with its spec, or a result looks too good. | A root-cause report, including the comparison between winners and losers, and a fix at the root. |
 | 10 | `playbooks/auto-end-to-end.md` | The owner wants one idea run through the whole loop without stopping (`/research`, "run it end to end"). | One report to the owner: idea dropped only after the cause analysis, grilling the full data, and testing multiple genuinely different angles, passed and ready for the owner (optionally with a spec draft marked not approved), or a hard blocker. A failed version 1 quick test goes to `iterate`. |
 
-Playbook 0 runs once per workspace. Recommended order for a new idea: 1 → 3 → 4 → 5 → 6 → 7. Playbook 2 (chart-replay) is optional: a manual look for the owner, and a triage tool with playbook 9. Playbook 8 comes first when the data is new. Playbook 9 runs whenever a strategy test failed or something looks wrong. The `reflect-and-improve` skill runs in learn mode before each task, in quality-loop mode before every report, in end-of-task mode after each task, and in weekly mode on the weekly check.
+Playbook 0 runs once per workspace. Recommended order for a new idea: 1 → 3 → 4 → 5 → 6 → 7. Playbook 2 (chart-replay) is optional: a manual look for the owner, and a triage tool with playbook 9. Playbook 8 comes first when the data is new. Playbook 9 runs whenever a strategy test failed or something looks wrong. After every task, run `reflect-and-improve`. At the start of a task, apply the relevant lessons. Weekly mode runs on the weekly check.
 
 ## Skill map
 
@@ -63,7 +63,7 @@ flowchart TD
 | 9 `what-went-wrong` | `chart-replay` | `work-ledger`, `deep-review`, `data-science-work-check`, `hand-off`, `hand-back`, `delegate-coding-cursor`, `write-clean-codes` |
 | 10 `auto-end-to-end` | Every other playbook | The skills those playbooks use |
 
-Before each task, every playbook runs `reflect-and-improve` in learn mode. Before every report, it runs quality-loop mode, with `self-review`, `deep-review`, and `data-science-work-check` as part of that loop when the playbook already names them. After each task, it runs end-of-task mode. Weekly mode runs on the weekly check.
+After every task, every playbook runs `reflect-and-improve`. At the start of a task, it applies the relevant lessons. Weekly mode runs on the weekly check.
 
 Every playbook also follows `references/core-standards.md`.
 

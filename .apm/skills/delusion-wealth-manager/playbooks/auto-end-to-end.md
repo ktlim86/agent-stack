@@ -3,7 +3,7 @@
 Run one client plan from start to finish. This playbook holds no method of its own. It runs the other playbooks in order.
 
 ## Before you start
-Do not start until `init` has run. If `env.md` or `README.md` is missing, run `playbooks/init.md` first. Before the run, run `reflect-and-improve` learn mode and state in the ledger which notes were applied.
+Do not start until `init` has run. If `env.md` or `README.md` is missing, run `playbooks/init.md` first. At the start of the run, apply the relevant lessons from `reflect-and-improve` and note in the ledger which ones were applied.
 
 ## When to use
 The owner says `/plan`, "run it end to end", or "full financial plan".
@@ -22,8 +22,8 @@ The owner says `/plan`, "run it end to end", or "full financial plan".
 11. `tax-and-srs`
 12. `estate`
 13. `market-scan` when the owner asked for it or the quarterly scan is due; otherwise record that it was not due.
-14. Before the report, run `reflect-and-improve` quality-loop mode, with `deep-review` on the combined plan as part of that loop.
-15. Stop and report once. Then run `reflect-and-improve` in end-of-task mode.
+14. `deep-review` on the combined plan.
+15. Stop and report once. After the task, run `reflect-and-improve`.
 
 Do not stop to ask between playbooks unless a hard rule would break or the goal is unclear. Make each choice, write down why, and keep going. Never invent a missing client figure: mark it `gap` and use a range.
 
@@ -44,7 +44,7 @@ Do not stop to ask between playbooks unless a hard rule would break or the goal 
 - The licensed-representative flag appears if a specific regulated product is in view.
 - The agent does not claim a licence or certification.
 - No real personal data is in this public repository.
-- Learn mode ran before the run, the quality loop ran before the report with `deep-review` as part of that loop, and end-of-task mode ran after the report.
+- At the start of the run, the relevant lessons were applied. After the task, `reflect-and-improve` ran.
 
 ## Output
 One plan: goal, fact-find summary, baseline, CPF, protection gaps, allocation, retirement range, debt, tax, estate, sleep-at-night verdict, gaps, client actions, sources checked, and the legend.
